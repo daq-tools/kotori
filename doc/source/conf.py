@@ -329,6 +329,8 @@ todo_include_todos = True
 # -- Extension configuration ----------------------------------------------
 
 # Configure sphinx-llm.
+llms_txt_full_build = True
+
 # The Markdown builder preserves these node types as source text. Suppress its
 # warnings because documentation builds treat warnings as errors.
 llms_txt_suppress_unknown_node_warnings = [
