@@ -9,6 +9,7 @@ in progress
 - Docs: Added the ``sphinx-llm`` Sphinx addon to generate Markdown versions of
   documentation pages and ``llms.txt`` and ``llms-full.txt`` indexes.
 - Export: Fixed NetCDF export with modern ``pandas`` and ``xarray`` versions.
+- HTTP: Repaired request routing compatibility with Pyramid 2
 
 .. _kotori-0.29.1:
 

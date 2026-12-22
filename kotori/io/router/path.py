@@ -44,6 +44,8 @@ class DummyRequest(object):
     def __init__(self, attributes, environ):
         self.method  = None
         self.environ = environ
+        # Pyramid 2 reads ``request.path_info`` instead of ``environ['PATH_INFO']``.
+        self.path_info = environ.get('PATH_INFO')
         for name, value in attributes.items():
             setattr(self, name, value)
 
