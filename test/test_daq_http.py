@@ -8,8 +8,8 @@ import pytest_twisted
 import requests
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, influx_sensors, PROCESS_DELAY_HTTP, device_influx_sensors
-from test.util import http_json_sensor, http_form_sensor, http_csv_sensor, sleep, http_raw
+from test.settings.mqttkit import settings, influx_sensors, device_influx_sensors
+from test.util import http_json_sensor, http_form_sensor, http_csv_sensor, http_raw
 
 logger = logging.getLogger(__name__)
 
@@ -35,11 +35,9 @@ def test_http_json_valid(machinery, create_influxdb, reset_influxdb):
     assert response.status_code == 200
     assert response.content == json.dumps([{"type": "info", "message": "Received #1 readings"}], indent=4).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'temperature': 25.26, u'humidity': 51.8}
     yield record
@@ -69,11 +67,9 @@ def test_http_json_wan_device(machinery, device_create_influxdb, device_reset_in
     assert response.status_code == 200
     assert response.content == json.dumps([{"type": "info", "message": "Received #1 readings"}], indent=4).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = device_influx_sensors.get_first_record()
+    record = yield device_influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'temperature': 25.26, u'humidity': 51.8}
     yield record
@@ -103,11 +99,9 @@ def test_http_json_wan_channel(machinery, create_influxdb, reset_influxdb):
     assert response.status_code == 200
     assert response.content == json.dumps([{"type": "info", "message": "Received #1 readings"}], indent=4).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'temperature': 25.26, u'humidity': 51.8}
     yield record
@@ -151,11 +145,9 @@ def test_http_urlencoded(machinery, create_influxdb, reset_influxdb):
     assert response.status_code == 200
     assert response.content == json.dumps([{"type": "info", "message": "Received #1 readings"}], indent=4).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'temperature': 25.26, u'humidity': 51.8}
     yield record
@@ -186,11 +178,9 @@ def test_http_csv_comma_valid(machinery, create_influxdb, reset_influxdb):
         {"type": "info", "message": "Received #1 readings"},
     ], indent=4).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'temperature': 25.26, u'humidity': 51.8}
     yield record
@@ -226,11 +216,9 @@ def test_http_csv_semicolon_valid(machinery, create_influxdb, reset_influxdb):
         {"type": "info", "message": "Received #2 readings"},
     ], indent=4).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {
         'BatVolt': 4.0,
         'Envelope Temp[Deg]': 0.0,
@@ -251,8 +239,7 @@ def test_http_csv_semicolon_valid(machinery, create_influxdb, reset_influxdb):
     }
     yield record
 
-    result = influx_sensors.query()
-    records = list(result[influx_sensors.measurement])
+    records = yield influx_sensors.wait_for_record_count(2)
     assert len(records) == 2
 
 

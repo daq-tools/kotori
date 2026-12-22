@@ -1,6 +1,6 @@
 import json
-from test.settings.mqttkit import PROCESS_DELAY_HTTP, influx_sensors, settings
-from test.util import http_form_sensor, sleep
+from test.settings.mqttkit import influx_sensors, settings
+from test.util import http_form_sensor
 
 import pytest
 import pytest_twisted
@@ -72,11 +72,9 @@ def test_ecowitt_post(machinery, create_influxdb, reset_influxdb):
         [{"type": "info", "message": "Received #1 readings"}], indent=4
     ).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
 
     assert record["tempf"] == 48.4
     assert record["humidity"] == 80.0
