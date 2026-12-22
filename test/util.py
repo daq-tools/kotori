@@ -6,6 +6,7 @@ import logging
 import random
 import string
 import sys
+import time
 import typing as t
 
 import pytest
@@ -14,13 +15,17 @@ from influxdb import InfluxDBClient
 from influxdb.exceptions import InfluxDBClientError
 from pyinfluxql import Query
 from grafana_api_client import GrafanaClient, GrafanaClientError
-from twisted.internet import reactor
+from twisted.internet import defer, reactor
 from twisted.internet.task import deferLater
 
 import kotori
 from kotori.daq.graphing.grafana.manager import GrafanaManager
 
 logger = logging.getLogger(__name__)
+
+# Upper bound for waiting on asynchronous data processing in integration tests.
+PROCESS_TIMEOUT = 5.0
+PROCESS_POLL_INTERVAL = 0.05
 
 
 def boot_kotori(config):
@@ -169,6 +174,21 @@ class InfluxWrapper:
     def get_first_record(self):
         return self.get_record(index=0)
 
+    def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
+        """Wait until the measurement contains a record, then return it."""
+        return wait_for(lambda: self.get_record(index=index), timeout=timeout)
+
+    def wait_for_record_count(self, count, timeout=PROCESS_TIMEOUT):
+        """Wait until the measurement contains ``count`` records, then return them."""
+        def fetch():
+            result = self.query()
+            assert len(result) == 1, "No data in database: len(result) = {}".format(len(result))
+            records = list(result[self.measurement])
+            assert len(records) == count, "Expected {} records, found {}".format(count, len(records))
+            return records
+
+        return wait_for(fetch, timeout=timeout)
+
     def make_create_db(self):
         @pytest.fixture(scope="package")
         def create():
@@ -198,6 +218,35 @@ class InfluxWrapper:
 def sleep(secs):
     # https://gist.github.com/jhorman/891717
     return deferLater(reactor, secs, lambda: None)
+
+
+def wait_for(predicate, timeout=PROCESS_TIMEOUT, interval=PROCESS_POLL_INTERVAL):
+    """
+    Poll ``predicate`` until it returns a truthy value or the timeout expires.
+
+    Exceptions raised by the predicate are retried, so callers can pass regular
+    assertion-based helpers to wait for asynchronous processing to finish.
+    """
+    @defer.inlineCallbacks
+    def poll():
+        deadline = time.monotonic() + timeout
+        last_error = None
+        while True:
+            try:
+                result = predicate()
+            except Exception as ex:
+                last_error = ex
+            else:
+                if result:
+                    return result
+                last_error = AssertionError(
+                    "Timed out after {} seconds waiting for condition".format(timeout)
+                )
+            if time.monotonic() >= deadline:
+                raise last_error
+            yield sleep(interval)
+
+    return poll()
 
 
 def mqtt_json_sensor(topic, data):

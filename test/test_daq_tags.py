@@ -7,8 +7,8 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, influx_sensors, PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep, idgen
+from test.settings.mqttkit import settings, influx_sensors
+from test.util import mqtt_json_sensor, idgen
 
 logger = logging.getLogger(__name__)
 
@@ -44,11 +44,9 @@ def test_influxdb_tags(machinery, create_influxdb, reset_influxdb):
 
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == reference
     yield record

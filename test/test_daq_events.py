@@ -6,8 +6,8 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, influx_events, PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep, http_json_sensor, http_form_sensor
+from test.settings.mqttkit import settings, influx_events
+from test.util import mqtt_json_sensor, http_json_sensor, http_form_sensor
 
 logger = logging.getLogger(__name__)
 
@@ -31,11 +31,9 @@ def test_event_mqtt(machinery, create_influxdb, reset_influxdb_events):
     # Submit a single event, without timestamp.
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_event, event_data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that event arrived in InfluxDB.
-    record = influx_events.get_first_record()
+    record = yield influx_events.wait_for_record()
     del record['time']
     assert record == event_data
 
@@ -52,11 +50,9 @@ def test_event_http_json(machinery, create_influxdb, reset_influxdb):
     # Submit a single event, without timestamp.
     yield threads.deferToThread(http_json_sensor, settings.channel_path_event, event_data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that event arrived in InfluxDB.
-    record = influx_events.get_first_record()
+    record = yield influx_events.wait_for_record()
     del record['time']
     assert record == event_data
     yield record
@@ -74,11 +70,9 @@ def test_event_http_urlencoded(machinery, create_influxdb, reset_influxdb):
     # Submit a single event, without timestamp.
     yield threads.deferToThread(http_form_sensor, settings.channel_path_event, event_data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that event arrived in InfluxDB.
-    record = influx_events.get_first_record()
+    record = yield influx_events.wait_for_record()
     del record['time']
     assert record == event_data
     yield record

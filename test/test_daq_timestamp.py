@@ -5,8 +5,8 @@ import logging
 import pytest
 import pytest_twisted
 
-from test.settings.mqttkit import settings, influx_sensors, PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep
+from test.settings.mqttkit import settings, influx_sensors
+from test.util import mqtt_json_sensor
 
 logger = logging.getLogger(__name__)
 
@@ -29,11 +29,9 @@ def test_timestamp_rfc3339_influxdb(machinery, create_influxdb, reset_influxdb):
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {u'time': u'2020-03-10T02:38:37.937059Z', u'humidity': 83.1, u'temperature': 42.84}
     yield record
 
@@ -54,11 +52,9 @@ def test_timestamp_seconds_integer(machinery, create_influxdb, reset_influxdb):
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {u'time': u'2020-03-10T03:29:42Z', u'humidity': 83.1, u'temperature': 42.84}
     yield record
 
@@ -79,11 +75,9 @@ def test_timestamp_seconds_float(machinery, create_influxdb, reset_influxdb):
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {u'time': u'2021-11-20T17:57:49.658508Z', u'humidity': 83.1, u'temperature': 42.84}
     yield record
 
@@ -104,11 +98,9 @@ def test_timestamp_milliseconds(machinery, create_influxdb, reset_influxdb):
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {u'time': u'2020-03-10T03:29:42.123000Z', u'humidity': 83.1, u'temperature': 42.84}
     yield record
 
@@ -129,11 +121,9 @@ def test_timestamp_microseconds(machinery, create_influxdb, reset_influxdb):
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {u'time': u'2020-03-10T03:29:42.123456Z', u'humidity': 83.1, u'temperature': 42.84}
     yield record
 
@@ -154,10 +144,8 @@ def test_timestamp_nanoseconds(machinery, create_influxdb, reset_influxdb):
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert record == {u'time': u'2020-03-10T03:29:42.123457Z', u'humidity': 83.1, u'temperature': 42.84}
     yield record
