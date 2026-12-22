@@ -3,7 +3,16 @@
 import pytest
 import pytest_twisted
 
-from test.util import wait_for
+from test.util import idgen, wait_for
+
+
+def test_idgen():
+    """
+    Verify identifiers are generated as random alphanumeric strings.
+    """
+    identifier = idgen()
+    assert len(identifier) == 6
+    assert identifier.isalnum()
 
 
 @pytest_twisted.inlineCallbacks

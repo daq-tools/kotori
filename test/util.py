@@ -175,16 +175,26 @@ class InfluxWrapper:
         return self.get_record(index=0)
 
     def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
-        """Wait until the measurement contains a record, then return it."""
-        return wait_for(lambda: self.get_record(index=index), timeout=timeout)
+        """Wait until the measurement contains a complete record, then return it."""
+        def fetch():
+            record = self.get_record(index=index)
+            # InfluxDB can expose partially written field sets to concurrent queries.
+            assert all(value is not None for value in record.values()), "Incomplete record"
+            return record
 
-    def wait_for_record_count(self, count, timeout=PROCESS_TIMEOUT):
+        return wait_for(fetch, timeout=timeout)
+
+    def wait_for_record_count(self, count, timeout=PROCESS_TIMEOUT, require_complete=True):
         """Wait until the measurement contains ``count`` records, then return them."""
         def fetch():
             result = self.query()
             assert len(result) == 1, "No data in database: len(result) = {}".format(len(result))
             records = list(result[self.measurement])
             assert len(records) == count, "Expected {} records, found {}".format(count, len(records))
+            if require_complete:
+                assert all(
+                    value is not None for record in records for value in record.values()
+                ), "Incomplete records"
             return records
 
         return wait_for(fetch, timeout=timeout)
@@ -322,12 +332,7 @@ def http_get_data(path: str = None, format='csv', params=None, ts_from=None, ts_
 
 def idgen(size=6, chars=string.ascii_uppercase + string.digits):
     """
-    ========
-    Synopsis
-    ========
-
-    >>> idgen()
-    '...'
+    Generate a random alphanumeric identifier.
 
     - https://stackoverflow.com/questions/2257441/random-string-generation-with-upper-case-letters-and-digits/2257449#2257449
     """
