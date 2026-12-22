@@ -159,7 +159,7 @@ setup(name='kotori',
             'numpy<1.25; python_version<"3.12"',
             'pandas<3; python_version<"3.13"',
             'numpy<2; python_version<"3.13"',
-            'pandas<3.1',
+            'pandas<3.2',
             'numpy<3',
             'XlsxWriter>=1.3.6,<4',
         ],
@@ -185,7 +185,8 @@ setup(name='kotori',
             "tables>=3.5.2,<4; python_version<'3.11'",
 
             # NetCDF (Network Common Data Form)
-            'xarray<=2025.1.1',
+            'xarray<=2025.1.1; python_version<"3.13"',
+            'xarray>=2025.7.1,<=2025.12.0; python_version>="3.13"',
             'netCDF4>=1.5.3,<1.8',
             #'h5netcdf==0.2.2',
 
