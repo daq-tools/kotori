@@ -2,7 +2,9 @@
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
 import pytest
 import pytest_twisted
+from requests.exceptions import ConnectionError as RequestsConnectionError
 
+from kotori.daq.storage.influx import InfluxDBAdapter
 from kotori.util.common import KeyCache, get_data_fields
 from test.util import idgen, wait_for
 
@@ -37,6 +39,47 @@ def test_key_cache_includes_bulk_field_names():
 
     assert cache.exists('database', 'node', [{'temperature': 42.84}])
     assert not cache.exists('database', 'node', [{'temperature': 42.84, 'humidity': 83.1}])
+
+
+def test_influx_bulk_write_attempts_all_readings():
+    """
+    Verify malformed bulk readings do not prevent subsequent readings from being written.
+    """
+    adapter = InfluxDBAdapter.__new__(InfluxDBAdapter)
+    attempted = []
+
+    def write_single(meta, data):
+        attempted.append(data)
+        if data is None:
+            raise AssertionError('Data payload is not a dictionary')
+        return True
+
+    adapter.write_single = write_single
+    readings = [{'temperature': 21.42}, None, {'temperature': 42.84}]
+
+    with pytest.raises(AssertionError, match='Data payload is not a dictionary'):
+        adapter.write(None, readings)
+
+    assert attempted == readings
+
+
+def test_influx_bulk_write_stops_on_connection_error():
+    """
+    Verify connection errors stop bulk writes instead of retrying every reading.
+    """
+    adapter = InfluxDBAdapter.__new__(InfluxDBAdapter)
+    attempted = []
+
+    def write_single(meta, data):
+        attempted.append(data)
+        raise RequestsConnectionError('Connection failed')
+
+    adapter.write_single = write_single
+
+    with pytest.raises(RequestsConnectionError):
+        adapter.write(None, [{'temperature': 21.42}, {'temperature': 42.84}])
+
+    assert attempted == [{'temperature': 21.42}]
 
 
 @pytest_twisted.inlineCallbacks
