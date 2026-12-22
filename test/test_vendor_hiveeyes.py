@@ -7,8 +7,7 @@ import pytest_twisted
 from munch import Munch
 
 from test.conftest import create_machinery
-from test.settings.mqttkit import PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep, InfluxWrapper, GrafanaWrapper
+from test.util import mqtt_json_sensor, wait_for, InfluxWrapper, GrafanaWrapper
 
 logger = logging.getLogger(__name__)
 
@@ -47,28 +46,19 @@ def test_mqtt_to_grafana(machinery_hiveeyes, create_influxdb_hiveeyes, reset_inf
     }
     yield mqtt_json_sensor(settings.mqtt_topic, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
-    # Proof that data arrived in InfluxDB.
-    record = influx.get_first_record()
+    # Wait for the asynchronous processing to store the reading.
+    record = yield influx.wait_for_record()
     del record['time']
     assert record == {u'temperature': 42.84, u'weight': 33.33}
     yield record
 
-    # Wait for Grafana to create its artefacts.
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    datasource_names = []
-    for datasource in grafana.client.datasources.get():
-        datasource_names.append(datasource['name'])
-    assert settings.influx_database in datasource_names
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Checking dashboards')
     for dashboard_name in settings.grafana_dashboards:
-        dashboard = grafana.get_dashboard_by_name(dashboard_name)
+        dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
         if 'rows' in dashboard:
             umbrella = dashboard['rows'][0]
         else:

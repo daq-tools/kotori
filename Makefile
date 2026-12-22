@@ -87,7 +87,7 @@ test: virtualenv-dev
 
 .PHONY:
 test-coverage: virtualenv-dev
-	$(coverage) run --concurrency=multiprocessing,thread --parallel-mode --timid $(pytest) kotori test
+	$(coverage) run --concurrency=multiprocessing,thread --parallel-mode $(pytest) kotori test
 	$(coverage) combine
 	$(coverage) report
 	$(coverage) xml
@@ -142,8 +142,8 @@ check-ptrace-options:
 # ==============
 
 start-foundation-services:
-	docker-compose pull
-	docker-compose up
+	docker compose pull
+	docker compose up
 
 mongodb-start:
 	mongod --dbpath=./var/lib/mongodb/ --smallfiles

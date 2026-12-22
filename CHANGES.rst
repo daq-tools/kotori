@@ -7,6 +7,41 @@ in progress
 ===========
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format
 
+- Docs: Added the ``sphinx-llm`` Sphinx addon to generate Markdown versions of
+  documentation pages and ``llms.txt`` and ``llms-full.txt`` indexes.
+- Export: Fixed NetCDF export with modern ``pandas`` and ``xarray`` versions.
+- HTTP: Repaired request routing compatibility with Pyramid 2
+
+.. _kotori-0.29.1:
+
+2026-10-22 0.29.1
+=================
+
+- Downgraded to pandas 3.0
+- Updated to python-dateutil v3
+- Updated to pycparser 3.12
+
+.. _kotori-0.29.0:
+
+2026-10-20 0.29.0
+=================
+
+- Export: Repaired ``ggplot`` graph rendering by switching to ``plotnine``
+- Export: Repaired ``png`` rendering with modern ``pandas``
+- Export: Repaired ``png`` rendering with ``matplotlib >= 3.8.0``
+- General: Dropped support for Python 3.7
+- DAQ: Masked ``PASSKEY`` variable coming from HTTP, emitted by Ecowitt
+- Python: Validated support on Python 3.15
+- Grafana: Validated support with Grafana v13
+- MQTT: Validated support with Mosquitto v2.1
+
+.. _kotori-0.28.1:
+
+2026-02-27 0.28.1
+=================
+
+- Core: Got rid of a few runtime warnings
+
 .. _kotori-0.28.0:
 
 2026-02-10 0.28.0
