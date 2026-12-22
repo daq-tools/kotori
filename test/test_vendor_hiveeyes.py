@@ -27,7 +27,14 @@ grafana = GrafanaWrapper(settings=settings)
 machinery_hiveeyes = create_machinery('./etc/test/hiveeyes.ini')
 create_influxdb_hiveeyes = influx.make_create_db()
 reset_influxdb_hiveeyes = influx.make_reset_measurement()
-reset_grafana_hiveeyes = grafana.make_reset()
+
+
+@pytest.fixture(scope="function")
+def reset_grafana_hiveeyes(machinery_hiveeyes):
+    """
+    Fixture to delete the Grafana datasources and dashboards for Hiveeyes.
+    """
+    grafana.reset(machinery_hiveeyes)
 
 
 @pytest_twisted.inlineCallbacks

@@ -92,6 +92,41 @@ class GrafanaWrapper:
         field_names = sorted(map(lambda x: x["fields"][0]["name"], panels[panel_index]['targets']))
         return field_names
 
+    def reset(self, machinery=None):
+        """
+        Delete Grafana datasources and dashboards, and reset manager key caches.
+        """
+
+        logger.info('Grafana: Resetting artefacts')
+
+        for datasource in self.client.datasources.get():
+            datasource_name = datasource['name']
+            logger.info(f"Attempt to delete datasource {datasource_name}")
+            if datasource_name == self.settings.influx_database or \
+                    datasource_name in getattr(self.settings, "influx_databases", []):
+                datasource_uid = datasource['uid']
+                self.client.make_raw_request("delete", f"datasources/uid/{datasource_uid}", None)
+                logger.info(f"Successfully deleted datasource {datasource_name}")
+
+        for dashboard_name in self.settings.grafana_dashboards:
+            logger.info(f"Attempt to delete dashboard {dashboard_name}")
+            try:
+                dashboard = self.get_dashboard_by_name(dashboard_name)
+                self.client.dashboards.uid[dashboard["uid"]].delete()
+                logger.info(f"Successfully deleted dashboard {dashboard_name}")
+            except (GrafanaClientError, KeyError) as ex:
+                logger.warning(f"Unable to delete dashboard {dashboard_name}: {ex}")
+                if '404' not in str(ex) and not isinstance(ex, KeyError):
+                    raise
+
+        # Find all `GrafanaManager` service instances and invoke `KeyCache.reset()` on them.
+        if machinery:
+            for app in machinery.applications:
+                for service in app.services:
+                    for subservice in service.services:
+                        if isinstance(subservice, GrafanaManager):
+                            subservice.keycache.reset()
+
     def make_reset(self):
 
         @pytest.fixture(scope="function")
@@ -99,36 +134,7 @@ class GrafanaWrapper:
             """
             Fixture to delete the Grafana datasource and dashboard.
             """
-
-            logger.info('Grafana: Resetting artefacts')
-
-            for datasource in self.client.datasources.get():
-                datasource_name = datasource['name']
-                logger.info(f"Attempt to delete datasource {datasource_name}")
-                if datasource_name == self.settings.influx_database or \
-                        datasource_name in getattr(self.settings, "influx_databases", []):
-                    datasource_uid = datasource['uid']
-                    self.client.make_raw_request("delete", f"datasources/uid/{datasource_uid}", None)
-                    logger.info(f"Successfully deleted datasource {datasource_name}")
-
-            for dashboard_name in self.settings.grafana_dashboards:
-                logger.info(f"Attempt to delete dashboard {dashboard_name}")
-                try:
-                    dashboard = self.get_dashboard_by_name(dashboard_name)
-                    self.client.dashboards.uid[dashboard["uid"]].delete()
-                    logger.info(f"Successfully deleted dashboard {dashboard_name}")
-                except (GrafanaClientError, KeyError) as ex:
-                    logger.warning(f"Unable to delete dashboard {dashboard_name}: {ex}")
-                    if '404' not in str(ex) and not isinstance(ex, KeyError):
-                        raise
-
-            # Find all `GrafanaManager` service instances and invoke `KeyCache.reset()` on them.
-            if machinery:
-                for app in machinery.applications:
-                    for service in app.services:
-                        for subservice in service.services:
-                            if isinstance(subservice, GrafanaManager):
-                                subservice.keycache.reset()
+            self.reset(machinery)
 
         return reset_grafana
 
