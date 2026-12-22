@@ -243,7 +243,7 @@ def test_export_hdf5(machinery, create_influxdb, reset_influxdb):
     from pandas import array
     hdf = h5py.File(BytesIO(deferred.result), "r")
     assert hdf["/itest_foo_bar/table"].attrs.get("NROWS") == 1
-    assert hdf["/itest_foo_bar/table"].attrs.get("index_kind") in (b"datetime64", b"datetime64[ns]")
+    assert hdf["/itest_foo_bar/table"].attrs.get("index_kind") == b"datetime64"
     assert hdf["/itest_foo_bar/table"].attrs.get("humidity_dtype") == b"float64"
     assert hdf["/itest_foo_bar/table"].attrs.get("temperature_dtype") == b"float64"
     assert hdf["/itest_foo_bar/table"].shape == (1,)
