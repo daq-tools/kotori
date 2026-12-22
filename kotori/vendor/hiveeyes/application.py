@@ -167,15 +167,17 @@ class HiveeyesBeehiveGrafanaManager(GrafanaManager):
 
         # The identity information of this provisioning process
         dashboard_identity = self.get_dashboard_identity(storage_location, topology)
-        signature = (storage_location.database, storage_location.measurement)
         whoami = 'dashboard "{dashboard_name}" for database "{database}" and measurement "{measurement}"'.format(
             dashboard_name=dashboard_identity.name, database=storage_location.database, measurement=storage_location.measurement)
 
         dashboard_name = dashboard_identity.name
 
+        # Compute fields before using them for the cache key and dashboard mapping.
+        fieldnames = get_data_fields(message)
+
         # Skip dashboard creation if it already has been created while Kotori is running
         # TODO: Improve locking to prevent race conditions.
-        if self.keycache.exists(*signature):
+        if self.keycache.exists(storage_location.database, storage_location.measurement, message):
             log.debug('Data signature not changed, skip update of {whoami}', whoami=whoami)
             return
 
@@ -185,7 +187,6 @@ class HiveeyesBeehiveGrafanaManager(GrafanaManager):
         datasource_name = self.create_datasource(storage_location)
 
         # Try to classify designated field names from field names in message payload
-        fieldnames = get_data_fields(message)
         computed_fields = BeekeeperFields(fieldnames=fieldnames).classify()
 
         # Create appropriate Grafana dashboard
@@ -229,7 +230,7 @@ class HiveeyesBeehiveGrafanaManager(GrafanaManager):
                 log.error('GrafanaClientError: {ex}', ex=message)
 
         # Remember dashboard/panel creation for this kind of data inflow
-        self.keycache.set(storage_location.database, storage_location.measurement)
+        self.keycache.set(storage_location.database, storage_location.measurement, message)
 
 
 @attr.s

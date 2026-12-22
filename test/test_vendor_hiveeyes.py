@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # (c) 2020-2021 Andreas Motl <andreas@getkotori.org>
+import json
 import logging
 
 import pytest
@@ -116,3 +117,42 @@ def test_mqtt_bulk_to_grafana(machinery_hiveeyes, create_influxdb_hiveeyes, rese
     logger.info('Grafana: Checking dashboards')
     for dashboard_name in settings.grafana_dashboards:
         yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.hiveeyes
+def test_mqtt_bulk_updates_grafana_dashboard(machinery_hiveeyes, create_influxdb_hiveeyes, reset_influxdb_hiveeyes, reset_grafana_hiveeyes):
+    """
+    Publish bulk readings with changing fields and proof that the Hiveeyes
+    dashboard is provisioned again when a classified field is added.
+    """
+
+    # Submit a bulk payload without classified fields.
+    data = [
+        {
+            'time': 1614534635,
+            'voltage': 4.2,
+        },
+    ]
+    yield mqtt_json_sensor(settings.mqtt_topic, data)
+    yield influx.wait_for_record_count(1)
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
+
+    dashboard_name = settings.grafana_dashboards[0]
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
+    assert 'temperature_inside' not in json.dumps(dashboard)
+
+    # Submit another bulk payload that adds a classified temperature field.
+    data = [
+        {
+            'time': 1614534660,
+            'temperature_inside': 30.2,
+        },
+    ]
+    yield mqtt_json_sensor(settings.mqtt_topic, data)
+    yield influx.wait_for_record_count(2)
+
+    # Proof that Grafana updated the dashboard mapping.
+    yield wait_for(lambda: 'temperature_inside' in json.dumps(grafana.get_dashboard_by_name(dashboard_name)))
+    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    assert 'temperature_inside' in json.dumps(dashboard)
