@@ -61,17 +61,18 @@ def test_mqtt_to_influxdb_json_bulk(machinery, create_influxdb, reset_influxdb):
     ]
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store both readings.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_record(index=0)
-    del record['time']
-    assert record == {u'temperature': 21.42, u'humidity': 41.55}
+    records = yield influx_sensors.wait_for_record_count(2)
+    for record in records:
+        del record['time']
 
-    record = influx_sensors.get_record(index=1)
-    del record['time']
-    assert record == {u'temperature': 42.84, u'humidity': 83.1}
+    # InfluxDB does not guarantee result order without explicit timestamps.
+    records.sort(key=lambda record: record['temperature'])
+    assert records == [
+        {u'temperature': 21.42, u'humidity': 41.55},
+        {u'temperature': 42.84, u'humidity': 83.1},
+    ]
 
 
 @pytest_twisted.inlineCallbacks

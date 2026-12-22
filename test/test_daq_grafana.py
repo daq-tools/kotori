@@ -176,21 +176,13 @@ def test_mqtt_to_grafana_bulk(machinery, create_influxdb, reset_influxdb, reset_
     ]
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    datasource_names = []
-    for datasource in grafana.client.datasources.get():
-        datasource_names.append(datasource['name'])
-    assert settings.influx_database in datasource_names
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Checking dashboard')
     dashboard_name = settings.grafana_dashboards[0]
-    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
     targets = dashboard['rows'][0]['panels'][0]['targets']
 
     # Validate table name.

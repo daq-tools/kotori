@@ -302,7 +302,7 @@ class GrafanaDashboardBuilder(object):
                 for key in item.keys():
                     keys.add(key)
         else:
-            raise ValueError(f"Type of data {type(data)} not accepted")
+            raise TypeError(f"Type of data {type(data)} not accepted")
 
         fields = []
         for field in keys:

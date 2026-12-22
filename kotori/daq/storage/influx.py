@@ -71,15 +71,26 @@ class InfluxDBAdapter:
         return self.influx_client.query(expression)
 
     def write(self, meta, data):
+        """
+        Write one reading or a bulk list of readings to InfluxDB.
+
+        Returns whether all readings were stored successfully.
+        """
         if isinstance(data, dict):
-            self.write_single(meta, data)
+            return self.write_single(meta, data)
         elif isinstance(data, list):
-            for item in data:
-                self.write_single(meta, item)
+            # Attempt to store every reading and aggregate the results.
+            results = [self.write_single(meta, item) for item in data]
+            return all(results)
         else:
-            raise ValueError(f"Type of data {type(data)} not accepted")
+            raise TypeError(f"Type of data {type(data)} not accepted")
 
     def write_single(self, meta, data):
+        """
+        Write a single reading to InfluxDB.
+
+        Returns whether the reading was stored successfully.
+        """
 
         meta_copy = deepcopy(dict(meta))
         data_copy = deepcopy(data)
