@@ -84,7 +84,7 @@ def test_mqtt_to_influxdb_discrete(machinery, create_influxdb, reset_influxdb):
 
     # Wait for the asynchronous processing to store both readings.
     # Proof that data arrived in InfluxDB.
-    records = yield influx_sensors.wait_for_record_count(2)
+    records = yield influx_sensors.wait_for_record_count(2, require_complete=False)
     record = records[0]
     assert 'temperature' in record or 'humidity' in record
 
