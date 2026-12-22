@@ -10,6 +10,8 @@ from pkg_resources import resource_filename
 from twisted.logger import Logger
 from pyramid.settings import asbool
 
+from kotori.util.common import get_data_fields
+
 log = Logger()
 
 @attr.s
@@ -297,10 +299,7 @@ class GrafanaDashboardBuilder(object):
         if isinstance(data, dict):
             keys = data.keys()
         elif isinstance(data, list):
-            keys = set()
-            for item in data:
-                for key in item.keys():
-                    keys.add(key)
+            keys = get_data_fields(data)
         else:
             raise TypeError(f"Type of data {type(data)} not accepted")
 

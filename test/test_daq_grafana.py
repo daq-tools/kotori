@@ -193,3 +193,18 @@ def test_mqtt_to_grafana_bulk(machinery, create_influxdb, reset_influxdb, reset_
     for target in targets:
         fields.add(target["fields"][0]["name"])
     assert fields == set(["temperature", "humidity", "weight", "voltage"])
+
+    # Submit another bulk payload with an additional field.
+    data = [
+        {
+            'temperature': 21.42,
+            'pressure': 1024,
+        },
+    ]
+    yield mqtt_json_sensor(settings.mqtt_topic_json, data)
+
+    # Proof that Grafana adds the new field to the existing panel.
+    expected_fields = ["humidity", "pressure", "temperature", "voltage", "weight"]
+    logger.info('Grafana: Checking panel fields after bulk update')
+    yield wait_for(lambda: grafana.get_field_names(dashboard_name=dashboard_name, panel_index=0) == expected_fields)
+    assert grafana.get_field_names(dashboard_name=dashboard_name, panel_index=0) == expected_fields

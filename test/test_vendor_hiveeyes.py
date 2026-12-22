@@ -66,3 +66,46 @@ def test_mqtt_to_grafana(machinery_hiveeyes, create_influxdb_hiveeyes, reset_inf
         target = umbrella['panels'][0]['targets'][0]
         #assert target['measurement'] == settings.influx_measurement
         assert 'temperature' in target['query'] or 'weight' in target['query']
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.hiveeyes
+def test_mqtt_bulk_to_grafana(machinery_hiveeyes, create_influxdb_hiveeyes, reset_influxdb_hiveeyes, reset_grafana_hiveeyes):
+    """
+    Publish multiple readings in JSON format to MQTT and proof
+    - they are stored in the InfluxDB database.
+    - the corresponding datasources and dashboards have been provisioned in Grafana.
+    """
+
+    # Submit multiple measurements, with timestamps.
+    data = [
+        {
+            'time': 1614534635,
+            'temperature': 42.84,
+            'weight': 33.33,
+        },
+        {
+            'time': 1614534660,
+            'temperature': 43.14,
+            'weight': 33.55,
+        },
+    ]
+    yield mqtt_json_sensor(settings.mqtt_topic, data)
+
+    # Wait for the asynchronous processing to store both readings.
+    records = yield influx.wait_for_record_count(2)
+    for record in records:
+        del record['time']
+    records.sort(key=lambda record: record['temperature'])
+    assert records == [
+        {u'temperature': 42.84, u'weight': 33.33},
+        {u'temperature': 43.14, u'weight': 33.55},
+    ]
+
+    # Proof that Grafana is well provisioned.
+    logger.info('Grafana: Checking datasource')
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
+
+    logger.info('Grafana: Checking dashboards')
+    for dashboard_name in settings.grafana_dashboards:
+        yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))

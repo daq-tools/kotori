@@ -157,6 +157,23 @@ class SmartMunch(Munch):
             return x
 
 
+def get_data_fields(data):
+    """
+    Return sorted field names from a single reading or a bulk list of readings.
+    """
+    if isinstance(data, dict):
+        return sorted(data.keys())
+    elif isinstance(data, list):
+        field_names = set()
+        for item in data:
+            if not isinstance(item, dict):
+                raise TypeError(f"Type of item {type(item)} not accepted")
+            field_names.update(item.keys())
+        return sorted(field_names)
+    else:
+        raise TypeError(f"Type of data {type(data)} not accepted")
+
+
 class KeyCache(object):
 
     def __init__(self):
@@ -169,8 +186,8 @@ class KeyCache(object):
         for arg in args:
             if isinstance(arg, (str,)):
                 key_parts.append(arg)
-            elif isinstance(arg, dict):
-                key_parts.append(','.join(list(arg.keys())))
+            elif isinstance(arg, (dict, list)):
+                key_parts.append(','.join(get_data_fields(arg)))
         skip_key = '-'.join(key_parts)
         return skip_key
 

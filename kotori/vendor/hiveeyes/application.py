@@ -15,7 +15,7 @@ from kotori.daq.services import RootService
 from kotori.daq.services.mig import MqttInfluxGrafanaService
 from kotori.daq.strategy.wan import WanBusStrategy
 from kotori.daq.graphing.grafana.manager import GrafanaManager
-from kotori.util.common import SmartMunch
+from kotori.util.common import SmartMunch, get_data_fields
 
 log = Logger()
 
@@ -177,7 +177,7 @@ class HiveeyesBeehiveGrafanaManager(GrafanaManager):
         datasource_name = self.create_datasource(storage_location)
 
         # Try to classify designated field names from field names in message payload
-        fieldnames = sorted(message.keys())
+        fieldnames = get_data_fields(message)
         computed_fields = BeekeeperFields(fieldnames=fieldnames).classify()
 
         # Create appropriate Grafana dashboard

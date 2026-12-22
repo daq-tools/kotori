@@ -3,6 +3,7 @@
 import pytest
 import pytest_twisted
 
+from kotori.util.common import KeyCache, get_data_fields
 from test.util import idgen, wait_for
 
 
@@ -13,6 +14,29 @@ def test_idgen():
     identifier = idgen()
     assert len(identifier) == 6
     assert identifier.isalnum()
+
+
+def test_get_data_fields():
+    """
+    Verify field names are collected from single readings and bulk lists.
+    """
+    assert get_data_fields({'temperature': 42.84, 'humidity': 83.1}) == ['humidity', 'temperature']
+    assert get_data_fields([{'temperature': 21.42}, {'voltage': 4.2, 'temperature': 42.84}]) == [
+        'temperature', 'voltage'
+    ]
+    with pytest.raises(TypeError):
+        get_data_fields('invalid')
+
+
+def test_key_cache_includes_bulk_field_names():
+    """
+    Verify KeyCache distinguishes bulk payloads by their field names.
+    """
+    cache = KeyCache()
+    cache.set('database', 'node', [{'temperature': 21.42}])
+
+    assert cache.exists('database', 'node', [{'temperature': 42.84}])
+    assert not cache.exists('database', 'node', [{'temperature': 42.84, 'humidity': 83.1}])
 
 
 @pytest_twisted.inlineCallbacks
