@@ -316,3 +316,4 @@ def hiveeyes_boot(settings, debug=False):
 
     rootService.registerService(service)
     rootService.startService()
+    return rootService

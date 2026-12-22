@@ -121,8 +121,9 @@ class GrafanaWrapper:
 
         # Find all `GrafanaManager` service instances and invoke `KeyCache.reset()` on them.
         if machinery:
-            for app in machinery.applications:
-                for service in app.services:
+            containers = list(machinery.applications) + list(getattr(machinery, 'vendor_services', []))
+            for container in containers:
+                for service in container.services:
                     for subservice in service.services:
                         if isinstance(subservice, GrafanaManager):
                             subservice.keycache.reset()

@@ -38,6 +38,7 @@ class KotoriBootloader(object):
     def __init__(self, settings=None):
         self.settings = settings
         self.applications = []
+        self.vendor_services = []
 
     def boot_applications(self):
         """
@@ -152,7 +153,9 @@ class KotoriBootloader(object):
                 log.info(u'Starting vendor environment for "{vendor}"', vendor=vendor)
                 bootloader = getattr(VendorBootloader, vendor)
                 try:
-                    bootloader(self.settings)
+                    service = bootloader(self.settings)
+                    if service is not None:
+                        self.vendor_services.append(service)
                 except Exception as ex:
                     log.failure(
                         'Error booting vendor environment for "{vendor}"":\n{log_failure}"', vendor=vendor)
@@ -178,7 +181,7 @@ class VendorBootloader(object):
     def hiveeyes(cls, settings):
         from kotori.vendor.hiveeyes.application import hiveeyes_boot
         debug = settings.options.debug
-        hiveeyes_boot(settings, debug=debug)
+        return hiveeyes_boot(settings, debug=debug)
 
     @classmethod
     def lst(cls, settings):
