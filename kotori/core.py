@@ -34,8 +34,14 @@ APP_NAME = u'Kotori version ' + __VERSION__
 
 
 class KotoriBootloader(object):
+    """
+    Boot Kotori applications and vendor services from configuration.
+    """
 
     def __init__(self, settings=None):
+        """
+        Initialize the bootloader with empty application and vendor lists.
+        """
         self.settings = settings
         self.applications = []
         self.vendor_services = []
@@ -179,6 +185,9 @@ class VendorBootloader(object):
 
     @classmethod
     def hiveeyes(cls, settings):
+        """
+        Boot the Hiveeyes vendor environment and return its root service.
+        """
         from kotori.vendor.hiveeyes.application import hiveeyes_boot
         debug = settings.options.debug
         return hiveeyes_boot(settings, debug=debug)

@@ -154,6 +154,14 @@ class HiveeyesBeehiveGrafanaManager(GrafanaManager):
         return identity
 
     def provision(self, storage_location, message, topology):
+        """
+        Provision the Hiveeyes dashboard from a single or bulk reading payload.
+
+        Args:
+            storage_location: InfluxDB database and measurement metadata.
+            message: Reading dictionary or list of reading dictionaries.
+            topology: Channel topology information.
+        """
 
         topology = topology or {}
 
@@ -297,7 +305,9 @@ class BeekeeperFields(object):
 
 
 def hiveeyes_boot(settings, debug=False):
-
+    """
+    Boot the Hiveeyes vendor environment and return its root service.
+    """
     # Service container root
     rootService = RootService(settings=settings)
 

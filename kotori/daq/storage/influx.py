@@ -74,7 +74,15 @@ class InfluxDBAdapter:
         """
         Write one reading or a bulk list of readings to InfluxDB.
 
-        Returns whether all readings were stored successfully.
+        Args:
+            meta: Storage metadata with measurement and database information.
+            data: A reading dictionary or a list of reading dictionaries.
+
+        Returns:
+            True if all readings were stored successfully, False otherwise.
+
+        Raises:
+            TypeError: If data is neither a dictionary nor a list.
         """
         if isinstance(data, dict):
             return self.write_single(meta, data)
@@ -89,7 +97,12 @@ class InfluxDBAdapter:
         """
         Write a single reading to InfluxDB.
 
-        Returns whether the reading was stored successfully.
+        Args:
+            meta: Storage metadata with measurement and database information.
+            data: A single reading dictionary.
+
+        Returns:
+            Success flag returned by the InfluxDB write operation.
         """
 
         meta_copy = deepcopy(dict(meta))

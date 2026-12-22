@@ -160,6 +160,15 @@ class SmartMunch(Munch):
 def get_data_fields(data):
     """
     Return sorted field names from a single reading or a bulk list of readings.
+
+    Args:
+        data: A single reading dictionary or a list of reading dictionaries.
+
+    Returns:
+        Sorted list of unique field names.
+
+    Raises:
+        TypeError: If data or any list item is not a dictionary.
     """
     if isinstance(data, dict):
         return sorted(data.keys())
@@ -175,6 +184,9 @@ def get_data_fields(data):
 
 
 class KeyCache(object):
+    """
+    Remember provisioning signatures to skip unchanged dashboard updates.
+    """
 
     def __init__(self):
         self.storage = {}
@@ -182,6 +194,9 @@ class KeyCache(object):
     # Utility functions for remembering whether the dashboard has been created already.
     # This is important as we would otherwise talk to Grafana for each ingress measurement (on each hit).
     def _get_skip_key(self, *args):
+        """
+        Build a cache key from strings and field names of reading payloads.
+        """
         key_parts = []
         for arg in args:
             if isinstance(arg, (str,)):
@@ -192,13 +207,22 @@ class KeyCache(object):
         return skip_key
 
     def set(self, *args):
+        """
+        Record a provisioning signature as processed.
+        """
         skip_key = self._get_skip_key(*args)
         self.storage[skip_key] = True
 
     def exists(self, *args):
+        """
+        Check whether a provisioning signature has already been processed.
+        """
         skip_key = self._get_skip_key(*args)
         return skip_key in self.storage
 
     def reset(self):
+        """
+        Clear all remembered provisioning signatures.
+        """
         logger.info("GrafanaManager: Resetting key cache")
         self.storage = {}

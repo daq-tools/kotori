@@ -129,6 +129,9 @@ class GrafanaWrapper:
                             subservice.keycache.reset()
 
     def make_reset(self):
+        """
+        Create a pytest fixture that resets Grafana artefacts and key caches.
+        """
 
         @pytest.fixture(scope="function")
         def reset_grafana(machinery):
