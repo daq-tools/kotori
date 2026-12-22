@@ -6,6 +6,9 @@ Changelog
 in progress
 ===========
 
+- Docs: Added the ``sphinx-llm`` Sphinx addon to generate Markdown versions of
+  documentation pages and ``llms.txt`` indexes.
+
 .. _kotori-0.29.1:
 
 2026-10-22 0.29.1

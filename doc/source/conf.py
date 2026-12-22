@@ -15,6 +15,7 @@ extensions = [
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_design",
+    "sphinx_llm.txt",
     "sphinx_togglebutton",
     "sphinx.ext.intersphinx",
     "sphinx.ext.todo",
@@ -67,7 +68,7 @@ language = 'en'
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
-exclude_patterns = ["readme.rst"]
+exclude_patterns = ["readme.rst", "_static"]
 
 # The reST default role (used for this markup: `text`) to use for all
 # documents.
@@ -323,6 +324,22 @@ html_css_files = [
 
 # If true, `todo` and `todoList` produce output, else they produce nothing.
 todo_include_todos = True
+
+
+# -- Extension configuration ----------------------------------------------
+
+# Configure sphinx-llm.
+# The Markdown builder preserves these node types as source text. Suppress its
+# warnings because documentation builds treat warnings as errors.
+llms_txt_suppress_unknown_node_warnings = [
+    "admonition",
+    "caption",
+    "graphviz",
+    "legend",
+    "meta",
+    "mermaid",
+    "todo_node",
+]
 
 
 # -- Intersphinx ----------------------------------------------------------
