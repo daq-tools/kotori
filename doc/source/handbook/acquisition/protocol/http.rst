@@ -112,6 +112,23 @@ Example::
 See also the whole list of :ref:`daq-timestamp-formats`.
 
 
+.. _daq-http-bulk:
+
+Bulk readings
+=============
+Multiple readings can be submitted in JSON format as an array of objects.
+Each reading is stored separately and may provide its own fields and optional
+timestamp::
+
+    echo '[
+      {"time": 1614534635, "temperature": 45.2, "humidity": 83.1},
+      {"time": 1614534660, "temperature": 45.3, "humidity": 83.2}
+    ]' | curl --request POST --header 'Content-Type: application/json' --data @- $HTTP_URI
+
+Readings within the array may have different fields. See also
+:ref:`daq-http-with-timestamp` and :ref:`daq-timestamp-formats`.
+
+
 Events
 ======
 Events can be submitted to HTTP at the endpoint URI suffix ``/event``.
