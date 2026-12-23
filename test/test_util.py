@@ -41,7 +41,31 @@ def test_key_cache_includes_bulk_field_names():
     assert not cache.exists('database', 'node', [{'temperature': 42.84, 'humidity': 83.1}])
 
 
-def test_influx_bulk_write_attempts_all_readings():
+def test_key_cache_tracks_latest_signature():
+    """
+    Verify KeyCache restores a previous signature after the dashboard changed again.
+    """
+    cache = KeyCache()
+    weight_total = [{'weight_total': 33.33}]
+    weight = [{'weight': 33.33}]
+
+    cache.set('database', 'measurement', weight_total)
+    cache.set('database', 'measurement', weight)
+    assert not cache.exists('database', 'measurement', weight_total)
+    assert cache.exists('database', 'measurement', weight)
+
+    cache.set('database', 'measurement', weight_total)
+    assert cache.exists('database', 'measurement', weight_total)
+    assert not cache.exists('database', 'measurement', weight)
+
+
+@pytest.mark.parametrize('error', [
+    AssertionError('Data payload is not a dictionary'),
+    TypeError('Invalid data'),
+    ValueError('Invalid timestamp'),
+    OverflowError('int too large to convert to float'),
+])
+def test_influx_bulk_write_attempts_all_readings(error):
     """
     Verify malformed bulk readings do not prevent subsequent readings from being written.
     """
@@ -51,13 +75,13 @@ def test_influx_bulk_write_attempts_all_readings():
     def write_single(meta, data):
         attempted.append(data)
         if data is None:
-            raise AssertionError('Data payload is not a dictionary')
+            raise error
         return True
 
     adapter.write_single = write_single
     readings = [{'temperature': 21.42}, None, {'temperature': 42.84}]
 
-    with pytest.raises(AssertionError, match='Data payload is not a dictionary'):
+    with pytest.raises(type(error), match=str(error)):
         adapter.write(None, readings)
 
     assert attempted == readings

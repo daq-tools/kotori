@@ -94,7 +94,7 @@ class InfluxDBAdapter:
             for item in data:
                 try:
                     results.append(self.write_single(meta, item))
-                except (AssertionError, TypeError, ValueError) as ex:
+                except (AssertionError, TypeError, ValueError, OverflowError) as ex:
                     # Invalid reading: record the error and continue with the rest.
                     if first_error is None:
                         first_error = ex
