@@ -100,10 +100,11 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
         """
         Strip a recognized data, event, or compact JSON topic suffix.
         """
+        # Check compact suffix first, so channel identifiers are not stripped.
+        if topic.endswith('/tc.json'):
+            return topic[:-len('/tc.json')]
         topic = TopicMatchers.data.sub('', topic)
         topic = TopicMatchers.event.sub('', topic)
-        if topic.endswith('/tc.json'):
-            topic = topic[:-len('/tc.json')]
         return topic
 
     def classify_topic(self, topic):

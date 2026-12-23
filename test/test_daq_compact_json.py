@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
+"""
+Tests for compact JSON bulk acquisition.
+"""
 from munch import Munch
 
 from kotori.daq.decoder import DecoderManager, MessageType
@@ -39,6 +42,7 @@ def test_compact_json_error_topic_uses_channel_sibling():
     service = MqttInfluxGrafanaService.__new__(MqttInfluxGrafanaService)
     topic = 'mqttkit-1/testdrive/area-42/node-1/tc.json'
     assert service.get_basetopic(topic) == 'mqttkit-1/testdrive/area-42/node-1'
+    assert service.get_basetopic('realm/tc.json/data.json') == 'realm/tc.json'
 
 
 def test_http_mask_passkey_nested():
