@@ -88,6 +88,11 @@ Each reading may provide its own fields. Timestamps are interpreted as Unix
 epoch values in seconds. See also :ref:`daq-mqtt-with-timestamp` and
 :ref:`daq-timestamp-formats`.
 
+.. note::
+    Instead of submitting data to the ``/data.json`` MQTT topic suffix, this
+    compact JSON format is decoded on the ``/tc.json`` topic suffix.
+    ``"tc.json"`` means *timestamped compact JSON*.
+
 
 Events
 ======
