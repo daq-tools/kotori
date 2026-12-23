@@ -56,6 +56,7 @@ def test_http_json_compact_bulk(machinery, create_influxdb, reset_influxdb):
         "1611082554": {
             "temperature": 21.42,
             "humidity": 41.55,
+            "PASSKEY": "secret",
         },
         "1611082568": {
             "temperature": 42.84,
@@ -68,7 +69,7 @@ def test_http_json_compact_bulk(machinery, create_influxdb, reset_influxdb):
     # Check response.
     response = deferred.result
     assert response.status_code == 200
-    assert response.content == json.dumps([{"type": "info", "message": "Received #1 readings"}], indent=4).encode("utf-8")
+    assert response.content == json.dumps([{"type": "info", "message": "Received #2 readings"}], indent=4).encode("utf-8")
 
     # Wait for the asynchronous processing to store both readings.
     # Proof that data arrived in InfluxDB with the timestamps from the payload.

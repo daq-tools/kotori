@@ -97,8 +97,13 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
             prefix=prefix, class_name=self.__class__.__name__, name=self.name, channel=dict(self.channel))
 
     def get_basetopic(self, topic):
+        """
+        Strip a recognized data, event, or compact JSON topic suffix.
+        """
         topic = TopicMatchers.data.sub('', topic)
         topic = TopicMatchers.event.sub('', topic)
+        if topic.endswith('/tc.json'):
+            topic = topic[:-len('/tc.json')]
         return topic
 
     def classify_topic(self, topic):

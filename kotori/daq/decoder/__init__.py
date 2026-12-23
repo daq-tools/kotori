@@ -29,7 +29,7 @@ class DecoderManager:
             return False
 
         # Compact JSON format, with timestamps as keys
-        if self.topology.slot.endswith('tc.json'):
+        if self.topology.slot == 'tc.json':
             self.info.message_type = MessageType.DATA_CONTAINER
             self.info.decoder = CompactTimestampedJsonDecoder
             return True
