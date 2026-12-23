@@ -18,6 +18,7 @@ omit = [
   "test/*",
 ]
 source = ["kotori"]
+timid = true
 
 [tool.coverage.report]
 fail_under = 0
@@ -33,4 +34,19 @@ omit = [
   "kotori/vendor/ilaundry/*",
   "kotori/vendor/luftdaten/*",
   "kotori/vendor/lst/*",
+]
+
+[tool.poe.tasks]
+test = [
+  {cmd="pytest kotori test"},
+]
+test-coverage = [
+  {cmd="coverage erase"},
+  {shell="coverage run --concurrency=multiprocessing,thread --parallel-mode $(command -v pytest) kotori test"},
+  {cmd="coverage combine"},
+  {cmd="coverage report"},
+  {cmd="coverage xml"},
+]
+check = [
+  "test",
 ]

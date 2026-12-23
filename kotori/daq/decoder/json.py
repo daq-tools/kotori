@@ -5,16 +5,9 @@ import json
 
 class CompactTimestampedJsonDecoder:
     """
-    Decode JSON payloads in compact format, with timestamps as keys.
+    Decode bulk readings from compact JSON with timestamps as keys.
 
-    Documentation
-    =============
-    - https://getkotori.org/docs/handbook/decoders/json.html (not yet)
-    - https://github.com/daq-tools/kotori/issues/39
-
-    Example
-    =======
-    ::
+    Example::
 
         {
           "1611082554": {
@@ -31,6 +24,15 @@ class CompactTimestampedJsonDecoder:
 
     @staticmethod
     def decode(payload):
+        """
+        Decode a compact timestamped JSON payload into a list of readings.
+
+        Args:
+            payload: JSON string mapping Unix timestamps to reading dictionaries.
+
+        Returns:
+            List of reading dictionaries, each with its timestamp in ``time``.
+        """
 
         # Decode from JSON.
         message = json.loads(payload)

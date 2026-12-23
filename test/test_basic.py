@@ -5,8 +5,8 @@ import logging
 import pytest
 import pytest_twisted
 
-from test.settings.basic import settings, influx_sensors, grafana, create_influxdb, reset_influxdb, reset_grafana, PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep
+from test.settings.basic import settings, influx_sensors, grafana, create_influxdb, reset_influxdb, reset_grafana
+from test.util import mqtt_json_sensor, wait_for
 
 logger = logging.getLogger(__name__)
 
@@ -27,25 +27,19 @@ def test_mqtt_strategy_lan(machinery_basic, create_influxdb, reset_influxdb, res
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
-    # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    # Wait for the asynchronous processing to store the reading.
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'humidity': 83.1, u'temperature': 42.84}
     yield record
 
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    datasource_names = []
-    for datasource in grafana.client.datasources.get():
-        datasource_names.append(datasource['name'])
-    assert settings.influx_database in datasource_names
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Retrieving dashboard')
     dashboard_name = settings.grafana_dashboards[0]
-    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
 
     logger.info('Grafana: Checking dashboard layout')
     target = dashboard['rows'][0]['panels'][0]['targets'][0]

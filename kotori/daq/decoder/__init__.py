@@ -8,6 +8,7 @@ from kotori.daq.decoder.tts_ttn import TheThingsStackDecoder
 
 
 class DecoderInfo:
+    """Message type and decoder class selected for a channel."""
 
     def __init__(self):
         self.message_type = None
@@ -15,12 +16,14 @@ class DecoderInfo:
 
 
 class DecoderManager:
+    """Select a message decoder from the channel topology and payload."""
 
     def __init__(self, topology):
         self.topology = topology
         self.info = DecoderInfo()
 
     def probe(self, payload: str = None):
+        """Select a decoder for the channel slot and return whether one matched."""
 
         if 'slot' not in self.topology:
             return False

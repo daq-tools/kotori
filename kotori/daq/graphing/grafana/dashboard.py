@@ -10,6 +10,8 @@ from pkg_resources import resource_filename
 from twisted.logger import Logger
 from pyramid.settings import asbool
 
+from kotori.util.common import get_data_fields
+
 log = Logger()
 
 @attr.s
@@ -265,11 +267,21 @@ class GrafanaDashboardBuilder(object):
     @staticmethod
     def collect_fields(data, prefixes=None, sorted=True):
         """
-        Field name collection helper.
-        Does a prefix search over all fields in "data" and builds
-        a list of field names like temp1, temp2, etc. in sorted order.
+        Collect numeric field names from a single reading or bulk list.
 
-        Only uses numeric fields and skips all others, because Grafana does not like them.
+        Performs a prefix search over all fields in ``data`` and builds a list
+        of field names like temp1, temp2, etc. in sorted order.
+
+        Args:
+            data: A reading dictionary or a list of reading dictionaries.
+            prefixes: Optional list of field name prefixes or suffixes.
+            sorted: Whether to sort the resulting field names.
+
+        Returns:
+            List of numeric field names suitable for Grafana targets.
+
+        Raises:
+            TypeError: If data or any list item is not a dictionary.
         """
 
         accepted_types = (float, int)
@@ -297,12 +309,9 @@ class GrafanaDashboardBuilder(object):
         if isinstance(data, dict):
             keys = data.keys()
         elif isinstance(data, list):
-            keys = set()
-            for item in data:
-                for key in item.keys():
-                    keys.add(key)
+            keys = get_data_fields(data)
         else:
-            raise ValueError(f"Type of data {type(data)} not accepted")
+            raise TypeError(f"Type of data {type(data)} not accepted")
 
         fields = []
         for field in keys:

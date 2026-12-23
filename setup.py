@@ -11,11 +11,10 @@ setup(name='kotori',
       description='Kotori is a data acquisition, processing and graphing toolkit for humans',
       long_description=README,
       license="AGPL 3, EUPL 1.2",
-      python_requires='>=3.5',
+      python_requires='>=3.8',
       classifiers=[
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.7",
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
@@ -23,6 +22,7 @@ setup(name='kotori',
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
         "Programming Language :: Python :: Implementation :: CPython",
         "Programming Language :: Python :: Implementation :: PyPy",
         "Development Status :: 5 - Production/Stable",
@@ -80,27 +80,27 @@ setup(name='kotori',
       install_requires=[
 
         # Core
-        'Twisted[tls]<26',
+        'Twisted[tls]<27',
         'pyOpenSSL>=16.2.0',
         'setuptools<81',
         'six>=1.15.0',
-        'pyramid<1.11',
+        'pyramid<2.2',
         'pyramid_jinja2>=2.8,<3',
         'cornice>=5.0.3,<7',
-        'simplejson>=3.17.2,<4',
+        'simplejson>=3.17.2,<5',
         'Jinja2<4',
         'munch>=2.5.0,<5',
         'appdirs>=1.4.3,<2',
         'json-store>=3.1,<5',
-        'python-dateutil>=2.8.0,<3',
+        'python-dateutil>=2.8.0,<5',
         'arrow>=0.17.0,<2',
         'funcy>=1.15,<3',
-        'attrs>=20.2.0,<26',
+        'attrs>=20.2.0,<27',
         "importlib-metadata; python_version<'3.8'",
 
         # Bus adapters
         'paho-mqtt>=1.5.1,<3',
-        'autobahn[twisted]>=20.7.1,<26',
+        'autobahn[twisted]>=20.7.1,<27',
         'msgpack-python>=0.5.6,<0.6',
         'PyTrie>=0.4.0,<1',
 
@@ -112,7 +112,7 @@ setup(name='kotori',
         'cryptography>=2.9.2',
         'certifi>=2020.6.20',
 
-        'service_identity<25',
+        'service_identity<27',
         'idna<4',
         'pyasn1<0.7',
         'pyasn1-modules<0.5',
@@ -137,10 +137,10 @@ setup(name='kotori',
             'tqdm<5',
         ],
         'daq_binary': [
-            'pycparser<3.1',
+            'pycparser<3.13',
             'pyparsing<3.4',
-            'pyclibrary<0.4',
-            'tabulate<0.8',
+            'pyclibrary<0.5',
+            'tabulate<0.11',
             'sympy<1.15',
         ],
         'storage_plus': [
@@ -150,14 +150,16 @@ setup(name='kotori',
         # Data export: Basic formats
         'export': [
             'pyinfluxql>=0.0.1,<1',
-            'numpy==1.18.5; python_version=="3.5"',
-            'pandas<1.3; python_version<"3.10"',
-            'numpy<1.22; python_version<"3.10"',
+            'numpy==1.22.0; python_version=="3.5"',
+            'mizani<0.10; python_version<"3.12"',
+            'mizani<0.15; python_version>="3.12"',
+            'pandas<1.4; python_version<"3.10"',
+            'numpy<1.23; python_version<"3.10"',
             'pandas<1.6; python_version<"3.12"',
             'numpy<1.25; python_version<"3.12"',
             'pandas<3; python_version<"3.13"',
             'numpy<2; python_version<"3.13"',
-            'pandas<4',
+            'pandas<3.2',
             'numpy<3',
             'XlsxWriter>=1.3.6,<4',
         ],
@@ -165,14 +167,15 @@ setup(name='kotori',
         'plotting': [
             #'dyplot==0.8.8',
 
-            'matplotlib>=3,<3.11',
+            'matplotlib>=3,<3.12',
+            'plotnine>=0.10,<0.16',
             #'cairocffi>=0.5.4',
-            'bokeh>=1.4.0,<4',
-            'vincent>=0.4.4,<0.5',
         ],
 
         # Data export: Scientific data formats like HDF5 and NetCDF and plots from ggplot
         'scientific': [
+
+            "kotori[plotting]",
 
             # Data
             # ----
@@ -182,14 +185,14 @@ setup(name='kotori',
             "tables>=3.5.2,<4; python_version<'3.11'",
 
             # NetCDF (Network Common Data Form)
-            'xarray<2025',
+            'xarray<=2025.12.0; python_version<"3.13"',
+            'xarray>=2025.7.1,<=2025.12.0; python_version>="3.13"',
             'netCDF4>=1.5.3,<1.8',
             #'h5netcdf==0.2.2',
 
             # Algorithms
             # ----------
             #'scipy>=1.4.1,<1.6',
-            'ggplot>=0.11.5,<0.12',
 
             # gfortran
             # aptitude install libatlas-base-dev lapack-dev gfortran or
@@ -197,13 +200,15 @@ setup(name='kotori',
 
             # Visualization
             # -------------
+            'bokeh>=1.4.0,<4',
             #'seaborn==0.7.1',
+            'vincent>=0.4.4,<0.5',
 
         ],
 
         'firmware': [
             'GitPython>=2.0.5,<4',
-            'plumbum>=1.6.1,<1.11',
+            'plumbum>=1.6.1,<2.1',
         ],
 
         # Development.
@@ -213,13 +218,14 @@ setup(name='kotori',
             'pytest-twisted<2',
             'datadiff<3',
             'coverage<8',
+            'poethepoet<1',
         ],
         'release': [
             'build',
             'bump2version<2',
-            'twine<7',
+            'twine<8',
             'keyring<26',
-            'invoke<3',
+            'invoke<4',
             'requests<3',
             'sh<3',
         ],

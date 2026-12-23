@@ -6,8 +6,8 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.basic import settings, influx_sensors, create_influxdb, reset_influxdb, reset_grafana, PROCESS_DELAY_MQTT
-from test.util import http_json_sensor, sleep
+from test.settings.basic import settings, influx_sensors, create_influxdb, reset_influxdb, reset_grafana
+from test.util import http_json_sensor
 
 logger = logging.getLogger(__name__)
 
@@ -84,11 +84,9 @@ def test_airrohr_http_json(machinery_basic, create_influxdb, reset_influxdb):
     # Submit a single measurement, without timestamp.
     yield threads.deferToThread(http_json_sensor, settings.channel_path_airrohr, data_in)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == data_out
     yield record

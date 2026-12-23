@@ -125,7 +125,7 @@ def setup_logging(level=logging.INFO):
 def tdelta(input):
     # https://blog.posativ.org/2011/parsing-human-readable-timedeltas-in-python/
     keys = ["weeks", "days", "hours", "minutes", "seconds"]
-    regex = "".join(["((?P<%s>\d+)%s ?)?" % (k, k[0]) for k in keys])
+    regex = "".join([r"((?P<%s>\d+)%s ?)?" % (k, k[0]) for k in keys])
     kwargs = {}
     for k,v in re.match(regex, input).groupdict(default="0").items():
         kwargs[k] = int(v)
@@ -157,7 +157,36 @@ class SmartMunch(Munch):
             return x
 
 
+def get_data_fields(data):
+    """
+    Return sorted field names from a single reading or a bulk list of readings.
+
+    Args:
+        data: A single reading dictionary or a list of reading dictionaries.
+
+    Returns:
+        Sorted list of unique field names.
+
+    Raises:
+        TypeError: If data or any list item is not a dictionary.
+    """
+    if isinstance(data, dict):
+        return sorted(data.keys())
+    elif isinstance(data, list):
+        field_names = set()
+        for item in data:
+            if not isinstance(item, dict):
+                raise TypeError(f"Type of item {type(item)} not accepted")
+            field_names.update(item.keys())
+        return sorted(field_names)
+    else:
+        raise TypeError(f"Type of data {type(data)} not accepted")
+
+
 class KeyCache(object):
+    """
+    Remember the latest provisioning signature for each dashboard context.
+    """
 
     def __init__(self):
         self.storage = {}
@@ -165,23 +194,37 @@ class KeyCache(object):
     # Utility functions for remembering whether the dashboard has been created already.
     # This is important as we would otherwise talk to Grafana for each ingress measurement (on each hit).
     def _get_skip_key(self, *args):
+        """
+        Build a cache key from strings and field names of reading payloads.
+        """
         key_parts = []
         for arg in args:
             if isinstance(arg, (str,)):
                 key_parts.append(arg)
-            elif isinstance(arg, dict):
-                key_parts.append(','.join(list(arg.keys())))
+            elif isinstance(arg, (dict, list)):
+                key_parts.append(','.join(get_data_fields(arg)))
         skip_key = '-'.join(key_parts)
         return skip_key
 
     def set(self, *args):
+        """
+        Record the latest provisioning signature for the dashboard context.
+        """
+        context_key = self._get_skip_key(*args[:-1])
         skip_key = self._get_skip_key(*args)
-        self.storage[skip_key] = True
+        self.storage[context_key] = skip_key
 
     def exists(self, *args):
+        """
+        Check whether the provisioning signature matches the latest context signature.
+        """
+        context_key = self._get_skip_key(*args[:-1])
         skip_key = self._get_skip_key(*args)
-        return skip_key in self.storage
+        return self.storage.get(context_key) == skip_key
 
     def reset(self):
+        """
+        Clear all remembered provisioning signatures.
+        """
         logger.info("GrafanaManager: Resetting key cache")
         self.storage = {}

@@ -112,6 +112,42 @@ Example::
 See also the whole list of :ref:`daq-timestamp-formats`.
 
 
+.. _daq-http-bulk:
+
+Bulk readings
+=============
+Multiple readings can be submitted in JSON format as an array of objects.
+Each reading is stored separately and may provide its own fields and optional
+timestamp::
+
+    echo '[
+      {"time": 1614534635, "temperature": 45.2, "humidity": 83.1},
+      {"time": 1614534660, "temperature": 45.3, "humidity": 83.2}
+    ]' | curl --request POST --header 'Content-Type: application/json' --data @- $HTTP_URI
+
+Readings within the array may have different fields. See also
+:ref:`daq-http-with-timestamp` and :ref:`daq-timestamp-formats`.
+
+
+.. _daq-http-compact-json:
+
+Bulk readings in compact JSON format
+====================================
+Multiple readings in compact JSON format use timestamps as keys. Submit the
+payload to the HTTP endpoint URI suffix ``/tc``. The HTTP-to-MQTT forwarder must
+accept the ``tc`` slot and forward it to the ``tc.json`` MQTT topic suffix, as
+shown in :ref:`forward-http-to-mqtt`::
+
+    echo '{
+      "1611082554": {"temperature": 21.42, "humidity": 41.55},
+      "1611082568": {"temperature": 42.84, "humidity": 83.1}
+    }' | curl --request POST --header 'Content-Type: application/json' --data @- http://localhost:24642/api/mqttkit-1/testdrive/area-42/node-1/tc
+
+Each reading may provide its own fields. Timestamps are interpreted as Unix
+epoch values in seconds. See also :ref:`daq-http-with-timestamp` and
+:ref:`daq-timestamp-formats`.
+
+
 Events
 ======
 Events can be submitted to HTTP at the endpoint URI suffix ``/event``.
