@@ -8,6 +8,8 @@ from munch import Munch
 from kotori.daq.decoder import DecoderManager, MessageType
 from kotori.daq.decoder.json import CompactTimestampedJsonDecoder
 from kotori.daq.services.mig import MqttInfluxGrafanaService
+from kotori.daq.strategy.lan import LanStrategy
+from kotori.daq.strategy.wan import WanBusStrategy
 from kotori.io.protocol.http import mask_passkey
 
 
@@ -40,9 +42,14 @@ def test_compact_json_error_topic_uses_channel_sibling():
     Verify compact JSON failures are routed to the channel's error topic.
     """
     service = MqttInfluxGrafanaService.__new__(MqttInfluxGrafanaService)
+    service.strategy = WanBusStrategy()
     topic = 'mqttkit-1/testdrive/area-42/node-1/tc.json'
     assert service.get_basetopic(topic) == 'mqttkit-1/testdrive/area-42/node-1'
     assert service.get_basetopic('realm/tc.json/data.json') == 'realm/tc.json'
+
+    service.strategy = LanStrategy()
+    assert service.get_basetopic('realm/node/tc.json') == 'realm/node'
+    assert service.get_basetopic('realm/node/data/tc.json') == 'realm/node/data/tc.json'
 
 
 def test_http_mask_passkey_nested():

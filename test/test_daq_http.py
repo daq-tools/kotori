@@ -69,6 +69,7 @@ def test_http_json_compact_bulk(machinery, create_influxdb, reset_influxdb):
     # Check response.
     response = deferred.result
     assert response.status_code == 200
+    assert response.headers['Channel-Id'] == '/mqttkit-1/itest/foo/bar'
     assert response.content == json.dumps([{"type": "info", "message": "Received #2 readings"}], indent=4).encode("utf-8")
 
     # Wait for the asynchronous processing to store both readings.

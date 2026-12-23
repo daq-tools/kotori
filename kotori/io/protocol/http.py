@@ -281,7 +281,9 @@ class HttpChannelEndpoint(Resource):
         request.error_response = self.error_response
 
         # Pluck ``channel_identifier`` attribute to request object
-        channel = re.sub('/data.*$', '', request.path.replace('/api', ''))
+        channel = request.path.replace('/api', '')
+        channel = re.sub('/tc$', '', channel)
+        channel = re.sub('/data.*$', '', channel)
         request.channel_identifier = channel
 
         # Pluck response messages object to request object

@@ -100,8 +100,12 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
         """
         Strip a recognized data, event, or compact JSON topic suffix.
         """
-        # Check compact suffix first, so channel identifiers are not stripped.
-        if topic.endswith('/tc.json'):
+        # Resolve the topology slot, so discrete data/tc.json slots stay intact.
+        try:
+            topology = self.strategy.topic_to_topology(topic)
+        except Exception:
+            topology = None
+        if topology and topology.get('slot') == 'tc.json':
             return topic[:-len('/tc.json')]
         topic = TopicMatchers.data.sub('', topic)
         topic = TopicMatchers.event.sub('', topic)
