@@ -185,7 +185,7 @@ def get_data_fields(data):
 
 class KeyCache(object):
     """
-    Remember provisioning signatures to skip unchanged dashboard updates.
+    Remember the latest provisioning signature for each dashboard context.
     """
 
     def __init__(self):
@@ -208,17 +208,19 @@ class KeyCache(object):
 
     def set(self, *args):
         """
-        Record a provisioning signature as processed.
+        Record the latest provisioning signature for the dashboard context.
         """
+        context_key = self._get_skip_key(*args[:-1])
         skip_key = self._get_skip_key(*args)
-        self.storage[skip_key] = True
+        self.storage[context_key] = skip_key
 
     def exists(self, *args):
         """
-        Check whether a provisioning signature has already been processed.
+        Check whether the provisioning signature matches the latest context signature.
         """
+        context_key = self._get_skip_key(*args[:-1])
         skip_key = self._get_skip_key(*args)
-        return skip_key in self.storage
+        return self.storage.get(context_key) == skip_key
 
     def reset(self):
         """
