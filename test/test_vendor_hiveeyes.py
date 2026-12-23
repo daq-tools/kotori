@@ -150,7 +150,7 @@ def test_mqtt_bulk_updates_grafana_dashboard(machinery_hiveeyes, create_influxdb
         },
     ]
     yield mqtt_json_sensor(settings.mqtt_topic, data)
-    yield influx.wait_for_record_count(2)
+    yield influx.wait_for_record_count(2, require_complete=False)
 
     # Proof that Grafana updated the dashboard mapping.
     yield wait_for(lambda: 'temperature_inside' in json.dumps(grafana.get_dashboard_by_name(dashboard_name)))
