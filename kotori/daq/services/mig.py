@@ -100,9 +100,10 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
         """
         Strip a recognized data, event, or compact JSON topic suffix.
         """
-        # Resolve the topology slot, so discrete data/tc.json slots stay intact.
+        # Resolve the topology slot without access checks for error routing,
+        # so discrete data/tc.json slots stay intact and denied channels resolve.
         try:
-            topology = self.strategy.topic_to_topology(topic)
+            topology = self.strategy.topic_to_topology(topic, check_access=False)
         except Exception:
             topology = None
         if topology and topology.get('slot') == 'tc.json':

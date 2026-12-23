@@ -3,7 +3,7 @@
 """
 Tests for compact JSON bulk acquisition.
 """
-from munch import Munch
+from munch import Munch, munchify
 
 from kotori.daq.decoder import DecoderManager, MessageType
 from kotori.daq.decoder.json import CompactTimestampedJsonDecoder
@@ -46,6 +46,10 @@ def test_compact_json_error_topic_uses_channel_sibling():
     topic = 'mqttkit-1/testdrive/area-42/node-1/tc.json'
     assert service.get_basetopic(topic) == 'mqttkit-1/testdrive/area-42/node-1'
     assert service.get_basetopic('realm/tc.json/data.json') == 'realm/tc.json'
+
+    service.strategy = WanBusStrategy(channel_settings=munchify({"direct_channel_allowed_networks": "foo, bar"}))
+    topic = 'myrealm/channel/baz-qux-eui70b3d57ed005dac6/tc.json'
+    assert service.get_basetopic(topic) == 'myrealm/channel/baz-qux-eui70b3d57ed005dac6'
 
     service.strategy = LanStrategy()
     assert service.get_basetopic('realm/node/tc.json') == 'realm/node'
