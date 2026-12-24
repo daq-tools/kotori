@@ -89,6 +89,35 @@ def test_decode_without_model():
     assert "model" not in result
 
 
+def test_decode_without_model_with_legacy_ecowitt(monkeypatch):
+    """
+    Verify missing ``model`` is tolerated by older ecowitt2mqtt releases.
+    """
+    import ecowitt2mqtt.config
+    import ecowitt2mqtt.data
+
+    class FakeConfig:
+        def __init__(self, params):
+            pass
+
+    class FakeProcessedData:
+        def __init__(self, config, data):
+            # Older ecowitt2mqtt releases access ``payload["model"]`` directly.
+            assert data["model"] == ""
+            self.output = {"temp": SimpleNamespace(value=9.1)}
+
+    monkeypatch.delattr(ecowitt2mqtt.data, "DataProcessor", raising=False)
+    monkeypatch.delattr(ecowitt2mqtt.config, "Configs", raising=False)
+    monkeypatch.setattr(ecowitt2mqtt.config, "Config", FakeConfig, raising=False)
+    monkeypatch.setattr(ecowitt2mqtt.data, "ProcessedData", FakeProcessedData)
+
+    payload = make_payload()
+    payload.pop("model")
+    result = FineOffsetDecoder.decode(payload)
+
+    assert result == {"temp": 9.1}
+
+
 def test_decode_with_legacy_data_processor(monkeypatch):
     """
     Verify the compatibility branch for ``ecowitt2mqtt-2022.5.0``.

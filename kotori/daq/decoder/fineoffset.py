@@ -200,6 +200,11 @@ class FineOffsetDecoder:
             if not timestamp.endswith("Z") and "+" not in timestamp:
                 timestamp += "Z"
 
+        decode_data = data
+        if "model" not in data:
+            # Older ecowitt2mqtt releases require the ``model`` key to determine the device.
+            decode_data = dict(data, model="")
+
         params = {
             # Both configuration variables are currently *required* by `ecowitt2mqtt`.
             # Fortunately, `mqtt_broker` can be left empty.
@@ -224,7 +229,7 @@ class FineOffsetDecoder:
             args.output_unit_system = "metric"
             args.raw_data = None
 
-            data_processor = DataProcessor(data, args)
+            data_processor = DataProcessor(decode_data, args)
             outdata = data_processor.generate_data()
         else:
             # Support releases like `ecowitt2mqtt-2023.2.1`.
@@ -238,7 +243,7 @@ class FineOffsetDecoder:
                 config = Configs(params).default_config
 
             from ecowitt2mqtt.data import ProcessedData
-            processed_data = ProcessedData(config=config, data=data)
+            processed_data = ProcessedData(config=config, data=decode_data)
             outdata = {key: value.value for key, value in processed_data.output.items()}
 
         # Inject timestamp again, if the payload provided one.
