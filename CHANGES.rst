@@ -12,6 +12,7 @@ in progress
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format
 - **DAQ:** Added capability to acquire bulk readings in compact JSON format,
   with timestamps as keys
+- **DAQ:** Added decoder for acquiring bulk readings in NDJSON format
 
 .. _kotori-0.29.1:
 

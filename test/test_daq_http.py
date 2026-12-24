@@ -9,7 +9,7 @@ import requests
 from twisted.internet import threads
 
 from test.settings.mqttkit import settings, influx_sensors, device_influx_sensors
-from test.util import http_json_sensor, http_form_sensor, http_csv_sensor, http_raw
+from test.util import http_json_sensor, http_ndjson_sensor, http_form_sensor, http_csv_sensor, http_raw
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +79,47 @@ def test_http_json_compact_bulk(machinery, create_influxdb, reset_influxdb):
     assert records == [
         {'time': '2021-01-19T18:55:54Z', 'temperature': 21.42, 'humidity': 41.55},
         {'time': '2021-01-19T18:56:08Z', 'temperature': 42.84, 'humidity': 83.1},
+    ]
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.http
+def test_http_ndjson_bulk(machinery, create_influxdb, reset_influxdb):
+    """
+    Submit multiple readings in NDJSON format to HTTP API
+    and proof they are stored in the InfluxDB database.
+    """
+
+    # Submit multiple measurements, without timestamp.
+    data = [
+        {
+            'temperature': 21.42,
+            'humidity': 41.55,
+        },
+        {
+            'temperature': 42.84,
+            'humidity': 83.1,
+        },
+    ]
+    deferred = threads.deferToThread(http_ndjson_sensor, settings.channel_path_data_ndjson, data)
+    yield deferred
+
+    # Check response.
+    response = deferred.result
+    assert response.status_code == 200
+    assert response.headers['Channel-Id'] == '/mqttkit-1/itest/foo/bar'
+    assert response.content == json.dumps([{"type": "info", "message": "Received #2 readings"}], indent=4).encode("utf-8")
+
+    # Wait for the asynchronous processing to store both readings.
+    # Proof that data arrived in InfluxDB.
+    records = yield influx_sensors.wait_for_record_count(2)
+    for record in records:
+        del record['time']
+
+    records.sort(key=lambda record: record['temperature'])
+    assert records == [
+        {'temperature': 21.42, 'humidity': 41.55},
+        {'temperature': 42.84, 'humidity': 83.1},
     ]
 
 

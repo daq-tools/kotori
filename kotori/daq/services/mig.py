@@ -98,7 +98,7 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
 
     def get_basetopic(self, topic):
         """
-        Strip a recognized data, event, or compact JSON topic suffix.
+        Strip a recognized data, event, compact JSON, or NDJSON topic suffix.
         """
         # Resolve the topology slot without access checks for error routing,
         # so discrete data/tc.json slots stay intact and denied channels resolve.
@@ -106,8 +106,8 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
             topology = self.strategy.topic_to_topology(topic, check_access=False)
         except Exception:
             topology = None
-        if topology and topology.get('slot') == 'tc.json':
-            return topic[:-len('/tc.json')]
+        if topology and topology.get('slot') in ('tc.json', 'data.ndjson'):
+            return topic.rsplit('/', 1)[0]
         topic = TopicMatchers.data.sub('', topic)
         topic = TopicMatchers.event.sub('', topic)
         return topic
