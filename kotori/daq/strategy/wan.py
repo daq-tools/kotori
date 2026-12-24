@@ -15,7 +15,7 @@ class WanBusStrategy(StrategyBase):
     direct_channel_matcher  = re.compile(r'^(?P<realm>.+?)/channel/(?P<channel>.+?)/(?:(?P<slot>.+?))$')
     direct_device_matcher   = re.compile(r'^(?P<realm>.+?)/device/(?P<device>.+?)/(?:(?P<slot>.+?))$')
 
-    def topic_to_topology(self, topic):
+    def topic_to_topology(self, topic, check_access=True):
         """
         Decode MQTT topic segments implementing the »quadruple hierarchy/topology strategy«.
 
@@ -57,6 +57,8 @@ class WanBusStrategy(StrategyBase):
 
             mqttkit-1/channel/network-gateway-node
 
+        Set ``check_access`` to ``False`` to resolve the topology without enforcing
+        direct-channel network permissions.
         """
 
         # Decode the topic.
@@ -107,7 +109,7 @@ class WanBusStrategy(StrategyBase):
                     del address.channel
 
                     # Evaluate permissions.
-                    if direct_channel_allowed_networks and address.network not in direct_channel_allowed_networks:
+                    if check_access and direct_channel_allowed_networks and address.network not in direct_channel_allowed_networks:
                         raise ChannelAccessDenied(f"Rejected access to SensorWAN network: {address.network}")
 
         # Try to match the classic path-based WAN topic encoding scheme.

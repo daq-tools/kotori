@@ -73,6 +73,27 @@ Readings within the array may have different fields. See also
 :ref:`daq-mqtt-with-timestamp` and :ref:`daq-timestamp-formats`.
 
 
+.. _daq-mqtt-compact-json:
+
+Bulk readings in compact JSON format
+====================================
+Publish multiple readings in compact JSON format using timestamps as keys.
+Send the payload to the MQTT topic suffix ``/tc.json``. Each timestamp is used
+as the reading's timestamp::
+
+    DATA='{"1611082554": {"temperature": 21.42, "humidity": 41.55}, "1611082568": {"temperature": 42.84, "humidity": 83.1}}'
+    echo "$DATA" | mosquitto_pub -h $MQTT_BROKER -t $MQTT_TOPIC/tc.json -l
+
+Each reading may provide its own fields. Timestamps are interpreted as Unix
+epoch values in seconds. See also :ref:`daq-mqtt-with-timestamp` and
+:ref:`daq-timestamp-formats`.
+
+.. note::
+    Instead of submitting data to the ``/data.json`` MQTT topic suffix, this
+    compact JSON format is decoded on the ``/tc.json`` topic suffix.
+    ``"tc.json"`` means *timestamped compact JSON*.
+
+
 Events
 ======
 Events can be published to the MQTT topic suffix ``/event.json``.

@@ -30,6 +30,19 @@ from kotori.util.errors import last_error_and_traceback
 log = Logger()
 
 
+def mask_passkey(data):
+    """
+    Remove ``PASSKEY`` secret fields from ingress data recursively.
+    """
+    if isinstance(data, dict):
+        data.pop("PASSKEY", None)
+        for value in data.values():
+            mask_passkey(value)
+    elif isinstance(data, list):
+        for item in data:
+            mask_passkey(item)
+
+
 class LocalSite(Site):
 
     displayTracebacks = True
@@ -268,7 +281,9 @@ class HttpChannelEndpoint(Resource):
         request.error_response = self.error_response
 
         # Pluck ``channel_identifier`` attribute to request object
-        channel = re.sub('/data.*$', '', request.path.replace('/api', ''))
+        channel = request.path.replace('/api', '')
+        channel = re.sub('/tc$', '', channel)
+        channel = re.sub('/data.*$', '', channel)
         request.channel_identifier = channel
 
         # Pluck response messages object to request object
@@ -359,11 +374,10 @@ class HttpChannelEndpoint(Resource):
         if request.method == 'POST':
             data = self.data_acquisition(bucket)
 
-            # Mask `PASSKEY` ingress variable.
+            # Mask `PASSKEY` ingress variable, including nested compact readings.
             # https://github.com/daq-tools/kotori/discussions/122
             # https://community.hiveeyes.org/t/ecowitt-wunderground-api-fur-weather-hiveeyes-org-nutzbar/4735
-            if "PASSKEY" in data:
-                del data["PASSKEY"]
+            mask_passkey(data)
 
             return data
 
@@ -565,6 +579,11 @@ class HttpChannelEndpoint(Resource):
         if type(data) is not list:
             data = [data]
 
+        # Compact JSON containers hold multiple readings keyed by timestamp.
+        reading_count = len(data)
+        if bucket.tdata.get('slot') == 'tc':
+            reading_count = sum(len(item) for item in data if isinstance(item, dict))
+
         for item in data:
             # TODO: Apply this to telemetry values only!
             # FIXME: This is a hack
@@ -572,7 +591,7 @@ class HttpChannelEndpoint(Resource):
                 convert_floats(item, integers=['time'])
             self.propagate_single(item, bucket)
 
-        message = 'Received #{number} readings'.format(number=len(data))
+        message = 'Received #{number} readings'.format(number=reading_count)
         bucket.request.messages.append({'type': 'info', 'message': message})
 
     def propagate_single(self, item, bucket):

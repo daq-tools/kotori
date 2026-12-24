@@ -129,6 +129,31 @@ Readings within the array may have different fields. See also
 :ref:`daq-http-with-timestamp` and :ref:`daq-timestamp-formats`.
 
 
+.. _daq-http-compact-json:
+
+Bulk readings in compact JSON format
+====================================
+Multiple readings in compact JSON format use timestamps as keys. Submit the
+payload to the HTTP endpoint URI suffix ``/tc``. The HTTP-to-MQTT forwarder must
+accept the ``tc`` slot and forward it to the ``tc.json`` MQTT topic suffix, as
+shown in :ref:`forward-http-to-mqtt`::
+
+    echo '{
+      "1611082554": {"temperature": 21.42, "humidity": 41.55},
+      "1611082568": {"temperature": 42.84, "humidity": 83.1}
+    }' | curl --request POST --header 'Content-Type: application/json' --data @- http://localhost:24642/api/mqttkit-1/testdrive/area-42/node-1/tc
+
+Each reading may provide its own fields. Timestamps are interpreted as Unix
+epoch values in seconds. See also :ref:`daq-http-with-timestamp` and
+:ref:`daq-timestamp-formats`.
+
+.. note::
+    Instead of submitting data to the ``/data`` HTTP endpoint suffix, this
+    compact JSON format is submitted to the ``/tc`` endpoint suffix and decoded
+    on the ``/tc.json`` MQTT topic suffix. ``"tc.json"`` means *timestamped
+    compact JSON*.
+
+
 Events
 ======
 Events can be submitted to HTTP at the endpoint URI suffix ``/event``.

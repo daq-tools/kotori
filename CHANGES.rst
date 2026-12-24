@@ -10,6 +10,8 @@ in progress
 - Export: Fixed NetCDF export with modern ``pandas`` and ``xarray`` versions.
 - HTTP: Repaired request routing compatibility with Pyramid 2
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format
+- **DAQ:** Added capability to acquire bulk readings in compact JSON format,
+  with timestamps as keys
 
 .. _kotori-0.29.1:
 
