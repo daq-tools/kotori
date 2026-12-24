@@ -31,12 +31,17 @@ def test_detect_rejects_non_dict_payloads(data):
     assert FineOffsetDecoder.detect(data) is False
 
 
-def test_detect_requires_all_identifying_fields():
+def test_detect_requires_identifying_fields():
     """
-    Verify all identifying fields are required to detect a Fine Offset payload.
+    Verify identifying fields are required to detect a Fine Offset payload.
     """
     assert FineOffsetDecoder.detect(make_payload()) is True
-    for field in ["PASSKEY", "stationtype", "model"]:
+
+    payload = make_payload()
+    payload.pop("model")
+    assert FineOffsetDecoder.detect(payload) is True
+
+    for field in ["PASSKEY", "stationtype"]:
         payload = make_payload()
         payload.pop(field)
         assert FineOffsetDecoder.detect(payload) is False
@@ -44,7 +49,7 @@ def test_detect_requires_all_identifying_fields():
 
 def test_decode_returns_metric_values_and_timestamp():
     """
-    Verify a Fine Offset payload is decoded to metric values with its timestamp.
+    Verify a Fine Offset payload is decoded to metric values with its UTC timestamp.
     """
     payload = make_payload(dateutc="2023-02-20 16:02:19")
     result = FineOffsetDecoder.decode(payload)
@@ -52,7 +57,7 @@ def test_decode_returns_metric_values_and_timestamp():
     assert round(result["temp"], 1) == 9.1
     assert round(result["windspeed"], 1) == 1.8
     assert result["humidity"] == 80.0
-    assert result["timestamp"] == "2023-02-20 16:02:19"
+    assert result["timestamp"] == "2023-02-20T16:02:19Z"
     assert "dewpoint" in result
     assert "feelslike" in result
 
@@ -70,6 +75,18 @@ def test_decode_without_timestamp():
 
     assert round(result["temp"], 1) == 9.1
     assert "timestamp" not in result
+
+
+def test_decode_without_model():
+    """
+    Verify decoding works when the optional ``model`` field is missing.
+    """
+    payload = make_payload()
+    payload.pop("model")
+    result = FineOffsetDecoder.decode(payload)
+
+    assert round(result["temp"], 1) == 9.1
+    assert "model" not in result
 
 
 def test_decode_with_legacy_data_processor(monkeypatch):
@@ -93,7 +110,7 @@ def test_decode_with_legacy_data_processor(monkeypatch):
     payload = make_payload(dateutc="2023-02-20 16:02:19")
     result = FineOffsetDecoder.decode(payload)
 
-    assert result == {"legacy": True}
+    assert result == {"legacy": True, "timestamp": "2023-02-20T16:02:19Z"}
     assert captured["data"] is payload
     assert captured["args"].input_unit_system == "imperial"
     assert captured["args"].output_unit_system == "metric"
@@ -134,7 +151,7 @@ def test_decode_with_legacy_config(monkeypatch):
     assert result == {
         "temp": 9.1,
         "humidity": 80.0,
-        "timestamp": "2023-02-20 16:02:19",
+        "timestamp": "2023-02-20T16:02:19Z",
     }
     assert captured["data"] is payload
     assert isinstance(captured["config"], FakeConfig)

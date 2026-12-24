@@ -18,8 +18,8 @@ Receive and record telemetry data from weather stations and gateways manufacture
 data acquisition interface. Fine Offset equipment is sold under multiple brands,
 including `Ambient Weather`_, `Ecowitt`_, and `Froggit`_.
 
-Kotori detects payloads containing the ``PASSKEY``, ``stationtype``, and ``model``
-fields, and decodes them using `ecowitt2mqtt`_. The decoder converts readings from
+Kotori detects payloads containing the ``PASSKEY`` and ``stationtype`` fields, and
+decodes them using `ecowitt2mqtt`_. The decoder converts readings from
 imperial to metric units and adds calculated values such as dew point, feels-like
 temperature, frost point, and heat index. The ``PASSKEY`` field is removed before
 the data is processed further, so it is not stored.
@@ -47,6 +47,12 @@ Gateway setup
 Configure the weather station gateway to submit measurements to Kotori using the
 Ecowitt custom upload protocol, which sends an HTTP POST request with content type
 ``application/x-www-form-urlencoded``.
+
+.. note::
+
+    Kotori currently decodes payloads submitted in the Ecowitt custom upload
+    format. Consoles using the native Ambient Weather protocol, which submits
+    readings as GET query parameters, are not decoded directly.
 
 Use these settings on the gateway:
 
@@ -120,7 +126,7 @@ The resulting enriched payload looks like this::
       "simmerzone": null,
       "thermalperception": "Dry",
       "windchill": null,
-      "timestamp": "2023-02-20 16:02:19"
+      "timestamp": "2023-02-20T16:02:19Z"
     }
 
 

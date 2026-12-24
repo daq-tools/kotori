@@ -184,7 +184,7 @@ class FineOffsetDecoder:
         """
         if not isinstance(data, dict):
             return False
-        return "PASSKEY" in data and "stationtype" in data and "model" in data
+        return "PASSKEY" in data and "stationtype" in data
 
     @staticmethod
     def decode(data: t.Dict[str, str]) -> t.Dict[str, t.Any]:
@@ -193,7 +193,12 @@ class FineOffsetDecoder:
         """
 
         # Extract timestamp, because it will get ignored by the ecowitt2mqtt decoder.
+        # The ``dateutc`` field is UTC, so qualify it explicitly to avoid local-time interpretation.
         timestamp = data.get("dateutc")
+        if timestamp:
+            timestamp = timestamp.replace(" ", "T", 1)
+            if not timestamp.endswith("Z") and "+" not in timestamp:
+                timestamp += "Z"
 
         params = {
             # Both configuration variables are currently *required* by `ecowitt2mqtt`.
@@ -220,21 +225,22 @@ class FineOffsetDecoder:
             args.raw_data = None
 
             data_processor = DataProcessor(data, args)
-            return data_processor.generate_data()
-
-        # Support releases like `ecowitt2mqtt-2023.2.1`.
-        if not hasattr(ecowitt2mqtt.config, "Configs"):
-            from ecowitt2mqtt.config import Config
-            config = Config(params)
-
-        # Support releases like `ecowitt2mqtt-2024.10.0` and higher.
+            outdata = data_processor.generate_data()
         else:
-            from ecowitt2mqtt.config import Configs
-            config = Configs(params).default_config
+            # Support releases like `ecowitt2mqtt-2023.2.1`.
+            if not hasattr(ecowitt2mqtt.config, "Configs"):
+                from ecowitt2mqtt.config import Config
+                config = Config(params)
 
-        from ecowitt2mqtt.data import ProcessedData
-        processed_data = ProcessedData(config=config, data=data)
-        outdata = {key: value.value for key, value in processed_data.output.items()}
+            # Support releases like `ecowitt2mqtt-2024.10.0` and higher.
+            else:
+                from ecowitt2mqtt.config import Configs
+                config = Configs(params).default_config
+
+            from ecowitt2mqtt.data import ProcessedData
+            processed_data = ProcessedData(config=config, data=data)
+            outdata = {key: value.value for key, value in processed_data.output.items()}
+
         # Inject timestamp again, if the payload provided one.
         if timestamp:
             outdata.update({"timestamp": timestamp})
