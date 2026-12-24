@@ -5,6 +5,7 @@ pygments<3
 sphinx>=6,<10
 sphinx-copybutton<1
 sphinx-design<1
+sphinx-llm<2
 sphinx-togglebutton<1
 sphinxcontrib-mermaid<3
 sphinxext-opengraph<1

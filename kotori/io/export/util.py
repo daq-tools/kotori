@@ -147,7 +147,10 @@ def date_ticker_factory(span, tz=None, numticks=5):
 
 
 def make_timezone_unaware(df):
-    # Please ensure that datetimes are timezone unaware before writing to Excel.
+    """
+    Convert the `time` column to UTC and remove timezone information.
+    """
+    # Please ensure that datetimes are timezone unaware before writing to Excel or NetCDF.
     # https://github.com/pandas-dev/pandas/pull/27129
     # https://github.com/pandas-dev/pandas/issues/28921
     # https://stackoverflow.com/questions/61802080/excelwriter-valueerror-excel-does-not-support-datetime-with-timezone-when-savin

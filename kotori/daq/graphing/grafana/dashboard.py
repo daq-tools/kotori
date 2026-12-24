@@ -10,6 +10,8 @@ from pkg_resources import resource_filename
 from twisted.logger import Logger
 from pyramid.settings import asbool
 
+from kotori.util.common import get_data_fields
+
 log = Logger()
 
 @attr.s
@@ -265,24 +267,54 @@ class GrafanaDashboardBuilder(object):
     @staticmethod
     def collect_fields(data, prefixes=None, sorted=True):
         """
-        Field name collection helper.
-        Does a prefix search over all fields in "data" and builds
-        a list of field names like temp1, temp2, etc. in sorted order.
+        Collect numeric field names from a single reading or bulk list.
 
-        Only uses numeric fields and skips all others, because Grafana does not like them.
+        Performs a prefix search over all fields in ``data`` and builds a list
+        of field names like temp1, temp2, etc. in sorted order.
+
+        Args:
+            data: A reading dictionary or a list of reading dictionaries.
+            prefixes: Optional list of field name prefixes or suffixes.
+            sorted: Whether to sort the resulting field names.
+
+        Returns:
+            List of numeric field names suitable for Grafana targets.
+
+        Raises:
+            TypeError: If data or any list item is not a dictionary.
         """
 
+        accepted_types = (float, int)
+
         def use_field(field_name: str):
-            value = data.get(field_name)
-            return isinstance(value, (float, int))
+            """
+            Use field only if value is numeric.
+            """
+            if isinstance(data, dict):
+                value = data.get(field_name)
+                return isinstance(value, accepted_types)
+            elif isinstance(data, list):
+                for item in data:
+                    value = item.get(field_name)
+                    if isinstance(value, accepted_types):
+                        return True
+            return False
 
         # Filter blacklist fields
         # _hex_ is from intercom.c
         # time is from  intercom.mqtt
         blacklist = ['_hex_', 'time']
 
+        # Compute list of unique attribute names.
+        if isinstance(data, dict):
+            keys = data.keys()
+        elif isinstance(data, list):
+            keys = get_data_fields(data)
+        else:
+            raise TypeError(f"Type of data {type(data)} not accepted")
+
         fields = []
-        for field in data.keys():
+        for field in keys:
             if field in blacklist:
                 continue
 
