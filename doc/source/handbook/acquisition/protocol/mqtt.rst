@@ -94,6 +94,25 @@ epoch values in seconds. See also :ref:`daq-mqtt-with-timestamp` and
     ``"tc.json"`` means *timestamped compact JSON*.
 
 
+.. _daq-mqtt-ndjson:
+
+Bulk readings in NDJSON format
+==============================
+Publish multiple readings as Newline Delimited JSON (NDJSON), with one JSON
+object per line, to the MQTT topic suffix ``/data.ndjson``. NDJSON is also known
+as JSON Lines (JSONL) by some folks, see
+`JSON streaming <https://en.wikipedia.org/wiki/JSON_streaming>`_ and
+`jsonlines.org <https://jsonlines.org/>`_::
+
+    printf '%s\n' \
+      '{"temperature": 21.42, "humidity": 41.55}' \
+      '{"temperature": 42.84, "humidity": 83.1}' | \
+      mosquitto_pub -h $MQTT_BROKER -t $MQTT_TOPIC/data.ndjson -l
+
+Readings within the NDJSON stream may have different fields. See also
+:ref:`daq-mqtt-bulk` and :ref:`daq-timestamp-formats`.
+
+
 Events
 ======
 Events can be published to the MQTT topic suffix ``/event.json``.

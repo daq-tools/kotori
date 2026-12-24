@@ -154,6 +154,27 @@ epoch values in seconds. See also :ref:`daq-http-with-timestamp` and
     compact JSON*.
 
 
+.. _daq-http-ndjson:
+
+Bulk readings in NDJSON format
+==============================
+Multiple readings in Newline Delimited JSON (NDJSON) format contain one JSON
+object per line. NDJSON is also known as JSON Lines (JSONL) by some folks, see
+`JSON streaming <https://en.wikipedia.org/wiki/JSON_streaming>`_ and
+`jsonlines.org <https://jsonlines.org/>`_. Submit the payload to the HTTP
+endpoint URI suffix ``/data.ndjson`` with content type
+``application/x-ndjson``. The HTTP-to-MQTT forwarder must accept the
+``data.ndjson`` endpoint, as shown in :ref:`forward-http-to-mqtt`::
+
+    printf '%s\n' \
+      '{"temperature": 21.42, "humidity": 41.55}' \
+      '{"temperature": 42.84, "humidity": 83.1}' | \
+      curl --request POST --header 'Content-Type: application/x-ndjson' --data @- http://localhost:24642/api/mqttkit-1/testdrive/area-42/node-1/data.ndjson
+
+Readings within the NDJSON stream may have different fields. See also
+:ref:`daq-http-bulk` and :ref:`daq-timestamp-formats`.
+
+
 Events
 ======
 Events can be submitted to HTTP at the endpoint URI suffix ``/event``.

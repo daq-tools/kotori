@@ -1,0 +1,49 @@
+# -*- coding: utf-8 -*-
+# (c) 2026 Andreas Motl <andreas@getkotori.org>
+"""
+Tests for NDJSON bulk acquisition.
+"""
+from munch import Munch
+
+from kotori.daq.decoder import DecoderManager, MessageType
+from kotori.daq.decoder.ndjson import NdJsonDecoder
+from kotori.io.router.path import PathRoutingEngine
+
+
+def test_ndjson_decoder():
+    """
+    Verify NDJSON records are decoded into a list of reading dictionaries.
+    """
+    payload = '{"temperature": 21.42}\n\n{"humidity": 83.1}\n'
+    assert NdJsonDecoder.decode(payload) == [
+        {'temperature': 21.42},
+        {'humidity': 83.1},
+    ]
+
+
+def test_ndjson_probe_matches_slot():
+    """
+    Verify the NDJSON decoder matches only the data.ndjson slot.
+    """
+    manager = DecoderManager(Munch(slot='data.ndjson'))
+    assert manager.probe() is True
+    assert manager.info.message_type == MessageType.DATA_CONTAINER
+    assert manager.info.decoder == NdJsonDecoder
+
+    assert DecoderManager(Munch(slot='data/data.ndjson')).probe() is False
+
+
+def test_ndjson_http_route():
+    """
+    Verify the HTTP forwarder route resolves the data.ndjson endpoint.
+    """
+    router = PathRoutingEngine()
+    pattern = '/api/mqttkit-1/{address:.*}/{slot:(data)}.{format:(ndjson)}'
+    router.add_route('ndjson', pattern, methods=['POST'])
+
+    result = router.match('POST', '/api/mqttkit-1/testdrive/area-42/node-1/data.ndjson')
+    assert result['match'] == {
+        'address': 'testdrive/area-42/node-1',
+        'slot': 'data',
+        'format': 'ndjson',
+    }

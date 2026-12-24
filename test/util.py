@@ -274,6 +274,14 @@ def mqtt_json_sensor(topic, data):
     return mqtt_sensor(topic, payload)
 
 
+def encode_ndjson(data):
+    return '\n'.join(json.dumps(item) for item in data)
+
+
+def mqtt_ndjson_sensor(topic, data):
+    return mqtt_sensor(topic, encode_ndjson(data))
+
+
 def mqtt_sensor(topic, payload):
 
     logger.info('MQTT: Submitting reading')
@@ -308,6 +316,13 @@ def http_json_sensor(path: str, data, port=24642):
     uri = f'http://localhost:{port}/api/{path}'
     logger.info('HTTP: Submitting reading to {} using JSON'.format(uri))
     return requests.post(uri, json=data)
+
+
+def http_ndjson_sensor(path: str, data, port=24642):
+    path = path.lstrip("/")
+    uri = f'http://localhost:{port}/api/{path}'
+    logger.info('HTTP: Submitting readings to {} using NDJSON'.format(uri))
+    return requests.post(uri, data=encode_ndjson(data), headers={'Content-Type': 'application/x-ndjson'})
 
 
 def http_form_sensor(topic, data):

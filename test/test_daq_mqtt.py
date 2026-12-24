@@ -8,7 +8,7 @@ import pytest_twisted
 from twisted.internet import threads
 
 from test.settings.mqttkit import settings, influx_sensors, PROCESS_DELAY_MQTT, device_influx_sensors
-from test.util import mqtt_json_sensor, sleep, mqtt_sensor
+from test.util import mqtt_json_sensor, mqtt_ndjson_sensor, sleep, mqtt_sensor
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +103,40 @@ def test_mqtt_to_influxdb_json_compact_bulk(machinery, create_influxdb, reset_in
     assert records == [
         {'time': '2021-01-19T18:55:54Z', 'temperature': 21.42, 'humidity': 41.55},
         {'time': '2021-01-19T18:56:08Z', 'temperature': 42.84, 'humidity': 83.1},
+    ]
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.mqtt
+def test_mqtt_to_influxdb_ndjson_bulk(machinery, create_influxdb, reset_influxdb):
+    """
+    Publish multiple readings in NDJSON format to MQTT broker
+    and proof they are stored in the InfluxDB database.
+    """
+
+    # Submit multiple measurements, without timestamp.
+    data = [
+        {
+            'temperature': 21.42,
+            'humidity': 41.55,
+        },
+        {
+            'temperature': 42.84,
+            'humidity': 83.1,
+        },
+    ]
+    yield threads.deferToThread(mqtt_ndjson_sensor, settings.mqtt_topic_ndjson, data)
+
+    # Wait for the asynchronous processing to store both readings.
+    # Proof that data arrived in InfluxDB.
+    records = yield influx_sensors.wait_for_record_count(2)
+    for record in records:
+        del record['time']
+
+    records.sort(key=lambda record: record['temperature'])
+    assert records == [
+        {u'temperature': 21.42, u'humidity': 41.55},
+        {u'temperature': 42.84, u'humidity': 83.1},
     ]
 
 
