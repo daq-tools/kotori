@@ -12,7 +12,7 @@ class LanStrategy(StrategyBase):
     pattern = r'^(?P<realm>.+?)/(?P<node>.+?)(?:/(?P<slot>.+?))?$'
     matcher = re.compile(pattern)
 
-    def topic_to_topology(self, topic):
+    def topic_to_topology(self, topic, check_access=True):
         """
         Decode MQTT topic segments implementing the »basic strategy«.
 
@@ -29,6 +29,8 @@ class LanStrategy(StrategyBase):
 
             - "node" is the node identifier. Choose anything you like. This usually
               gets transmitted from an embedded device node.
+
+        The ``check_access`` argument is accepted for strategy interface compatibility.
         """
 
         # decode the topic

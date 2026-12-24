@@ -6,6 +6,7 @@ import logging
 import random
 import string
 import sys
+import time
 import typing as t
 from collections import OrderedDict
 
@@ -17,7 +18,7 @@ from influxdb import InfluxDBClient
 from influxdb.exceptions import InfluxDBClientError
 from pyinfluxql import Query
 from grafana_api_client import GrafanaClient, GrafanaClientError
-from twisted.internet import reactor
+from twisted.internet import defer, reactor
 from twisted.internet.task import deferLater
 
 import kotori
@@ -25,6 +26,10 @@ from kotori.daq.graphing.grafana.manager import GrafanaManager
 from kotori.daq.model import TimeseriesDatabaseType
 
 logger = logging.getLogger(__name__)
+
+# Upper bound for waiting on asynchronous data processing in integration tests.
+PROCESS_TIMEOUT = 5.0
+PROCESS_POLL_INTERVAL = 0.05
 
 
 def boot_kotori(config):
@@ -91,7 +96,10 @@ class GrafanaWrapper:
         field_names = sorted(map(lambda x: x["fields"][0]["name"], panels[panel_index]['targets']))
         return field_names
 
-    def make_reset(self, dbtype: TimeseriesDatabaseType = TimeseriesDatabaseType.INFLUXDB1):
+    def reset(self, machinery=None, dbtype: TimeseriesDatabaseType = TimeseriesDatabaseType.INFLUXDB1):
+        """
+        Delete Grafana datasources and dashboards, and reset manager key caches.
+        """
 
         if dbtype is TimeseriesDatabaseType.CRATEDB:
             database = self.settings.cratedb_database
@@ -101,47 +109,58 @@ class GrafanaWrapper:
             database = self.settings.influx_database
             databases = getattr(self.settings, "influx_databases", [])
             dashboards = self.settings.grafana_dashboards
+        else:
+            raise ValueError(f"Unknown database type: {dbtype}")
+
+        logger.info('Grafana: Resetting artefacts')
+
+        for datasource in self.client.datasources.get():
+            datasource_name = datasource['name']
+            logger.info(f"Attempt to delete datasource {datasource_name}")
+            if datasource_name == self.settings.influx_database or \
+                    datasource_name in getattr(self.settings, "influx_databases", []):
+                datasource_uid = datasource['uid']
+                self.client.make_raw_request("delete", f"datasources/uid/{datasource_uid}", None)
+                logger.info(f"Successfully deleted datasource {datasource_name}")
+            elif datasource_name == database or datasource_name in databases:
+                datasource_id = datasource['id']
+                self.client.datasources[datasource_id].delete()
+                logger.info(f"Successfully deleted datasource {datasource_name}")
+
+        for dashboard_name in dashboards:
+            logger.info(f"Attempt to delete dashboard {dashboard_name}")
+            try:
+                dashboard = self.get_dashboard_by_name(dashboard_name)
+                self.client.dashboards.uid[dashboard["uid"]].delete()
+                logger.info(f"Successfully deleted dashboard {dashboard_name}")
+            except (GrafanaClientError, KeyError) as ex:
+                logger.warning(f"Unable to delete dashboard {dashboard_name}: {ex}")
+                if '404' not in str(ex) and not isinstance(ex, KeyError):
+                    raise
+
+        # Find all `GrafanaManager` service instances and invoke `KeyCache.reset()` on them.
+        machines = machinery if isinstance(machinery, (list, tuple)) else [machinery]
+        for machine in machines:
+            if machine is None:
+                continue
+            containers = list(machine.applications) + list(getattr(machine, 'vendor_services', []))
+            for container in containers:
+                for service in container.services:
+                    for subservice in service.services:
+                        if isinstance(subservice, GrafanaManager):
+                            subservice.keycache.reset()
+
+    def make_reset(self, dbtype: TimeseriesDatabaseType = TimeseriesDatabaseType.INFLUXDB1):
+        """
+        Create a pytest fixture that resets Grafana artefacts and key caches.
+        """
 
         @pytest.fixture(scope="function")
         def resetfun(machinery, machinery_cratedb):
             """
             Fixture to delete the Grafana datasource and dashboard.
             """
-
-            logger.info('Grafana: Resetting artefacts')
-
-            for datasource in self.client.datasources.get():
-                datasource_name = datasource['name']
-                logger.info(f"Attempt to delete datasource {datasource_name}")
-                if datasource_name == self.settings.influx_database or \
-                        datasource_name in getattr(self.settings, "influx_databases", []):
-                    datasource_uid = datasource['uid']
-                    self.client.make_raw_request("delete", f"datasources/uid/{datasource_uid}", None)
-                elif datasource_name == database or datasource_name in databases:
-                    datasource_id = datasource['id']
-                    self.client.datasources[datasource_id].delete()
-                    logger.info(f"Successfully deleted datasource {datasource_name}")
-
-            for dashboard_name in dashboards:
-                logger.info(f"Attempt to delete dashboard {dashboard_name}")
-                try:
-                    dashboard = self.get_dashboard_by_name(dashboard_name)
-                    self.client.dashboards.uid[dashboard["uid"]].delete()
-                    logger.info(f"Successfully deleted dashboard {dashboard_name}")
-                except (GrafanaClientError, KeyError) as ex:
-                    logger.warning(f"Unable to delete dashboard {dashboard_name}: {ex}")
-                    if '404' not in str(ex) and not isinstance(ex, KeyError):
-                        raise
-
-            # Find all `GrafanaManager` service instances and invoke `KeyCache.reset()` on them.
-            for machinery in [machinery, machinery_cratedb]:
-                if machinery is None:
-                    continue
-                for app in machinery.applications:
-                    for service in app.services:
-                        for subservice in service.services:
-                            if isinstance(subservice, GrafanaManager):
-                                subservice.keycache.reset()
+            self.reset([machinery, machinery_cratedb], dbtype=dbtype)
 
         return resetfun
 
@@ -186,6 +205,31 @@ class InfluxWrapper:
 
     def get_first_record(self):
         return self.get_record(index=0)
+
+    def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
+        """Wait until the measurement contains a complete record, then return it."""
+        def fetch():
+            record = self.get_record(index=index)
+            # InfluxDB can expose partially written field sets to concurrent queries.
+            assert all(value is not None for value in record.values()), "Incomplete record"
+            return record
+
+        return wait_for(fetch, timeout=timeout)
+
+    def wait_for_record_count(self, count, timeout=PROCESS_TIMEOUT, require_complete=True):
+        """Wait until the measurement contains ``count`` records, then return them."""
+        def fetch():
+            result = self.query()
+            assert len(result) == 1, "No data in database: len(result) = {}".format(len(result))
+            records = list(result[self.measurement])
+            assert len(records) == count, "Expected {} records, found {}".format(count, len(records))
+            if require_complete:
+                assert all(
+                    value is not None for record in records for value in record.values()
+                ), "Incomplete records"
+            return records
+
+        return wait_for(fetch, timeout=timeout)
 
     def make_create_db(self):
         @pytest.fixture(scope="package")
@@ -314,6 +358,10 @@ class CrateDBWrapper:
         """
         return self.get_record(index=0)
 
+    def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
+        """Wait until the table contains a record, then return it."""
+        return wait_for(lambda: self.get_record(index=index), timeout=timeout)
+
     def drop_table(self, tablename: str):
         """
         Drop the table on test suite teardown.
@@ -359,9 +407,46 @@ def sleep(secs):
     return deferLater(reactor, secs, lambda: None)
 
 
+def wait_for(predicate, timeout=PROCESS_TIMEOUT, interval=PROCESS_POLL_INTERVAL):
+    """
+    Poll ``predicate`` until it returns a truthy value or the timeout expires.
+
+    Exceptions raised by the predicate are retried, so callers can pass regular
+    assertion-based helpers to wait for asynchronous processing to finish.
+    """
+    @defer.inlineCallbacks
+    def poll():
+        deadline = time.monotonic() + timeout
+        last_error = None
+        while True:
+            try:
+                result = predicate()
+            except Exception as ex:
+                last_error = ex
+            else:
+                if result:
+                    return result
+                last_error = AssertionError(
+                    "Timed out after {} seconds waiting for condition".format(timeout)
+                )
+            if time.monotonic() >= deadline:
+                raise last_error
+            yield sleep(interval)
+
+    return poll()
+
+
 def mqtt_json_sensor(topic, data):
     payload = json.dumps(data)
     return mqtt_sensor(topic, payload)
+
+
+def encode_ndjson(data):
+    return '\n'.join(json.dumps(item) for item in data)
+
+
+def mqtt_ndjson_sensor(topic, data):
+    return mqtt_sensor(topic, encode_ndjson(data))
 
 
 def mqtt_sensor(topic, payload):
@@ -400,6 +485,13 @@ def http_json_sensor(path: str, data, port=24642):
     return requests.post(uri, json=data)
 
 
+def http_ndjson_sensor(path: str, data, port=24642):
+    path = path.lstrip("/")
+    uri = f'http://localhost:{port}/api/{path}'
+    logger.info('HTTP: Submitting readings to {} using NDJSON'.format(uri))
+    return requests.post(uri, data=encode_ndjson(data), headers={'Content-Type': 'application/x-ndjson'})
+
+
 def http_form_sensor(topic, data):
     uri = 'http://localhost:24642/api{}'.format(topic)
     logger.info('HTTP: Submitting reading to {} using x-www-form-urlencoded'.format(uri))
@@ -432,12 +524,7 @@ def http_get_data(path: str = None, format='csv', params=None, ts_from=None, ts_
 
 def idgen(size=6, chars=string.ascii_uppercase + string.digits):
     """
-    ========
-    Synopsis
-    ========
-
-    >>> idgen()
-    '...'
+    Generate a random alphanumeric identifier.
 
     - https://stackoverflow.com/questions/2257441/random-string-generation-with-upper-case-letters-and-digits/2257449#2257449
     """

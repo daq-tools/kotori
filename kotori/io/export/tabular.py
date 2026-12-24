@@ -64,6 +64,9 @@ class UniversalTabularExporter(object):
 
         elif format in ['nc', 'cdf']:
 
+            # Ensure that datetimes are timezone unaware before writing to NetCDF.
+            make_timezone_unaware(df)
+
             # Create index from "time" column
             df = dataframe_index_and_sort(df, 'time')
 

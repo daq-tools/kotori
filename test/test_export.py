@@ -12,8 +12,8 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, PROCESS_DELAY_MQTT
-from test.util import sleep, http_json_sensor, http_get_data
+from test.settings.mqttkit import settings, cratedb_sensors, influx_sensors
+from test.util import http_json_sensor, http_get_data
 from pandas.testing import assert_frame_equal
 from datadiff.tools import assert_equal
 
@@ -41,7 +41,7 @@ def test_export_cratedb_general(machinery_cratedb, reset_cratedb):
     http_submit = functools.partial(http_json_sensor, port=24643)
     http_fetch = functools.partial(http_get_data, port=24643)
 
-    yield verify_export_general(channel_path, http_submit, http_fetch)
+    yield verify_export_general(channel_path, http_submit, http_fetch, sensors=cratedb_sensors)
 
 
 @pytest_twisted.inlineCallbacks
@@ -60,11 +60,11 @@ def test_export_influxdb_general(machinery, create_influxdb, reset_influxdb):
     http_submit = functools.partial(http_json_sensor, port=24642)
     http_fetch = functools.partial(http_get_data, port=24642)
 
-    yield verify_export_general(channel_path, http_submit, http_fetch)
+    yield verify_export_general(channel_path, http_submit, http_fetch, sensors=influx_sensors)
 
 
 @pytest_twisted.inlineCallbacks
-def verify_export_general(channel_path, http_submit, http_fetch):
+def verify_export_general(channel_path, http_submit, http_fetch, sensors=influx_sensors):
 
     # Submit a single measurement, with timestamp.
     data = {
@@ -74,8 +74,8 @@ def verify_export_general(channel_path, http_submit, http_fetch):
     }
     yield threads.deferToThread(http_submit, channel_path, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
+    # Wait for the asynchronous processing to store the reading.
+    yield sensors.wait_for_record()
 
     # Reference DataFrame to compare with.
     df_should = pd.DataFrame([[pd.to_datetime("2020-03-10T03:29:42.000000Z"), 51.8, 25.26]], columns=["time", "humidity", "temperature"])
@@ -143,8 +143,8 @@ def test_export_exclude_include(machinery, create_influxdb, reset_influxdb):
     }
     yield threads.deferToThread(http_json_sensor, settings.channel_path_data, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
+    # Wait for the asynchronous processing to store the reading.
+    yield influx_sensors.wait_for_record()
 
     # Excluding fields.
     deferred = threads.deferToThread(http_get_data, settings.channel_path_data, format="json", params={
@@ -190,8 +190,8 @@ def test_export_sorting_limit_scalar(machinery, create_influxdb, reset_influxdb)
     }
     yield threads.deferToThread(http_json_sensor, settings.channel_path_data, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
+    # Wait for the asynchronous processing to store both readings.
+    yield influx_sensors.wait_for_record_count(2)
 
     # Sorting.
     deferred = threads.deferToThread(http_get_data, settings.channel_path_data, format="json", params={
@@ -249,8 +249,8 @@ def test_export_hdf5(machinery, create_influxdb, reset_influxdb):
     }
     yield threads.deferToThread(http_json_sensor, settings.channel_path_data, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
+    # Wait for the asynchronous processing to store the reading.
+    yield influx_sensors.wait_for_record()
 
     # HDF5 format.
     deferred = threads.deferToThread(http_get_data, settings.channel_path_data, format='hdf5', ts_from=ts_from, ts_to=ts_to)
@@ -294,8 +294,8 @@ def test_export_png(machinery, create_influxdb, reset_influxdb):
     }
     yield threads.deferToThread(http_json_sensor, settings.channel_path_data, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
+    # Wait for the asynchronous processing to store both readings.
+    yield influx_sensors.wait_for_record_count(2)
 
     # PNG: matplotlib.
     deferred = threads.deferToThread(http_get_data, settings.channel_path_data, format="png", params={

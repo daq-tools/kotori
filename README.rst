@@ -32,8 +32,8 @@ Kotori DAQ
         :target: https://pypi.org/project/kotori/
         :alt: Project status (alpha, beta, stable)
 
-  .. image:: https://github.com/daq-tools/kotori/workflows/Tests/badge.svg
-        :target: https://github.com/daq-tools/kotori/actions?workflow=Tests
+  .. image:: https://github.com/daq-tools/kotori/actions/workflows/tests.yml/badge.svg?branch=main
+        :target: https://github.com/daq-tools/kotori/actions/workflows/tests.yml
         :alt: CI outcome
 
   .. image:: https://codecov.io/gh/daq-tools/kotori/branch/main/graph/badge.svg
@@ -64,7 +64,7 @@ Kotori DAQ
 
 :**Compatibility**:
 
-  .. image:: https://img.shields.io/badge/Mosquitto-1.5%2C%201.6%2C%202.0-blue.svg
+  .. image:: https://img.shields.io/badge/Mosquitto-1.5%2C%201.6%2C%202.x-blue.svg
         :target: https://github.com/eclipse/mosquitto
         :alt: Supported Mosquitto versions
 
@@ -80,7 +80,7 @@ Kotori DAQ
         :target: https://github.com/influxdata/influxdb
         :alt: Supported InfluxDB versions
 
-  .. image:: https://img.shields.io/badge/MongoDB-3.x%20--%208.x-blue.svg
+  .. image:: https://img.shields.io/badge/MongoDB-3.x%20--%209.x-blue.svg
         :target: https://github.com/mongodb/mongo
         :alt: Supported MongoDB versions
 

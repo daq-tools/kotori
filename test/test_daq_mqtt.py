@@ -9,7 +9,7 @@ import pytest_twisted
 from twisted.internet import threads
 
 from test.settings.mqttkit import settings, cratedb_sensors, influx_sensors, PROCESS_DELAY_MQTT, device_influx_sensors
-from test.util import mqtt_json_sensor, sleep, mqtt_sensor
+from test.util import mqtt_json_sensor, mqtt_ndjson_sensor, sleep, mqtt_sensor
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +33,9 @@ def test_mqtt_to_influxdb_json_single(machinery, create_influxdb, reset_influxdb
     }
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'humidity': 83.1, u'temperature': 42.84}
     yield record
@@ -63,15 +61,111 @@ def test_mqtt_to_cratedb_json_single(monkeypatch, machinery_cratedb, reset_crate
     }
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt2_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
-    # Proof that data arrived in InfluxDB.
-    record = cratedb_sensors.get_first_record()
+    # Wait for the asynchronous processing to store the reading.
+    record = yield cratedb_sensors.wait_for_record()
     del record['time']
     assert record == {u'humidity': 83.1, u'temperature': 42.84}
     yield record
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.mqtt
+def test_mqtt_to_influxdb_json_bulk(machinery, create_influxdb, reset_influxdb):
+    """
+    Publish multiple readings in JSON format to MQTT broker
+    and proof it is stored in the InfluxDB database.
+    """
+
+    # Submit multiple measurements, without timestamp.
+    data = [
+        {
+            'temperature': 21.42,
+            'humidity': 41.55,
+        },
+        {
+            'temperature': 42.84,
+            'humidity': 83.1,
+        },
+    ]
+    yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json, data)
+
+    # Wait for the asynchronous processing to store both readings.
+    # Proof that data arrived in InfluxDB.
+    records = yield influx_sensors.wait_for_record_count(2)
+    for record in records:
+        del record['time']
+
+    # InfluxDB does not guarantee result order without explicit timestamps.
+    records.sort(key=lambda record: record['temperature'])
+    assert records == [
+        {u'temperature': 21.42, u'humidity': 41.55},
+        {u'temperature': 42.84, u'humidity': 83.1},
+    ]
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.mqtt
+def test_mqtt_to_influxdb_json_compact_bulk(machinery, create_influxdb, reset_influxdb):
+    """
+    Publish multiple readings in compact JSON format to MQTT broker
+    and proof they are stored in the InfluxDB database.
+    """
+
+    # Submit multiple measurements, with timestamps as keys.
+    data = {
+        "1611082554": {
+            "temperature": 21.42,
+            "humidity": 41.55,
+        },
+        "1611082568": {
+            "temperature": 42.84,
+            "humidity": 83.1,
+        },
+    }
+    yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json_compact, data)
+
+    # Wait for the asynchronous processing to store both readings.
+    # Proof that data arrived in InfluxDB with the timestamps from the payload.
+    records = yield influx_sensors.wait_for_record_count(2)
+    records.sort(key=lambda record: record['time'])
+    assert records == [
+        {'time': '2021-01-19T18:55:54Z', 'temperature': 21.42, 'humidity': 41.55},
+        {'time': '2021-01-19T18:56:08Z', 'temperature': 42.84, 'humidity': 83.1},
+    ]
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.mqtt
+def test_mqtt_to_influxdb_ndjson_bulk(machinery, create_influxdb, reset_influxdb):
+    """
+    Publish multiple readings in NDJSON format to MQTT broker
+    and proof they are stored in the InfluxDB database.
+    """
+
+    # Submit multiple measurements, without timestamp.
+    data = [
+        {
+            'temperature': 21.42,
+            'humidity': 41.55,
+        },
+        {
+            'temperature': 42.84,
+            'humidity': 83.1,
+        },
+    ]
+    yield threads.deferToThread(mqtt_ndjson_sensor, settings.mqtt_topic_ndjson, data)
+
+    # Wait for the asynchronous processing to store both readings.
+    # Proof that data arrived in InfluxDB.
+    records = yield influx_sensors.wait_for_record_count(2)
+    for record in records:
+        del record['time']
+
+    records.sort(key=lambda record: record['temperature'])
+    assert records == [
+        {u'temperature': 21.42, u'humidity': 41.55},
+        {u'temperature': 42.84, u'humidity': 83.1},
+    ]
 
 
 @pytest_twisted.inlineCallbacks
@@ -93,11 +187,9 @@ def test_mqtt_to_influxdb_json_legacy_topic(machinery, create_influxdb, reset_in
     }
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json_legacy, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     assert 'temperature' in record or 'humidity' in record
 
 
@@ -118,11 +210,10 @@ def test_mqtt_to_influxdb_discrete(machinery, create_influxdb, reset_influxdb):
     yield threads.deferToThread(mqtt_sensor, topic_temperature, 42.84)
     yield threads.deferToThread(mqtt_sensor, topic_humidity, 83.1)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store both readings.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    records = yield influx_sensors.wait_for_record_count(2, require_complete=False)
+    record = records[0]
     assert 'temperature' in record or 'humidity' in record
 
 
@@ -144,11 +235,9 @@ def test_mqtt_to_influxdb_json_wan_device(machinery, device_create_influxdb, dev
     }
     yield threads.deferToThread(mqtt_json_sensor, settings.direct_mqtt_topic_device, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = device_influx_sensors.get_first_record()
+    record = yield device_influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'humidity': 83.1, u'temperature': 42.84}
     yield record
@@ -172,11 +261,9 @@ def test_mqtt_to_influxdb_json_wan_channel_success(machinery, create_influxdb, r
     }
     yield threads.deferToThread(mqtt_json_sensor, settings.direct_mqtt_topic_channel, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
     del record['time']
     assert record == {u'humidity': 83.1, u'temperature': 42.84}
     yield record

@@ -5,8 +5,8 @@ import logging
 import pytest
 import pytest_twisted
 
-from test.settings.mqttkit import settings, grafana, PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep
+from test.settings.mqttkit import settings, grafana
+from test.util import mqtt_json_sensor, wait_for
 
 logger = logging.getLogger(__name__)
 
@@ -27,18 +27,13 @@ def test_mqtt_influxdb_grafana_single(machinery, create_influxdb, reset_influxdb
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    assert settings.influx_database in grafana.get_datasource_names()
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Retrieving dashboard')
     dashboard_name = settings.grafana_dashboards[0]
-    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
 
     logger.info('Grafana: Checking dashboard layout')
     target = dashboard['rows'][0]['panels'][0]['targets'][0]
@@ -62,19 +57,13 @@ def test_mqtt_cratedb_grafana_single(machinery_cratedb, reset_cratedb, reset_gra
     }
     yield mqtt_json_sensor(settings.mqtt2_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    assert settings.cratedb_database in grafana.get_datasource_names()
+    yield wait_for(lambda: settings.cratedb_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Retrieving dashboard')
     dashboard_name = settings.grafana2_dashboards[0]
-    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
 
     logger.info('Grafana: Checking dashboard layout')
     target = dashboard['rows'][0]['panels'][0]['targets'][0]
@@ -100,18 +89,13 @@ def test_mqtt_to_grafana_update_panel(machinery, create_influxdb, reset_influxdb
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    assert settings.influx_database in grafana.get_datasource_names()
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Retrieving dashboard')
     dashboard_name = settings.grafana_dashboards[0]
-    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
 
     logger.info('Grafana: Checking measurement of first target')
     target = dashboard['rows'][0]['panels'][0]['targets'][0]
@@ -126,10 +110,8 @@ def test_mqtt_to_grafana_update_panel(machinery, create_influxdb, reset_influxdb
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
     logger.info('Grafana: Checking panel fields after update')
+    yield wait_for(lambda: grafana.get_field_names(dashboard_name=dashboard_name, panel_index=0) == ["humidity", "pressure", "temperature"])
     assert grafana.get_field_names(dashboard_name=dashboard_name, panel_index=0) == ["humidity", "pressure", "temperature"]
 
 
@@ -149,27 +131,21 @@ def test_mqtt_to_grafana_two_panels(machinery, create_influxdb, reset_influxdb, 
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    assert settings.influx_database in grafana.get_datasource_names()
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     dashboard_name = settings.grafana_dashboards[0]
 
     logger.info('Grafana: Check number of panels after creation')
+    yield wait_for(lambda: len(grafana.get_panels(dashboard_name)) == 1)
     assert len(grafana.get_panels(dashboard_name)) == 1
 
     # Submit measurement to another topic.
     yield mqtt_json_sensor(settings.mqtt_topic2_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
     logger.info('Grafana: Check number of panels after creation')
+    yield wait_for(lambda: len(grafana.get_panels(dashboard_name)) == 2)
     assert len(grafana.get_panels(dashboard_name)) == 2
 
 
@@ -188,14 +164,12 @@ def test_mqtt_to_grafana_two_dashboards(machinery, create_influxdb, reset_influx
     }
     yield mqtt_json_sensor(settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    assert settings.influx_database in grafana.get_datasource_names()
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Check dashboards after creation')
+    yield wait_for(lambda: settings.grafana_dashboards[0] in grafana.get_dashboard_titles())
     titles = grafana.get_dashboard_titles()
     assert settings.grafana_dashboards[0] in titles
     assert settings.grafana_dashboards[1] not in titles
@@ -203,10 +177,67 @@ def test_mqtt_to_grafana_two_dashboards(machinery, create_influxdb, reset_influx
     # Submit measurement to another topic.
     yield mqtt_json_sensor(settings.mqtt_topic3_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
     logger.info('Grafana: Check dashboards after update')
+    yield wait_for(lambda: settings.grafana_dashboards[1] in grafana.get_dashboard_titles())
     titles = grafana.get_dashboard_titles()
     assert settings.grafana_dashboards[0] in titles
     assert settings.grafana_dashboards[1] in titles
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.grafana
+def test_mqtt_to_grafana_bulk(machinery, create_influxdb, reset_influxdb, reset_grafana):
+    """
+    Publish multiple readings in JSON format to MQTT broker and proof
+    that a corresponding datasource and a dashboard was created in Grafana.
+    """
+
+    # Submit multiple measurements, without timestamp.
+    data = [
+        {
+            'temperature': 21.42,
+            'humidity': 41.55,
+        },
+        {
+            'temperature': 42.84,
+            'humidity': 83.1,
+            'voltage': 4.2,
+        },
+        {
+            'weight': 10.10,
+        },
+    ]
+    yield mqtt_json_sensor(settings.mqtt_topic_json, data)
+
+    # Proof that Grafana is well provisioned.
+    logger.info('Grafana: Checking datasource')
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
+
+    logger.info('Grafana: Checking dashboard')
+    dashboard_name = settings.grafana_dashboards[0]
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
+    targets = dashboard['rows'][0]['panels'][0]['targets']
+
+    # Validate table name.
+    assert targets[0]['measurement'] == settings.influx_measurement_sensors
+
+    # Validate field names.
+    fields = set()
+    for target in targets:
+        fields.add(target["fields"][0]["name"])
+    assert fields == set(["temperature", "humidity", "weight", "voltage"])
+
+    # Submit another bulk payload with an additional field.
+    data = [
+        {
+            'temperature': 21.42,
+            'pressure': 1024,
+        },
+    ]
+    yield mqtt_json_sensor(settings.mqtt_topic_json, data)
+
+    # Proof that Grafana adds the new field to the existing panel.
+    expected_fields = ["humidity", "pressure", "temperature", "voltage", "weight"]
+    logger.info('Grafana: Checking panel fields after bulk update')
+    yield wait_for(lambda: grafana.get_field_names(dashboard_name=dashboard_name, panel_index=0) == expected_fields)
+    assert grafana.get_field_names(dashboard_name=dashboard_name, panel_index=0) == expected_fields
