@@ -25,11 +25,10 @@ temperature, frost point, and heat index. The ``PASSKEY`` field is removed befor
 the data is processed further, so it is not stored.
 
 .. figure:: https://ambientweather.com/media/catalog/product/a/w/aw-ws-2000.jpg
-    :target: https://ambientweather.com/ws-2000-smart-weather-station
     :alt: Ambient Weather WS-2000 weather station
     :width: 300px
 
-    Ambient Weather WS-2000 weather station
+    Example: Ambient Weather WS-2000 weather station
 
 
 *****
