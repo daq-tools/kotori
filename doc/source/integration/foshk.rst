@@ -16,7 +16,7 @@ About
 Receive and record telemetry data from weather stations and gateways manufactured by
 `Shenzhen Fine Offset Electronics Co., Ltd.`_ (FOSHK) through the :ref:`HTTP <daq-http>`
 data acquisition interface. Fine Offset equipment is sold under multiple brands,
-including Ambient Weather, Ecowitt, and Froggit.
+including `Ambient Weather`_, `Ecowitt`_, and `Froggit`_.
 
 Kotori detects payloads containing the ``PASSKEY``, ``stationtype``, and ``model``
 fields, and decodes them using `ecowitt2mqtt`_. The decoder converts readings from
@@ -82,5 +82,8 @@ fields like ``dewpoint`` and ``feelslike``, and omits ``PASSKEY``, ``stationtype
 ``model``, and ``dateutc`` from the stored reading.
 
 
+.. _Ambient Weather: https://ambientweather.com/
+.. _Ecowitt: https://www.ecowitt.com/
+.. _Froggit: https://www.froggit.de/
 .. _Shenzhen Fine Offset Electronics Co., Ltd.: https://www.foshk.com/
 .. _ecowitt2mqtt: https://github.com/bachya/ecowitt2mqtt

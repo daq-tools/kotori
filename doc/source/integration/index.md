@@ -198,8 +198,10 @@ global sensor network
 #### :ref:`integration-foshk`
 
 Receive and record telemetry data over HTTP from weather stations and gateways
-manufactured by Fine Offset (FOSHK), including white-label products by Ambient
-Weather, Ecowitt, and Froggit.
+manufactured by Fine Offset (FOSHK), including white-label products by
+[Ambient Weather](https://ambientweather.com/),
+[Ecowitt](https://www.ecowitt.com/), and
+[Froggit](https://www.froggit.de/).
 
 <small>
 <strong>Categories:</strong> environmental monitoring, weather station,
