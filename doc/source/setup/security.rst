@@ -10,13 +10,19 @@ CrateDB
 -------
 
 CrateDB binds to loopback addresses by default using ``network.host: _local_``.
-If you changed this setting, restore it in ``crate.yml``::
+For a single-host deployment, keep this setting; if you changed it, restore it
+in ``crate.yml`` and restart CrateDB::
 
     network.host: _local_
 
 ::
 
     systemctl restart crate
+
+For a multi-node cluster, ``network.host`` also controls inter-node communication
+and cluster publishing, so do not set it to ``_local_``. Keep a cluster-reachable
+address and restrict client access to the HTTP and PostgreSQL ports (4200 and 5432)
+using firewall rules or a reverse proxy instead.
 
 InfluxDB
 --------
