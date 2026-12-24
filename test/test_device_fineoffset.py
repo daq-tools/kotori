@@ -106,7 +106,7 @@ def test_device_ecowitt_post(machinery, create_influxdb, reset_influxdb, reset_g
     assert "model" not in record
 
     # Make sure decoding the UTC timestamp works.
-    assert parse_timestamp(record["time"]) == parse_timestamp("2023-02-20T16:02:19Z")
+    assert parse_timestamp(record["time"]) == parse_timestamp("2023-02-20 16:02:19", use_utc=True)
 
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')

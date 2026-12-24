@@ -17,6 +17,11 @@ in progress
   with white-label products by Ambient Weather, Ecowitt, and Froggit.
   Configure it to output data in the "metric" unit system by default.
 
+Breaking changes
+----------------
+
+- DAQ: Obtain naive timestamps as UTC by default, instead of CET
+
 .. _kotori-0.29.1:
 
 2026-10-22 0.29.1

@@ -10,8 +10,8 @@ Here, the service understands a custom header format starting with "Datum/Zeit" 
 
     echo 'Datum/Zeit,Gewicht,Aussen-Temperatur,Aussen-Feuchtigkeit,Spannung' | http POST http://localhost:24642/api/mqttkit-1/testdrive/area-42/node-1/data Content-Type:text/csv
 
-Sensor readings are transmitted using local time.
-On further processing, we assume them being in Central European Time (CET).
+Sensor readings are transmitted without timezone information.
+On further processing, we assume them being in UTC.
 Example::
 
     echo '2016/08/14 21:02:06,  58.697, 19.6, 56.1, 4.13' | http POST http://localhost:24642/api/mqttkit-1/testdrive/area-42/node-1/data Content-Type:text/csv
