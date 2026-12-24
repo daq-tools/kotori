@@ -507,7 +507,7 @@ class GrafanaDashboard(object):
                 "SELECT $__timeGroupAlias(time, $__interval), "
                 f"MEAN(fields['{sql_name}']) AS \"{sql_alias}\" "
                 f"FROM {table} WHERE $__timeFilter(time) "
-                "GROUP BY time ORDER BY time"
+                "GROUP BY 1 ORDER BY 1"
             )
             data_target['raw_sql_json'] = json.dumps(raw_sql)
         return data_target

@@ -269,7 +269,7 @@ def test_grafana_cratedb_target_quotes_alias():
     assert rendered['rawSql'] == (
         "SELECT $__timeGroupAlias(time, $__interval), "
         "MEAN(fields['Sonoff''SC.AirQuality']) AS \"Sonoff'SC.AirQuality\" "
-        'FROM "my-schema"."tab" WHERE $__timeFilter(time) GROUP BY time ORDER BY time'
+        'FROM "my-schema"."tab" WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1'
     )
 
 
