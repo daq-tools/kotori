@@ -7,6 +7,9 @@ from munch import Munch
 
 from kotori.daq.decoder import DecoderManager, MessageType
 from kotori.daq.decoder.ndjson import NdJsonDecoder
+from kotori.daq.services.mig import MqttInfluxGrafanaService
+from kotori.daq.strategy.lan import LanStrategy
+from kotori.daq.strategy.wan import WanBusStrategy
 from kotori.io.protocol.http import is_ndjson_content_type
 from kotori.io.router.path import PathRoutingEngine
 
@@ -32,6 +35,19 @@ def test_ndjson_probe_matches_slot():
     assert manager.info.decoder == NdJsonDecoder
 
     assert DecoderManager(Munch(slot='data/data.ndjson')).probe() is False
+
+
+def test_ndjson_error_topic_uses_channel_sibling():
+    """
+    Verify NDJSON failures are routed to the channel's error topic.
+    """
+    service = MqttInfluxGrafanaService.__new__(MqttInfluxGrafanaService)
+    service.strategy = WanBusStrategy()
+    assert service.get_basetopic('mqttkit-1/itest/foo/bar/data.ndjson') == 'mqttkit-1/itest/foo/bar'
+
+    service.strategy = LanStrategy()
+    assert service.get_basetopic('realm/node/data.ndjson') == 'realm/node'
+    assert service.get_basetopic('realm/node/data/data.ndjson') == 'realm/node/data/data.ndjson'
 
 
 def test_ndjson_content_types():
