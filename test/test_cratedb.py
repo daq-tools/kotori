@@ -241,3 +241,33 @@ def test_dataframe_query_uses_target_scheme(monkeypatch):
 
     DataFrameQuery(settings=settings, bucket=bucket, scheme='cratedb').query()
     assert created == [{'settings': {'host': 'crate'}}]
+
+
+def test_grafana_cratedb_target_quotes_alias():
+    """
+    Verify CrateDB Grafana targets quote aliases and escape SQL literals.
+    """
+    import json
+
+    from munch import Munch
+
+    from kotori.daq.graphing.grafana.dashboard import GrafanaDashboard, GrafanaDashboardModel
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.CRATEDB,
+        database_name='my-schema',
+        measurement_sensors='tab',
+        measurement_events='events',
+    )
+    dashboard = GrafanaDashboard(model=model)
+    target = dashboard.get_target(panel=Munch(), measurement='tab', fieldname="Sonoff'SC.AirQuality")
+    rendered = json.loads(dashboard.build_target(target))
+    assert rendered['rawSql'] == (
+        "SELECT $__timeGroupAlias(time, $__interval), "
+        "MEAN(fields['Sonoff''SC.AirQuality']) AS \"Sonoff'SC.AirQuality\" "
+        'FROM "my-schema"."tab" WHERE $__timeFilter(time) GROUP BY time ORDER BY time'
+    )
