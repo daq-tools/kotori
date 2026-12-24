@@ -280,7 +280,7 @@ Typical queries
 .. code-block:: sql
 
     -- Inserting data into the table defined above.
-    INSERT INTO iot_data (ts, sensor_data) VALUES
+    INSERT INTO iot_data (timestamp, sensor_data) VALUES
         -- Vienna
         ('2022-01-01T01:00:00', '{"temperature": 20.3, "humidity": 50.5, "location": {"latitude": 48.2082, "longitude": 16.3738}}'),
         -- Stockholm
