@@ -1,0 +1,143 @@
+# -*- coding: utf-8 -*-
+# (c) 2023 Andreas Motl <andreas@getkotori.org>
+from types import SimpleNamespace
+
+import pytest
+
+from kotori.daq.decoder.fineoffset import FineOffsetDecoder
+
+
+def make_payload(**extra):
+    """
+    Build a minimal Fine Offset payload accepted by the decoder.
+    """
+    payload = {
+        "PASSKEY": "B950C",
+        "stationtype": "EasyWeatherPro_V5.0.6",
+        "model": "HP1000SE-PRO_Pro_V1.8.5",
+        "tempf": "48.4",
+        "humidity": "80",
+        "windspeedmph": "1.12",
+    }
+    payload.update(extra)
+    return payload
+
+
+@pytest.mark.parametrize("data", [[], "not-a-dict", None])
+def test_detect_rejects_non_dict_payloads(data):
+    """
+    Verify non-dictionary payloads are not detected as Fine Offset data.
+    """
+    assert FineOffsetDecoder.detect(data) is False
+
+
+def test_detect_requires_all_identifying_fields():
+    """
+    Verify all identifying fields are required to detect a Fine Offset payload.
+    """
+    assert FineOffsetDecoder.detect(make_payload()) is True
+    for field in ["PASSKEY", "stationtype", "model"]:
+        payload = make_payload()
+        payload.pop(field)
+        assert FineOffsetDecoder.detect(payload) is False
+
+
+def test_decode_returns_metric_values_and_timestamp():
+    """
+    Verify a Fine Offset payload is decoded to metric values with its timestamp.
+    """
+    payload = make_payload(dateutc="2023-02-20 16:02:19")
+    result = FineOffsetDecoder.decode(payload)
+
+    assert round(result["temp"], 1) == 9.1
+    assert round(result["windspeed"], 1) == 1.8
+    assert result["humidity"] == 80.0
+    assert result["timestamp"] == "2023-02-20 16:02:19"
+    assert "dewpoint" in result
+    assert "feelslike" in result
+
+    # Sensitive and identifying metadata must not leak into decoded data.
+    assert "PASSKEY" not in result
+    assert "stationtype" not in result
+    assert "model" not in result
+
+
+def test_decode_without_timestamp():
+    """
+    Verify decoding works when the payload does not provide ``dateutc``.
+    """
+    result = FineOffsetDecoder.decode(make_payload())
+
+    assert round(result["temp"], 1) == 9.1
+    assert "timestamp" not in result
+
+
+def test_decode_with_legacy_data_processor(monkeypatch):
+    """
+    Verify the compatibility branch for ``ecowitt2mqtt-2022.5.0``.
+    """
+    import ecowitt2mqtt.data
+
+    captured = {}
+
+    class FakeDataProcessor:
+        def __init__(self, data, args):
+            captured["data"] = data
+            captured["args"] = args
+
+        def generate_data(self):
+            return {"legacy": True}
+
+    monkeypatch.setattr(ecowitt2mqtt.data, "DataProcessor", FakeDataProcessor, raising=False)
+
+    payload = make_payload(dateutc="2023-02-20 16:02:19")
+    result = FineOffsetDecoder.decode(payload)
+
+    assert result == {"legacy": True}
+    assert captured["data"] is payload
+    assert captured["args"].input_unit_system == "imperial"
+    assert captured["args"].output_unit_system == "metric"
+    assert captured["args"].raw_data is None
+
+
+def test_decode_with_legacy_config(monkeypatch):
+    """
+    Verify the compatibility branch for ``ecowitt2mqtt-2023.2.1``.
+    """
+    import ecowitt2mqtt.config
+    import ecowitt2mqtt.data
+
+    captured = {}
+
+    class FakeConfig:
+        def __init__(self, params):
+            captured["params"] = params
+
+    class FakeProcessedData:
+        def __init__(self, config, data):
+            captured["config"] = config
+            captured["data"] = data
+            self.output = {
+                "temp": SimpleNamespace(value=9.1),
+                "humidity": SimpleNamespace(value=80.0),
+            }
+
+    # Simulate an older ecowitt2mqtt release that only provides ``Config``.
+    monkeypatch.delattr(ecowitt2mqtt.data, "DataProcessor", raising=False)
+    monkeypatch.delattr(ecowitt2mqtt.config, "Configs", raising=False)
+    monkeypatch.setattr(ecowitt2mqtt.config, "Config", FakeConfig, raising=False)
+    monkeypatch.setattr(ecowitt2mqtt.data, "ProcessedData", FakeProcessedData)
+
+    payload = make_payload(dateutc="2023-02-20 16:02:19")
+    result = FineOffsetDecoder.decode(payload)
+
+    assert result == {
+        "temp": 9.1,
+        "humidity": 80.0,
+        "timestamp": "2023-02-20 16:02:19",
+    }
+    assert captured["data"] is payload
+    assert isinstance(captured["config"], FakeConfig)
+    assert captured["params"]["hass_discovery"] is True
+    assert captured["params"]["mqtt_broker"] == ""
+    assert captured["params"]["output_unit_system"] == "metric"
