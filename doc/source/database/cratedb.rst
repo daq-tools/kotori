@@ -252,16 +252,16 @@ Typical queries
     -- Aggregations with date range filtering and
     -- time bucketing using specified intervals.
     SELECT
-        DATE_BIN('5 min'::INTERVAL, time::TIMESTAMPTZ, 0) AS time,
+        DATE_BIN('5 min'::INTERVAL, time::TIMESTAMPTZ, 0) AS time_bucket,
         MEAN(fields['humidity']) AS humidity
     FROM
         readings
     WHERE
         time > NOW() - '1 hour'::INTERVAL
     GROUP BY
-        time
+        time_bucket
     ORDER BY
-        time;
+        time_bucket;
 
 .. code-block:: sql
 
