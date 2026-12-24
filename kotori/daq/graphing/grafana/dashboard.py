@@ -496,6 +496,7 @@ class GrafanaDashboard(object):
             'measurement': measurement,
             'name': fieldname,
             'alias': fieldname,
+            'alias_json': json.dumps(fieldname),
             'tags': json.dumps(self.serialize_tags(panel.get('tags', {}))),
         }
         if self.model.database_type is TimeseriesDatabaseType.CRATEDB:

@@ -302,6 +302,33 @@ def test_grafana_influxdb_target_allows_non_sql_identifiers():
     assert rendered['measurement'] == 'sensor readings'
 
 
+def test_grafana_cratedb_target_encodes_alias_json():
+    """
+    Verify CrateDB Grafana targets JSON-encode aliases with quotes and backslashes.
+    """
+    import json
+
+    from munch import Munch
+
+    from kotori.daq.graphing.grafana.dashboard import GrafanaDashboard, GrafanaDashboardModel
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.CRATEDB,
+        database_name='schema',
+        measurement_sensors='tab',
+        measurement_events='events',
+    )
+    dashboard = GrafanaDashboard(model=model)
+    fieldname = 'sensor"A\\B'
+    target = dashboard.get_target(panel=Munch(), measurement='tab', fieldname=fieldname)
+    rendered = json.loads(dashboard.build_target(target))
+    assert rendered['alias'] == fieldname
+
+
 def test_grafana_api_redacts_datasource_credentials():
     """
     Verify datasource logging redacts top-level and secure credentials.
