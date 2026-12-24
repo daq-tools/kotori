@@ -121,7 +121,12 @@ CREATE TABLE IF NOT EXISTS {tablename} (
         # TODO: Maybe just _optionally_ synchronize with the database when reading data.
         if tdata:
             refresh_sql = f"REFRESH TABLE {self.get_tablename(tdata)}"
-            self.execute(refresh_sql)
+            try:
+                self.execute(refresh_sql)
+            except ProgrammingError as ex:
+                if self.is_missing_table_error(ex):
+                    return []
+                raise
 
         def dict_from_row(columns, row):
             """
@@ -232,7 +237,7 @@ CREATE TABLE IF NOT EXISTS {tablename} (
             raise
 
         except ProgrammingError as ex:
-            if "SchemaUnknownException" in ex.message:
+            if self.is_missing_table_error(ex):
                 db_table = self.get_tablename(meta)
                 self.create_table(db_table)
 
@@ -242,6 +247,14 @@ CREATE TABLE IF NOT EXISTS {tablename} (
 
             else:
                 raise
+
+    @staticmethod
+    def is_missing_table_error(ex):
+        """
+        Check whether a CrateDB error indicates an unknown schema or table.
+        """
+        message = getattr(ex, "message", str(ex))
+        return "SchemaUnknownException" in message or "RelationUnknown" in message
 
     @staticmethod
     def normalize_timestamp(timestamp, time_precision=None):

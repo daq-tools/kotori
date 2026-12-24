@@ -148,3 +148,51 @@ def test_grafana_cratedb_uses_postgres_port(extra_config, expected_port):
 
     assert manager.create_datasource(Munch(database='schema')) == 'schema'
     assert created['payload']['url'] == f'cratedb:{expected_port}'
+
+
+@pytest.mark.parametrize('message', [
+    "SchemaUnknownException[Schema 's' unknown]",
+    "RelationUnknown[Relation 's.t' unknown]",
+])
+def test_cratedb_query_missing_table_returns_empty(message):
+    """
+    Verify missing tables are treated as empty query results.
+    """
+    from crate.client.exceptions import ProgrammingError
+    from munch import Munch
+
+    adapter = CrateDBAdapter.__new__(CrateDBAdapter)
+
+    def execute(expression):
+        raise ProgrammingError(message)
+
+    adapter.execute = execute
+    tdata = Munch(database='s', measurement='t')
+    assert list(adapter.query('SELECT * FROM s.t', tdata=tdata)) == []
+
+
+def test_cratedb_write_creates_table_on_relation_unknown():
+    """
+    Verify writes create a missing table when the schema already exists.
+    """
+    from crate.client.exceptions import ProgrammingError
+    from munch import Munch
+
+    adapter = CrateDBAdapter.__new__(CrateDBAdapter)
+    calls = []
+
+    def write_chunk(meta, chunk):
+        if not calls:
+            calls.append('write')
+            raise ProgrammingError("RelationUnknown[Relation 's.t' unknown]")
+        calls.append('retry')
+        return True
+
+    def create_table(tablename):
+        calls.append(('create', tablename))
+
+    adapter.write_chunk = write_chunk
+    adapter.create_table = create_table
+    meta = Munch(database='s', measurement='t')
+    assert adapter.write_single(meta, {'temperature': 42.84}) is True
+    assert calls == ['write', ('create', '"s"."t"'), 'retry']
