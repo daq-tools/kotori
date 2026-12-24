@@ -3,6 +3,7 @@
 from twisted.logger import Logger
 
 from kotori.io.protocol.util import compute_daterange
+from kotori.util.common import quote_sql_identifier
 
 log = Logger()
 
@@ -28,8 +29,11 @@ class QueryTransformer:
         tags = {}
         # tags = CrateDBAdapter.get_tags(data)
 
-        table = f"{data.database}.{data.measurement}"
-        expression = Query('*').from_(table).where(time__gte=time_begin, time__lte=time_end, **tags)
+        table = f"{quote_sql_identifier(data.database)}.{quote_sql_identifier(data.measurement)}"
+        # Use a placeholder so PyInfluxQL does not re-quote CrateDB identifiers.
+        placeholder = "__cratedb_table__"
+        expression = str(Query('*').from_(placeholder).where(time__gte=time_begin, time__lte=time_end, **tags))
+        expression = expression.replace(placeholder, table)
 
         result = {
             'expression': str(expression),

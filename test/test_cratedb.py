@@ -6,6 +6,7 @@ import pytest
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
 from kotori.daq.storage.cratedb import CrateDBAdapter
+from kotori.util.common import quote_sql_identifier
 
 
 @pytest.mark.parametrize('error', [
@@ -75,3 +76,40 @@ def test_cratedb_normalize_timestamp_preserves_datetime():
     """
     timestamp = datetime(2020, 3, 10, 2, 38, 37, 937059, tzinfo=timezone.utc)
     assert CrateDBAdapter.normalize_timestamp(timestamp, 'n') is timestamp
+
+
+def test_quote_sql_identifier():
+    """
+    Verify SQL identifiers are validated and quoted safely.
+    """
+    assert quote_sql_identifier('foo-bar_1') == '"foo-bar_1"'
+    with pytest.raises(ValueError):
+        quote_sql_identifier('foo"bar')
+    with pytest.raises(ValueError):
+        quote_sql_identifier('foo bar')
+
+
+def test_cratedb_tablename_quotes_identifiers():
+    """
+    Verify CrateDB table names are quoted safely.
+    """
+    from munch import Munch
+
+    adapter = CrateDBAdapter.__new__(CrateDBAdapter)
+    meta = Munch(database='my-schema', measurement='tab_le')
+    assert adapter.get_tablename(meta) == '"my-schema"."tab_le"'
+
+
+def test_cratedb_query_quotes_identifiers():
+    """
+    Verify CrateDB query expressions quote schema and table identifiers safely.
+    """
+    from munch import Munch
+
+    from kotori.io.protocol.cratedb import QueryTransformer
+
+    data = Munch(database='mqttkit-2_itest', measurement='foo_bar')
+    expression = QueryTransformer.transform(data)['expression']
+    assert 'FROM "mqttkit-2_itest"."foo_bar"' in expression
+    with pytest.raises(ValueError):
+        QueryTransformer.transform(Munch(database='x', measurement='foo;bar'))

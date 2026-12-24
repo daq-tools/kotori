@@ -70,7 +70,7 @@ def test_mqtt_cratedb_grafana_single(machinery_cratedb, reset_cratedb, reset_gra
     assert target['measurement'] == settings.cratedb_measurement_sensors
     assert target['rawSql'] == \
            "SELECT $__timeGroupAlias(time, $__interval), MEAN(fields['humidity']) AS humidity " \
-           "FROM mqttkit_2_itest.foo_bar_sensors WHERE $__timeFilter(time) GROUP BY time ORDER BY time"
+           'FROM "mqttkit_2_itest"."foo_bar_sensors" WHERE $__timeFilter(time) GROUP BY time ORDER BY time'
 
 
 @pytest_twisted.inlineCallbacks

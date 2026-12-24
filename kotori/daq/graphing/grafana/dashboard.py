@@ -11,7 +11,7 @@ from twisted.logger import Logger
 from pyramid.settings import asbool
 
 from kotori.daq.model import TimeseriesDatabaseType
-from kotori.util.common import get_data_fields
+from kotori.util.common import get_data_fields, quote_sql_identifier
 
 log = Logger()
 
@@ -489,7 +489,7 @@ class GrafanaDashboard(object):
         """
         Produce full-qualified table name, like `<database>.<table>`, or `<schema>.<table>`.
         """
-        return f"{self.model.database_name}.{self.model.measurement_sensors}"
+        return f"{quote_sql_identifier(self.model.database_name)}.{quote_sql_identifier(self.model.measurement_sensors)}"
 
     def get_target(self, panel, measurement, fieldname):
         data_target = {

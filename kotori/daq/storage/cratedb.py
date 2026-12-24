@@ -15,6 +15,7 @@ from munch import Munch
 from twisted.logger import Logger
 
 from kotori.daq.storage.util import format_chunk
+from kotori.util.common import quote_sql_identifier
 
 log = Logger()
 
@@ -67,9 +68,9 @@ class CrateDBAdapter:
 
     def get_tablename(self, meta):
         """
-        Get table name for SensorWAN channel.
+        Get quoted table name for SensorWAN channel.
         """
-        return f"{meta.database}.{meta.measurement}"
+        return f"{quote_sql_identifier(meta.database)}.{quote_sql_identifier(meta.measurement)}"
 
     def create_table(self, tablename):
         """
