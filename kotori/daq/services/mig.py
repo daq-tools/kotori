@@ -106,12 +106,8 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
             topology = self.strategy.topic_to_topology(topic, check_access=False)
         except Exception:
             topology = None
-        if topology:
-            slot = topology.get('slot')
-            if slot == 'tc.json':
-                return topic[:-len('/tc.json')]
-            if slot == 'data.ndjson':
-                return topic[:-len('/data.ndjson')]
+        if topology and topology.get('slot') in ('tc.json', 'data.ndjson'):
+            return topic.rsplit('/', 1)[0]
         topic = TopicMatchers.data.sub('', topic)
         topic = TopicMatchers.event.sub('', topic)
         return topic
