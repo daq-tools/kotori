@@ -11,10 +11,11 @@ class DataFrameQuery:
     Query database, reshape result, and return as pandas DataFrame.
     """
 
-    def __init__(self, settings=None, bucket=None):
+    def __init__(self, settings=None, bucket=None, scheme=None):
         self.settings = settings
         self.bucket = bucket
         self.request = bucket.request
+        self.scheme = scheme
 
     def query(self):
 
@@ -25,16 +26,18 @@ class DataFrameQuery:
         # Get a database adapter object.
         # TODO: Support multiple databases at the same time.
         # TODO: Pool adapter instances, keyed by database.
-        if "influxdb" in self.settings:
+        from kotori.daq.model import TimeseriesDatabaseType, get_database_type
+        dbtype = get_database_type(self.settings, scheme=self.scheme)
+        if dbtype is TimeseriesDatabaseType.INFLUXDB1:
             from kotori.daq.storage.influx import InfluxDBAdapter
             database = InfluxDBAdapter(
-                settings=self.settings.influxdb,
+                settings=self.settings.get("influxdb"),
                 database=bucket.tdata.database,
             )
-        elif "cratedb" in self.settings:
+        elif dbtype is TimeseriesDatabaseType.CRATEDB:
             from kotori.daq.storage.cratedb import CrateDBAdapter
             database = CrateDBAdapter(
-                settings=self.settings.cratedb,
+                settings=self.settings.get("cratedb"),
             )
         else:
             log.warn("No time series database configured")

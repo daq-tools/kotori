@@ -196,3 +196,48 @@ def test_cratedb_write_creates_table_on_relation_unknown():
     meta = Munch(database='s', measurement='t')
     assert adapter.write_single(meta, {'temperature': 42.84}) is True
     assert calls == ['write', ('create', '"s"."t"'), 'retry']
+
+
+def test_get_database_type():
+    """
+    Verify database type selection is consistent for settings and target schemes.
+    """
+    from kotori.daq.model import TimeseriesDatabaseType, get_database_type
+
+    assert get_database_type({}) is None
+    assert get_database_type({'influxdb': {}}) is TimeseriesDatabaseType.INFLUXDB1
+    assert get_database_type({'cratedb': {}}) is TimeseriesDatabaseType.CRATEDB
+    assert get_database_type({'influxdb': {}, 'cratedb': {}}) is TimeseriesDatabaseType.INFLUXDB1
+    assert get_database_type({'influxdb': {}, 'cratedb': {}}, scheme='cratedb') is TimeseriesDatabaseType.CRATEDB
+    assert get_database_type({'influxdb': {}}, scheme='cratedb') is None
+
+
+def test_dataframe_query_uses_target_scheme(monkeypatch):
+    """
+    Verify export queries select the adapter matching the target scheme.
+    """
+    from munch import Munch
+
+    import kotori.daq.storage.cratedb
+    import kotori.daq.storage.influx
+    from kotori.io.export.database import DataFrameQuery
+
+    created = []
+
+    class FakeAdapter:
+        def __init__(self, **kwargs):
+            created.append(kwargs)
+
+        def query(self, *args, **kwargs):
+            return []
+
+    monkeypatch.setattr(kotori.daq.storage.cratedb, 'CrateDBAdapter', FakeAdapter)
+    monkeypatch.setattr(kotori.daq.storage.influx, 'InfluxDBAdapter', FakeAdapter)
+    settings = {'influxdb': {'host': 'influx'}, 'cratedb': {'host': 'crate'}}
+    bucket = Munch(
+        request=Munch(),
+        tdata=Munch(database='db', expression='SELECT * FROM db.table'),
+    )
+
+    DataFrameQuery(settings=settings, bucket=bucket, scheme='cratedb').query()
+    assert created == [{'settings': {'host': 'crate'}}]

@@ -89,8 +89,8 @@ class ForwarderTargetService(MultiServiceMixin, MultiService):
 
         elif self.scheme in ['cratedb', 'influxdb']:
 
-            # InfluxDB query wrapper using expression derived from transformation data
-            dfq = DataFrameQuery(settings=self.settings, bucket=bucket)
+            # Query wrapper using expression derived from transformation data
+            dfq = DataFrameQuery(settings=self.settings, bucket=bucket, scheme=self.scheme)
 
             # Perform query and obtain results as pandas DataFrame
             df = dfq.query()

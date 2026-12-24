@@ -4,7 +4,7 @@ import arrow
 from twisted.logger import Logger
 from twisted.application.service import MultiService
 
-from kotori.daq.model import TimeseriesDatabaseType
+from kotori.daq.model import TimeseriesDatabaseType, get_database_type
 from kotori.daq.services import MultiServiceMixin
 from kotori.daq.graphing.grafana.api import GrafanaApi
 from kotori.daq.graphing.grafana.dashboard import GrafanaDashboardBuilder, GrafanaDashboardModel
@@ -26,11 +26,8 @@ class GrafanaManager(MultiService, MultiServiceMixin):
         # Shortcut to global settings
         self.config = settings
 
-        if "cratedb" in self.config:
-            self.dbtype = TimeseriesDatabaseType.CRATEDB
-        elif "influxdb" in self.config:
-            self.dbtype = TimeseriesDatabaseType.INFLUXDB1
-        else:
+        self.dbtype = get_database_type(self.config)
+        if self.dbtype is None:
             raise ValueError("Time series database type not defined")
 
         if not 'port' in self.config['grafana']:

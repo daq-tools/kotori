@@ -18,6 +18,7 @@ from kotori.daq.decoder import DecoderManager
 from kotori.daq.decoder.schema import MessageType, TopicMatchers
 from kotori.daq.services import MultiServiceMixin
 from kotori.daq.intercom.mqtt import MqttAdapter
+from kotori.daq.model import TimeseriesDatabaseType, get_database_type
 from kotori.daq.storage.cratedb import CrateDBAdapter
 from kotori.daq.storage.influx import InfluxDBAdapter
 from kotori.util.configuration import read_list
@@ -83,10 +84,11 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
 
         # TODO: Support multiple databases at the same time.
         log.info("Creating database adapter")
-        if "influxdb" in self.settings:
+        dbtype = get_database_type(self.settings)
+        if dbtype is TimeseriesDatabaseType.INFLUXDB1:
             self.database = InfluxDBAdapter(settings=self.settings.influxdb)
-        elif "cratedb" in self.settings:
-            self.database = CrateDBAdapter(settings = self.settings.cratedb)
+        elif dbtype is TimeseriesDatabaseType.CRATEDB:
+            self.database = CrateDBAdapter(settings=self.settings.cratedb)
         else:
             log.warn("No time series database configured")
 
