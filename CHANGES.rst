@@ -13,6 +13,9 @@ in progress
 - **DAQ:** Added capability to acquire bulk readings in compact JSON format,
   with timestamps as keys
 - **DAQ:** Added decoder for acquiring bulk readings in NDJSON format
+- **DAQ:** Added decoder for Fine Offset (FOSHK) weather station equipment,
+  with white-label products by Ambient Weather, Ecowitt, and Froggit.
+  Configure it to output data in the "metric" unit system by default.
 
 .. _kotori-0.29.1:
 

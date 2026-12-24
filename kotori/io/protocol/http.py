@@ -21,6 +21,8 @@ from twisted.web.resource import Resource
 from twisted.web.server import Site
 from twisted.web.error import Error
 from twisted.python.compat import nativeString
+
+from kotori.daq.decoder.fineoffset import FineOffsetDecoder
 from kotori.io.router.path import PathRoutingEngine
 from kotori.io.export.tabular import UniversalTabularExporter
 from kotori.io.export.plot import UniversalPlotter
@@ -380,6 +382,11 @@ class HttpChannelEndpoint(Resource):
         # Data acquisition uses HTTP POST
         if request.method == 'POST':
             data = self.data_acquisition(bucket)
+
+            # Decode data from specific devices.
+            # TODO: Handle decoding data from specific devices in a more generic way.
+            if FineOffsetDecoder.detect(data):
+                data = FineOffsetDecoder.decode(data)
 
             # Mask `PASSKEY` ingress variable, including nested compact readings.
             # https://github.com/daq-tools/kotori/discussions/122
