@@ -25,9 +25,9 @@ This section summarizes CrateDB's data model and query interface.
 Data model
 ==========
 
-As a timeseries/document/OLAP/RDBMS database with an SQL interface, CrateDB stores records
-into tables. Tables are grouped into schemas, which is equivalent to the concept of hosting
-multiple databases on the same server instance.
+As a time-series/document/OLAP/RDBMS database with an SQL interface, CrateDB stores records
+into tables. Tables are grouped into schemas. CrateDB does not have PostgreSQL's separate
+database/catalog layer; Kotori's database setting maps to a CrateDB schema.
 
 The schema of tables/records can be freely defined using a classic SQL DDL statement,
 leveraging CrateDB's multi-modal data types. The tables can be queried also by using
@@ -310,6 +310,21 @@ Typical queries
       iot_data
     ORDER BY
       distance;
+
+.. code-block:: sql
+
+    -- Using a GEO_POINT column for storing geospatial coordinates.
+    CREATE TABLE locations (
+      time TIMESTAMP WITH TIME ZONE,
+      location GEO_POINT
+    );
+
+    INSERT INTO locations (time, location) VALUES
+        (NOW(), [13.46738, 52.50463]);
+
+    SELECT time, location, distance(location, [13.46738, 52.50463]) AS distance
+    FROM locations
+    ORDER BY time;
 
 
 Advanced queries

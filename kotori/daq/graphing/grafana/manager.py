@@ -316,8 +316,17 @@ if __name__ == '__main__':
     folder = grafana.ensure_instant_folder()
     folder_id = folder and folder.get('id') or None
 
-    # Create dashboard
-    dashboard = GrafanaDashboard(datasource='hiveeyes_test', title='hiveeyes_test', folder_id=folder_id)
+    # Create dashboard model and object
+    model = GrafanaDashboardModel(
+        name='hiveeyes_test',
+        title='hiveeyes_test',
+        datasource='hiveeyes_test',
+        database_type=TimeseriesDatabaseType.INFLUXDB1,
+        database_name='hiveeyes_test',
+        measurement_sensors='1_2',
+        measurement_events='1_2_events',
+    )
+    dashboard = GrafanaDashboard(model=model, folder_id=folder_id)
     dashboard.build(measurement='1_2', row_title='node=2,gw=1', panels=[
         {'title': 'temp',      'fieldnames': ['temp1', 'temp2', 'temp3', 'temp4'], 'format': 'celsius'},
         {'title': 'humidity',  'fieldnames': ['hum1', 'hum2']},

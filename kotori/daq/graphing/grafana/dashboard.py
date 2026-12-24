@@ -36,10 +36,7 @@ class GrafanaDashboardBuilder(object):
 
     def make(self, data=None):
 
-        dashboard_uid = self.model.uid
         dashboard_name = self.model.name
-        dashboard_title = self.model.title
-        datasource = self.model.datasource
 
         # Get or create Grafana folder for stuffing all instant dashboards into
         folder = self.grafana_api.ensure_instant_folder()
@@ -55,9 +52,6 @@ class GrafanaDashboardBuilder(object):
         dashboard = GrafanaDashboard(
             channel=self.channel,
             model=self.model,
-            uid=dashboard_uid,
-            title=dashboard_title,
-            datasource=datasource,
             folder_id=folder_id,
             dashboard_data=dashboard_data)
 
@@ -338,12 +332,10 @@ class GrafanaDashboardBuilder(object):
 
 class GrafanaDashboard(object):
 
-    def __init__(self, channel=None, model=None, uid=None, title='default', datasource='default', folder_id=None, dashboard_data=None):
+    def __init__(self, channel=None, model=None, folder_id=None, dashboard_data=None):
         self.channel = channel or Munch()
         self.model: GrafanaDashboardModel = model
-        self.dashboard_uid = uid
-        self.dashboard_title = title
-        self.datasource = datasource
+        self.datasource = model.datasource
         self.folder_id = folder_id
 
         self.dashboard_data = dashboard_data
@@ -415,8 +407,8 @@ class GrafanaDashboard(object):
 
         data_dashboard = {
             'id': 'null',
-            'uid': self.dashboard_uid,
-            'title': self.dashboard_title,
+            'uid': self.model.uid,
+            'title': self.model.title,
             'row_title': row_title,
             'row_height': '300px',
             'tags': json.dumps(dashboard_tags),

@@ -1,15 +1,11 @@
 # -*- coding: utf-8 -*-
 # (c) 2023 Andreas Motl <andreas@getkotori.org>
-import calendar
 import functools
-import json
 from collections import OrderedDict
 from decimal import Decimal
 from copy import deepcopy
-from datetime import datetime, date, timezone
+from datetime import timezone
 
-import crate.client.http
-import pytz
 import requests
 from crate import client
 from crate.client.converter import DefaultTypeConverter
@@ -246,27 +242,3 @@ CREATE TABLE IF NOT EXISTS {tablename} (
         TODO: Verify if this is used at all.
         """
         return project(data, ["gateway", "node"])
-
-
-class TimezoneAwareCrateJsonEncoder(json.JSONEncoder):
-    epoch_aware = datetime(1970, 1, 1, tzinfo=pytz.UTC)
-    epoch_naive = datetime(1970, 1, 1)
-
-    def default(self, o):
-        if isinstance(o, Decimal):
-            return str(o)
-        if isinstance(o, datetime):
-            if o.tzinfo:
-                delta = o - self.epoch_aware
-            else:
-                delta = o - self.epoch_naive
-            return int(delta.microseconds / 1000.0 +
-                       (delta.seconds + delta.days * 24 * 3600) * 1000.0)
-        if isinstance(o, date):
-            return calendar.timegm(o.timetuple()) * 1000
-        return json.JSONEncoder.default(self, o)
-
-
-# Monkey patch.
-# TODO: Submit upstream.
-crate.client.http.CrateJsonEncoder = TimezoneAwareCrateJsonEncoder

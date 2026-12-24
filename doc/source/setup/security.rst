@@ -9,7 +9,14 @@ Close ports
 CrateDB
 -------
 
-.. todo:: Outline how to protect CrateDB's public listening ports.
+CrateDB binds to loopback addresses by default using ``network.host: _local_``.
+If you changed this setting, restore it in ``crate.yml``::
+
+    network.host: _local_
+
+::
+
+    systemctl restart crate
 
 InfluxDB
 --------
@@ -47,10 +54,27 @@ Enable authentication
 CrateDB
 -------
 
-.. todo::
+CrateDB's stock ``crate.yml`` enables host-based authentication. If you disabled it,
+enable password authentication in ``crate.yml``::
 
-    Outline how to enable authentication with CrateDB, and how to amend the default
-    credentials.
+    auth:
+      host_based:
+        enabled: true
+        config:
+          0:
+            method: password
+
+Create an application user with a password, and grant the required privileges::
+
+    CREATE USER kotori WITH (password = 'secret');
+
+Use these credentials when connecting Kotori to CrateDB.
+
+.. seealso::
+
+    - `CrateDB docs: Host-Based Authentication <https://cratedb.com/docs/crate/reference/en/latest/admin/auth/hba.html>`_
+    - `CrateDB docs: Authentication methods <https://cratedb.com/docs/crate/reference/en/latest/admin/auth/methods.html>`_
+    - `CrateDB docs: CREATE USER <https://cratedb.com/docs/crate/reference/en/latest/sql/statements/create-user.html>`_
 
 InfluxDB
 --------
