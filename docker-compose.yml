@@ -19,6 +19,8 @@ services:
     ports:
       - "${CRATEDB_HTTP_PORT}:${CRATEDB_HTTP_PORT}"
       - "${CRATEDB_POSTGRESQL_PORT}:${CRATEDB_POSTGRESQL_PORT}"
+    volumes:
+      - ${PATH_VAR_LIB}/cratedb:/data
     environment:
       CRATE_HEAP_SIZE: 2g
 
