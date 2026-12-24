@@ -90,7 +90,9 @@ class GrafanaManager(MultiService, MultiServiceMixin):
                     port=int(db_config.get('postgres_port', '5432'))),
                 "database": storage_location.database,
                 "user":     db_config.get('username', 'crate'),
-                "password": db_config.get('password'),
+                "secureJsonData": {
+                    "password": db_config.get('password'),
+                },
                 "jsonData": {
                     "sslmode": "disable",
                     "postgresVersion": 1400,

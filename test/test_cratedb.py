@@ -148,6 +148,8 @@ def test_grafana_cratedb_uses_postgres_port(extra_config, expected_port):
 
     assert manager.create_datasource(Munch(database='schema')) == 'schema'
     assert created['payload']['url'] == f'cratedb:{expected_port}'
+    assert created['payload']['secureJsonData']['password'] == 'secret'
+    assert 'password' not in created['payload']
 
 
 @pytest.mark.parametrize('message', [
