@@ -65,6 +65,8 @@ def test_decode_returns_metric_values_and_timestamp():
     assert "PASSKEY" not in result
     assert "stationtype" not in result
     assert "model" not in result
+    # The input payload must not be mutated.
+    assert payload["PASSKEY"] == "B950C"
 
 
 def test_decode_without_timestamp():
@@ -104,6 +106,7 @@ def test_decode_without_model_with_legacy_ecowitt(monkeypatch):
         def __init__(self, config, data):
             # Older ecowitt2mqtt releases access ``payload["model"]`` directly.
             assert data["model"] == ""
+            assert data["PASSKEY"] == ""
             self.output = {"temp": SimpleNamespace(value=9.1)}
 
     monkeypatch.delattr(ecowitt2mqtt.data, "DataProcessor", raising=False)
@@ -140,7 +143,9 @@ def test_decode_with_legacy_data_processor(monkeypatch):
     result = FineOffsetDecoder.decode(payload)
 
     assert result == {"legacy": True, "timestamp": "2023-02-20T16:02:19Z"}
-    assert captured["data"] is payload
+    assert captured["data"] is not payload
+    assert captured["data"]["PASSKEY"] == ""
+    assert captured["data"]["tempf"] == payload["tempf"]
     assert captured["args"].input_unit_system == "imperial"
     assert captured["args"].output_unit_system == "metric"
     assert captured["args"].raw_data is None
@@ -182,7 +187,9 @@ def test_decode_with_legacy_config(monkeypatch):
         "humidity": 80.0,
         "timestamp": "2023-02-20T16:02:19Z",
     }
-    assert captured["data"] is payload
+    assert captured["data"] is not payload
+    assert captured["data"]["PASSKEY"] == ""
+    assert captured["data"]["tempf"] == payload["tempf"]
     assert isinstance(captured["config"], FakeConfig)
     assert captured["params"]["hass_discovery"] is True
     assert captured["params"]["mqtt_broker"] == ""

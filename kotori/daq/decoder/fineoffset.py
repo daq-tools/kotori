@@ -109,7 +109,7 @@ class FineOffsetDecoder:
 
         {
           "runtime": 456128.0,
-          "timestamp": "2023-02-20 16:02:19",
+          "timestamp": "2023-02-20T16:02:19Z",
           "tempin": 20.999999999999996,
           "humidityin": 47.0,
           "baromrel": 1006.1976567045213,
@@ -200,10 +200,13 @@ class FineOffsetDecoder:
             if not timestamp.endswith("Z") and "+" not in timestamp:
                 timestamp += "Z"
 
-        decode_data = data
-        if "model" not in data:
+        # Copy payload before redacting secrets and filling compatibility fields.
+        decode_data = dict(data)
+        if "model" not in decode_data:
             # Older ecowitt2mqtt releases require the ``model`` key to determine the device.
-            decode_data = dict(data, model="")
+            decode_data["model"] = ""
+        # Mask the gateway secret before handing the payload to ecowitt2mqtt.
+        decode_data["PASSKEY"] = ""
 
         params = {
             # Both configuration variables are currently *required* by `ecowitt2mqtt`.
