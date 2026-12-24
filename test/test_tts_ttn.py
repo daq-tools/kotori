@@ -27,9 +27,8 @@ from test.settings.basic import (
     create_influxdb,
     reset_influxdb,
     reset_grafana,
-    PROCESS_DELAY_MQTT,
 )
-from test.util import http_json_sensor, read_jsonfile, sleep, read_file
+from test.util import http_json_sensor, read_jsonfile, read_file
 
 import pytest
 import pytest_twisted
@@ -92,12 +91,9 @@ def test_tts_ttn_http_json_full(
     # Submit a single measurement, without timestamp.
     yield threads.deferToThread(http_json_sensor, settings.channel_path_data, data_in)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB properly.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
 
     # Optionally delete specific fields, to make comparison work.
     if "__delete__" in testcase:

@@ -5,14 +5,40 @@ Changelog
 
 in progress
 ===========
+- Docs: Added the ``sphinx-llm`` Sphinx addon to generate Markdown versions of
+  documentation pages and ``llms.txt`` and ``llms-full.txt`` indexes.
+- Export: Fixed NetCDF export with modern ``pandas`` and ``xarray`` versions.
+- HTTP: Repaired request routing compatibility with Pyramid 2
+- **InfluxDB:** Added capability to acquire bulk readings in JSON format
+- **DAQ:** Added capability to acquire bulk readings in compact JSON format,
+  with timestamps as keys
+- **DAQ:** Added decoder for acquiring bulk readings in NDJSON format
+- **DAQ:** Added decoder for Fine Offset (FOSHK) weather station equipment,
+  with white-label products by Ambient Weather, Ecowitt, and Froggit.
+  Configure it to output data in the "metric" unit system by default.
+
+.. _kotori-0.29.1:
+
+2026-10-22 0.29.1
+=================
+
+- Downgraded to pandas 3.0
+- Updated to python-dateutil v3
+- Updated to pycparser 3.12
+
+.. _kotori-0.29.0:
+
+2026-10-20 0.29.0
+=================
+
 - Export: Repaired ``ggplot`` graph rendering by switching to ``plotnine``
 - Export: Repaired ``png`` rendering with modern ``pandas``
 - Export: Repaired ``png`` rendering with ``matplotlib >= 3.8.0``
 - General: Dropped support for Python 3.7
 - DAQ: Masked ``PASSKEY`` variable coming from HTTP, emitted by Ecowitt
-- DAQ: Added adapter/decoder for Fine Offset weather station equipment,
-  with white-label products by Ambient Weather, Ecowitt, and Froggit.
-  Configure it to output data in "metric" unit system by default.
+- Python: Validated support on Python 3.15
+- Grafana: Validated support with Grafana v13
+- MQTT: Validated support with Mosquitto v2.1
 
 .. _kotori-0.28.1:
 

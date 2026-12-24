@@ -182,6 +182,8 @@ class FineOffsetDecoder:
 
         TODO: Maybe leverage field names in `ecowitt2mqtt.data.DEFAULT_KEYS_TO_IGNORE`?
         """
+        if not isinstance(data, dict):
+            return False
         return "PASSKEY" in data and "stationtype" in data and "model" in data
 
     @staticmethod
@@ -191,7 +193,7 @@ class FineOffsetDecoder:
         """
 
         # Extract timestamp, because it will get ignored by the ecowitt2mqtt decoder.
-        timestamp = data["dateutc"]
+        timestamp = data.get("dateutc")
 
         params = {
             # Both configuration variables are currently *required* by `ecowitt2mqtt`.
@@ -233,6 +235,7 @@ class FineOffsetDecoder:
         from ecowitt2mqtt.data import ProcessedData
         processed_data = ProcessedData(config=config, data=data)
         outdata = {key: value.value for key, value in processed_data.output.items()}
-        # Inject timestamp again.
-        outdata.update({"timestamp": timestamp})
+        # Inject timestamp again, if the payload provided one.
+        if timestamp:
+            outdata.update({"timestamp": timestamp})
         return outdata

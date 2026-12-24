@@ -6,8 +6,8 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, influx_sensors, PROCESS_DELAY_MQTT
-from test.util import mqtt_json_sensor, sleep
+from test.settings.mqttkit import settings, influx_sensors
+from test.util import mqtt_json_sensor
 
 logger = logging.getLogger(__name__)
 
@@ -101,11 +101,9 @@ def test_weewx_mqtt(machinery, create_influxdb, reset_influxdb):
     # Submit a single measurement, without timestamp.
     yield threads.deferToThread(mqtt_json_sensor, settings.mqtt_topic_json, data)
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_MQTT)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
 
     assert record["time"] == '2017-04-17T22:15:00Z'
 

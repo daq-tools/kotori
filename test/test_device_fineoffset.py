@@ -2,8 +2,8 @@ import json
 import logging
 
 from kotori.io.protocol.util import parse_timestamp
-from test.settings.mqttkit import PROCESS_DELAY_HTTP, influx_sensors, settings, grafana
-from test.util import http_form_sensor, sleep
+from test.settings.mqttkit import influx_sensors, settings, grafana
+from test.util import http_form_sensor, wait_for
 
 import pytest
 import pytest_twisted
@@ -79,11 +79,9 @@ def test_device_ecowitt_post(machinery, create_influxdb, reset_influxdb, reset_g
         [{"type": "info", "message": "Received #1 readings"}], indent=4
     ).encode("utf-8")
 
-    # Wait for some time to process the message.
-    yield sleep(PROCESS_DELAY_HTTP)
-
+    # Wait for the asynchronous processing to store the reading.
     # Proof that data arrived in InfluxDB.
-    record = influx_sensors.get_first_record()
+    record = yield influx_sensors.wait_for_record()
 
     # Standard values, converted to "metric" unit system.
     # Temperature converted from 48.4 degrees Fahrenheit, wind speed converted
@@ -112,11 +110,11 @@ def test_device_ecowitt_post(machinery, create_influxdb, reset_influxdb, reset_g
 
     # Proof that Grafana is well provisioned.
     logger.info('Grafana: Checking datasource')
-    assert settings.influx_database in grafana.get_datasource_names()
+    yield wait_for(lambda: settings.influx_database in grafana.get_datasource_names())
 
     logger.info('Grafana: Retrieving dashboard')
     dashboard_name = settings.grafana_dashboards[0]
-    dashboard = grafana.get_dashboard_by_name(dashboard_name)
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
 
     logger.info('Grafana: Checking dashboard layout')
     targets = dashboard["rows"][0]["panels"][0]["targets"]
