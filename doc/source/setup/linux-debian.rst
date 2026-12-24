@@ -146,10 +146,22 @@ Being able to investigate problems is crucial. The first step is to inspect corr
 log files. At a glance, those are the log files where system messages may appear, depending
 on how you installed and run the corresponding services::
 
-    tail -F /var/log/kotori/*.log /var/log/grafana/*.log /var/log/crate/*.log /var/log/influxdb/*.log /var/log/mosquitto/*.log
+    # CrateDB
+    tail -F /var/log/kotori/*.log /var/log/grafana/*.log /var/log/crate/*.log /var/log/mosquitto/*.log
+
+or::
+
+    # InfluxDB
+    tail -F /var/log/kotori/*.log /var/log/grafana/*.log /var/log/influxdb/*.log /var/log/mosquitto/*.log
 
 On modern Linux systems, log messages may be routed to systemd's journal daemon. In order to
 inspect them, invoke, for example::
 
-    journalctl -u kotori -u grafana -u crate -u influxdb -u mosquitto
+    # CrateDB
+    journalctl -u kotori -u grafana-server -u mosquitto -u crate
+
+or::
+
+    # InfluxDB
+    journalctl -u kotori -u grafana-server -u mosquitto -u influxdb
 
