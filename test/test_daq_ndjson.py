@@ -7,6 +7,7 @@ from munch import Munch
 
 from kotori.daq.decoder import DecoderManager, MessageType
 from kotori.daq.decoder.ndjson import NdJsonDecoder
+from kotori.io.protocol.http import is_ndjson_content_type
 from kotori.io.router.path import PathRoutingEngine
 
 
@@ -31,6 +32,16 @@ def test_ndjson_probe_matches_slot():
     assert manager.info.decoder == NdJsonDecoder
 
     assert DecoderManager(Munch(slot='data/data.ndjson')).probe() is False
+
+
+def test_ndjson_content_types():
+    """
+    Verify both registered NDJSON content types are recognized.
+    """
+    assert is_ndjson_content_type('application/x-ndjson') is True
+    assert is_ndjson_content_type('application/ndjson; charset=utf-8') is True
+    assert is_ndjson_content_type('application/json') is False
+    assert is_ndjson_content_type(None) is False
 
 
 def test_ndjson_http_route():

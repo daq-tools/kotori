@@ -163,8 +163,9 @@ object per line. NDJSON is also known as JSON Lines (JSONL) by some folks, see
 `JSON streaming <https://en.wikipedia.org/wiki/JSON_streaming>`_ and
 `jsonlines.org <https://jsonlines.org/>`_. Submit the payload to the HTTP
 endpoint URI suffix ``/data.ndjson`` with content type
-``application/x-ndjson``. The HTTP-to-MQTT forwarder must accept the
-``data.ndjson`` endpoint, as shown in :ref:`forward-http-to-mqtt`::
+``application/x-ndjson`` or ``application/ndjson``. The HTTP-to-MQTT forwarder
+must accept the ``data.ndjson`` endpoint, as shown in
+:ref:`forward-http-to-mqtt`::
 
     printf '%s\n' \
       '{"temperature": 21.42, "humidity": 41.55}' \

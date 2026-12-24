@@ -30,6 +30,13 @@ from kotori.util.errors import last_error_and_traceback
 log = Logger()
 
 
+def is_ndjson_content_type(content_type):
+    """
+    Return whether the HTTP content type denotes NDJSON.
+    """
+    return (content_type or '').startswith(('application/x-ndjson', 'application/ndjson'))
+
+
 def mask_passkey(data):
     """
     Remove ``PASSKEY`` secret fields from ingress data recursively.
@@ -406,7 +413,7 @@ class HttpChannelEndpoint(Resource):
                 return json.loads(body)
 
             # Decode data from NDJSON format
-            elif content_type.startswith(('application/x-ndjson', 'application/ndjson')):
+            elif is_ndjson_content_type(content_type):
                 if isinstance(body, bytes):
                     body = body.decode()
                 return [json.loads(line) for line in body.splitlines() if line.strip()]
@@ -590,8 +597,7 @@ class HttpChannelEndpoint(Resource):
         if bucket.tdata.get('slot') == 'tc':
             reading_count = sum(len(item) for item in data if isinstance(item, dict))
 
-        content_type = bucket.request.getHeader('Content-Type') or ''
-        is_ndjson = content_type.startswith(('application/x-ndjson', 'application/ndjson'))
+        is_ndjson = is_ndjson_content_type(bucket.request.getHeader('Content-Type'))
 
         for item in data:
             # TODO: Apply this to telemetry values only!
