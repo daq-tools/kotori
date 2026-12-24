@@ -271,3 +271,30 @@ def test_grafana_cratedb_target_quotes_alias():
         "MEAN(fields['Sonoff''SC.AirQuality']) AS \"Sonoff'SC.AirQuality\" "
         'FROM "my-schema"."tab" WHERE $__timeFilter(time) GROUP BY time ORDER BY time'
     )
+
+
+def test_grafana_influxdb_target_allows_non_sql_identifiers():
+    """
+    Verify InfluxDB dashboard targets do not validate database names as SQL identifiers.
+    """
+    import json
+
+    from munch import Munch
+
+    from kotori.daq.graphing.grafana.dashboard import GrafanaDashboard, GrafanaDashboardModel
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.INFLUXDB1,
+        database_name='my database',
+        measurement_sensors='sensor readings',
+        measurement_events='events',
+    )
+    dashboard = GrafanaDashboard(model=model)
+    target = dashboard.get_target(panel=Munch(), measurement='sensor readings', fieldname='temperature')
+    assert 'table' not in target
+    rendered = json.loads(dashboard.build_target(target))
+    assert rendered['measurement'] == 'sensor readings'

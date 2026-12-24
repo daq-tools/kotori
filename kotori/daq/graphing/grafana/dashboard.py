@@ -493,19 +493,20 @@ class GrafanaDashboard(object):
 
     def get_target(self, panel, measurement, fieldname):
         data_target = {
-            'table': self.get_tablename(),
             'measurement': measurement,
             'name': fieldname,
             'alias': fieldname,
             'tags': json.dumps(self.serialize_tags(panel.get('tags', {}))),
         }
         if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
+            table = self.get_tablename()
+            data_target['table'] = table
             sql_name = fieldname.replace("'", "''")
             sql_alias = fieldname.replace('"', '""')
             raw_sql = (
                 "SELECT $__timeGroupAlias(time, $__interval), "
                 f"MEAN(fields['{sql_name}']) AS \"{sql_alias}\" "
-                f"FROM {self.get_tablename()} WHERE $__timeFilter(time) "
+                f"FROM {table} WHERE $__timeFilter(time) "
                 "GROUP BY time ORDER BY time"
             )
             data_target['raw_sql_json'] = json.dumps(raw_sql)
