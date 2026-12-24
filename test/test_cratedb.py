@@ -298,3 +298,20 @@ def test_grafana_influxdb_target_allows_non_sql_identifiers():
     assert 'table' not in target
     rendered = json.loads(dashboard.build_target(target))
     assert rendered['measurement'] == 'sensor readings'
+
+
+def test_grafana_api_redacts_datasource_credentials():
+    """
+    Verify datasource logging redacts top-level and secure credentials.
+    """
+    from kotori.daq.graphing.grafana.api import redact_datasource_data
+
+    data = {
+        'name': 'test',
+        'password': 'secret',
+        'secureJsonData': {'password': 'secure-secret'},
+    }
+    redacted = redact_datasource_data(data)
+    assert redacted['password'] == '***'
+    assert redacted['secureJsonData']['password'] == '***'
+    assert data['password'] == 'secret'

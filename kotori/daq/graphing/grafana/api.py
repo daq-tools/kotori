@@ -1,9 +1,23 @@
 # -*- coding: utf-8 -*-
 # (c) 2015-2021 Andreas Motl, <andreas@getkotori.org>
+from copy import deepcopy
 from twisted.logger import Logger
 from grafana_api_client import GrafanaClient, GrafanaServerError, GrafanaPreconditionFailedError, GrafanaClientError
 
 log = Logger()
+
+
+def redact_datasource_data(data):
+    """
+    Return a copy of a datasource payload with credentials redacted for logging.
+    """
+    redacted = deepcopy(data or {})
+    for key in list(redacted):
+        if "password" in key.lower():
+            redacted[key] = "***"
+        elif key == "secureJsonData" and isinstance(redacted[key], dict):
+            redacted[key] = {secret_key: "***" for secret_key in redacted[key]}
+    return redacted
 
 
 class GrafanaApi(object):
@@ -101,7 +115,7 @@ class GrafanaApi(object):
         """
 
         try:
-            log.info('Checking/creating datasource "{name}" with "{data}"', name=name, data=data)
+            log.info('Checking/creating datasource "{name}" with "{data}"', name=name, data=redact_datasource_data(data))
             response = self.grafana_client.datasources.create(**data)
             log.info('Grafana response: {response}', response=response)
         except GrafanaServerError as ex:
