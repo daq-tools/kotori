@@ -60,8 +60,8 @@ CrateDB::
 
     mqttkit-1/testdrive/area-42/node-1/error.json {
         "type": "<class 'crate.client.exceptions.ProgrammingError'>",
-        "message": "SQLParseException[Cannot cast object element `humidity` with value `invalid` to type `double precision`]",
-        "description": "Error processing MQTT message \"b'{\"temperature\": 42.84, \"humidity\": \"invalid\"}'\" from topic \"mqttkit-2/foo/bar/1/data.json\".",
+        "message": "SQLParseException[Cannot cast object element `value` with value `invalid` to type `double precision`]",
+        "description": "Error processing MQTT message \"b'{\"value\": \"invalid\"}'\" from topic \"mqttkit-1/testdrive/area-42/node-1/data.json\".",
         "timestamp": "2023-06-20T12:00:08+00:00"
     }
 
