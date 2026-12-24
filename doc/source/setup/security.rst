@@ -76,6 +76,10 @@ Create an application user with a password, and grant the required privileges::
 
 Use these credentials when connecting Kotori to CrateDB.
 
+Restart CrateDB so the authentication configuration takes effect::
+
+    systemctl restart crate
+
 .. seealso::
 
     - `CrateDB docs: Host-Based Authentication <https://cratedb.com/docs/crate/reference/en/latest/admin/auth/hba.html>`_
