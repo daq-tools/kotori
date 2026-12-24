@@ -309,7 +309,6 @@ Typical queries
 
     -- Use the user-defined function with nested data.
     SELECT
-      id,
       haversine_distance(
         sensor_data[ 'location' ][ 'latitude' ],
         sensor_data[ 'location' ][ 'longitude' ],
