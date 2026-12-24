@@ -26,9 +26,9 @@ Timestamped readings can be submitted in different formats using the data field 
 
     * - 2016-12-07T18:30:15
       - `ISO 8601`_ without timezone.
-        Assume Europe/Berlin (CET) if no timezone is given.
-        It will also account for daylight saving time (DST),
-        so there's no specific need to use CEST vs. CET during summer.
+        Assume UTC if no timezone is given.
+        Use an explicit timezone offset, like ``CET`` or ``CEST``,
+        to submit timestamps in local time.
 
     * - | 1481131815000000000
         | 1481131815000000

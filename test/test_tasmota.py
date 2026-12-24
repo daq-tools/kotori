@@ -43,7 +43,7 @@ def test_tasmota_sonoff_sc(machinery, create_influxdb, reset_influxdb):
 
     # Define reference data.
     reference = {
-      u'time': u'2019-06-02T20:13:07Z',
+      u'time': u'2019-06-02T22:13:07Z',
       u'SonoffSC.AirQuality': 90,
       u'SonoffSC.Humidity': 15,
       u'SonoffSC.Light': 20,
@@ -79,7 +79,7 @@ def test_tasmota_ds18b20(machinery, create_influxdb, reset_influxdb):
 
     # Define reference data.
     reference = {
-      u'time': u'2017-02-16T09:13:52Z',
+      u'time': u'2017-02-16T10:13:52Z',
       u'DS18B20.Temperature': 20.6,
     }
 
@@ -111,7 +111,7 @@ def test_tasmota_wemos_dht22(machinery, create_influxdb, reset_influxdb):
 
     # Define reference data.
     reference = {
-        u'time': u'2017-10-05T20:39:55Z',
+        u'time': u'2017-10-05T22:39:55Z',
         u'DHT22.Temperature': 25.4,
         u'DHT22.Humidity': 45,
     }
@@ -161,7 +161,7 @@ def test_tasmota_wemos_multi(machinery, create_influxdb, reset_influxdb):
 
     # Define reference data.
     reference = {
-        u'time': u'2017-10-05T20:39:45Z',
+        u'time': u'2017-10-05T22:39:45Z',
         u'DHT22.Temperature': 33.2,
         u'DHT22.Humidity': 30,
         u'DS18x20.DS1.Temperature': 25.37,
@@ -209,7 +209,7 @@ def test_tasmota_state(machinery, create_influxdb, reset_influxdb):
 
     # Define reference data.
     reference = {
-      u'time': u'2019-06-02T20:13:07Z',
+      u'time': u'2019-06-02T22:13:07Z',
       u'Device.Vcc': 3.182,
       u'Device.Sleep': 50,
       u'Device.LoadAvg': 19,

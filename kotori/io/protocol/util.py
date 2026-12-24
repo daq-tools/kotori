@@ -210,7 +210,7 @@ def parse_timestamp(timestamp, use_utc=False):
         # Handle naive human-readable timestamps w/o timezone offset.
         qualified = any([token in timestamp for token in ['Z', '+', ' CET', ' CEST']])
         if not qualified:
-            # Assume CET (Europe/Berlin) (default), or UTC.
+            # Assume CET (Europe/Berlin), unless UTC is requested.
             if use_utc:
                 timestamp += ' UTC'
             else:

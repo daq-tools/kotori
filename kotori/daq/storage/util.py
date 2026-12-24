@@ -85,7 +85,7 @@ def format_chunk(meta, data):
 
     # TODO: Maybe do this at data acquisition / transformation time, not here.
     if 'time' in chunk:
-        timestamp = chunk['time'] = parse_timestamp(chunk['time'])
+        timestamp = chunk['time'] = parse_timestamp(chunk['time'], use_utc=True)
 
         # Heuristically compute timestamp precision
         if isinstance(timestamp, (int, float)):

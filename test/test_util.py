@@ -5,6 +5,7 @@ import pytest_twisted
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
 from kotori.daq.storage.influx import InfluxDBAdapter
+from kotori.daq.storage.util import format_chunk
 from kotori.util.common import KeyCache, get_data_fields
 from test.util import idgen, wait_for
 
@@ -16,6 +17,17 @@ def test_idgen():
     identifier = idgen()
     assert len(identifier) == 6
     assert identifier.isalnum()
+
+
+def test_format_chunk_assumes_utc_for_naive_timestamp():
+    """
+    Verify naive timestamps are interpreted as UTC, while offsets are preserved.
+    """
+    chunk = format_chunk({"measurement": "test"}, {"time": "2019-06-02T22:13:07", "value": 1})
+    assert chunk["time"].isoformat() == "2019-06-02T22:13:07+00:00"
+
+    chunk = format_chunk({"measurement": "test"}, {"time": "2019-06-02T22:13:07+02:00", "value": 1})
+    assert chunk["time"].isoformat() == "2019-06-02T22:13:07+02:00"
 
 
 def test_get_data_fields():
