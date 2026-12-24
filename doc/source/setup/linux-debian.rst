@@ -102,11 +102,29 @@ Install Kotori together with all recommended and suggested packages::
 
     apt install --install-recommends kotori
 
-CrateDB, InfluxDB, and Grafana are not always enabled and started automatically,
-so ensure they are running by invoking::
+Kotori uses either CrateDB or InfluxDB as time series database. Choose one and
+install it separately if needed, for example::
 
-    systemctl enable mosquitto crate influxdb grafana-server
-    systemctl start mosquitto crate influxdb grafana-server
+    # CrateDB
+    apt install crate
+
+or::
+
+    # InfluxDB
+    apt install influxdb
+
+CrateDB, InfluxDB, and Grafana are not always enabled and started automatically.
+Enable and start Mosquitto, Grafana, and the database backend of your choice::
+
+    # CrateDB
+    systemctl enable mosquitto crate grafana-server
+    systemctl start mosquitto crate grafana-server
+
+or::
+
+    # InfluxDB
+    systemctl enable mosquitto influxdb grafana-server
+    systemctl start mosquitto influxdb grafana-server
 
 Notes for ARM machines
 ======================
