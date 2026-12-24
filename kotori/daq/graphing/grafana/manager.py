@@ -295,7 +295,10 @@ if __name__ == '__main__':
 
     # Connect to Grafana
     manager = GrafanaManager(
-        settings={"grafana": dict(host='localhost', username='admin', password='admin')},
+        settings={
+            "grafana": dict(host='localhost', username='admin', password='admin'),
+            "influxdb": dict(host='localhost', username='root', password='root'),
+        },
         channel={}
     )
     grafana = manager.grafana_api
