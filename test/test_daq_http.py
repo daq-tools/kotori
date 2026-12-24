@@ -255,31 +255,48 @@ def test_http_csv_semicolon_valid(machinery, create_influxdb, reset_influxdb):
         {"type": "info", "message": "Received #2 readings"},
     ], indent=4).encode("utf-8")
 
-    # Wait for the asynchronous processing to store the reading.
-    # Proof that data arrived in InfluxDB.
-    record = yield influx_sensors.wait_for_record()
-    assert record == {
-        'BatVolt': 4.0,
-        'Envelope Temp[Deg]': 0.0,
-        'GPS_Alt[m]': 0.0,
-        'GS[kt]': 0.0,
-        'HDG[deg]': 0.0,
-        'Lat[deg]': 0.0,
-        'Lon[deg]': 0.0,
-        'Pressure[hpa]': 934.79,
-        'QNH[hpa]': 1013.25,
-        'Runtime': 5.0,
-        'SensorTemp[Deg]': 17.03,
-        'Startflag': 0.0,
-        'VAR[m/s]': 0.0,
-        'alt[ft]': 2213.7,
-        'batPercent': 75.67,
-        'time': '2021-09-21T07:21:55Z'
-    }
-    yield record
-
+    # Wait for the asynchronous processing to store both readings.
+    # Proof that data arrived in InfluxDB with the timestamps from the payload.
     records = yield influx_sensors.wait_for_record_count(2)
-    assert len(records) == 2
+    records.sort(key=lambda record: record['time'])
+    assert records == [
+        {
+            'BatVolt': 4.0,
+            'Envelope Temp[Deg]': 0.0,
+            'GPS_Alt[m]': 0.0,
+            'GS[kt]': 0.0,
+            'HDG[deg]': 0.0,
+            'Lat[deg]': 0.0,
+            'Lon[deg]': 0.0,
+            'Pressure[hpa]': 934.79,
+            'QNH[hpa]': 1013.25,
+            'Runtime': 5.0,
+            'SensorTemp[Deg]': 17.03,
+            'Startflag': 0.0,
+            'VAR[m/s]': 0.0,
+            'alt[ft]': 2213.7,
+            'batPercent': 75.67,
+            'time': '2021-09-21T07:21:55Z'
+        },
+        {
+            'BatVolt': 4.0,
+            'Envelope Temp[Deg]': 0.0,
+            'GPS_Alt[m]': 0.0,
+            'GS[kt]': 0.0,
+            'HDG[deg]': 0.0,
+            'Lat[deg]': 0.0,
+            'Lon[deg]': 0.0,
+            'Pressure[hpa]': 934.8,
+            'QNH[hpa]': 1013.25,
+            'Runtime': 6.0,
+            'SensorTemp[Deg]': 17.15,
+            'Startflag': 0.0,
+            'VAR[m/s]': 0.0,
+            'alt[ft]': 2213.5,
+            'batPercent': 75.23,
+            'time': '2021-09-21T07:21:56Z'
+        },
+    ]
 
 
 @pytest_twisted.inlineCallbacks
