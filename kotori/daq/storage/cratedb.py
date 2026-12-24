@@ -163,6 +163,41 @@ CREATE TABLE IF NOT EXISTS {tablename} (
 
     def write(self, meta, data):
         """
+        Write one reading or a bulk list of readings to CrateDB.
+
+        Args:
+            meta: Storage metadata with measurement and database information.
+            data: A reading dictionary or a list of reading dictionaries.
+
+        Returns:
+            True if all readings were stored successfully, False otherwise.
+
+        Raises:
+            TypeError: If data is neither a dictionary nor a list.
+            Exception: The first malformed-reading error after attempting
+                all readings in a bulk list.
+        """
+        if isinstance(data, dict):
+            return self.write_single(meta, data)
+        elif isinstance(data, list):
+            results = []
+            first_error = None
+            for item in data:
+                try:
+                    results.append(self.write_single(meta, item))
+                except (AssertionError, TypeError, ValueError, OverflowError) as ex:
+                    # Invalid reading: record the error and continue with the rest.
+                    if first_error is None:
+                        first_error = ex
+                    results.append(False)
+            if first_error is not None:
+                raise first_error
+            return all(results)
+        else:
+            raise TypeError(f"Type of data {type(data)} not accepted")
+
+    def write_single(self, meta, data):
+        """
         Format ingress data chunk and store it into database table.
 
         TODO: This dearly needs efficiency improvements. Currently, there is no
