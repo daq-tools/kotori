@@ -17,8 +17,8 @@ services:
   cratedb:
     image: crate:${CRATEDB_VERSION}
     ports:
-      - "${CRATEDB_HTTP_PORT}:${CRATEDB_HTTP_PORT}"
-      - "${CRATEDB_POSTGRESQL_PORT}:${CRATEDB_POSTGRESQL_PORT}"
+      - "${CRATEDB_HTTP_PORT}:4200"
+      - "${CRATEDB_POSTGRESQL_PORT}:5432"
     volumes:
       - ${PATH_VAR_LIB}/cratedb:/data
     environment:
