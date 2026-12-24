@@ -296,7 +296,16 @@ Typical queries
     CREATE FUNCTION haversine_distance(
       lat1 DOUBLE PRECISION, lon1 DOUBLE PRECISION,
       lat2 DOUBLE PRECISION, lon2 DOUBLE PRECISION
-    ) RETURNS DOUBLE PRECISION LANGUAGE JAVASCRIPT AS '...';
+    ) RETURNS DOUBLE PRECISION LANGUAGE JAVASCRIPT AS '
+      function haversine_distance(lat1, lon1, lat2, lon2) {
+        function rad(deg) { return deg * Math.PI / 180; }
+        var dLat = rad(lat2 - lat1);
+        var dLon = rad(lon2 - lon1);
+        var a = Math.pow(Math.sin(dLat / 2), 2) +
+          Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.pow(Math.sin(dLon / 2), 2);
+        return 2 * 6371000 * Math.asin(Math.sqrt(a));
+      }
+    ';
 
     -- Use the user-defined function with nested data.
     SELECT
