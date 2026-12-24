@@ -4,7 +4,7 @@ import functools
 from collections import OrderedDict
 from decimal import Decimal
 from copy import deepcopy
-from datetime import timezone
+from datetime import datetime, timezone
 
 import requests
 from crate import client
@@ -242,6 +242,27 @@ CREATE TABLE IF NOT EXISTS {tablename} (
             else:
                 raise
 
+    @staticmethod
+    def normalize_timestamp(timestamp, time_precision=None):
+        """
+        Convert numeric epoch timestamps to timezone-aware UTC datetimes.
+        """
+        if not isinstance(timestamp, (int, float)):
+            return timestamp
+
+        factors = {
+            "s": 1000,
+            "ms": 1,
+            "u": 0.001,
+            "n": 0.000001,
+        }
+        precision = time_precision or "ms"
+        if precision not in factors:
+            raise ValueError(f"Unknown timestamp precision: {precision}")
+
+        timestamp_ms = int(timestamp * factors[precision])
+        return datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
+
     def write_chunk(self, meta, chunk):
         """
         Run the SQL `INSERT` operation.
@@ -251,9 +272,10 @@ CREATE TABLE IF NOT EXISTS {tablename} (
 
         # With or without timestamp.
         if "time" in chunk:
+            timestamp = self.normalize_timestamp(chunk["time"], chunk.get("time_precision"))
             cursor.execute(
                 f"INSERT INTO {db_table} (time, tags, fields) VALUES (?, ?, ?)",
-                (chunk["time"], chunk["tags"], chunk["fields"]),
+                (timestamp, chunk["tags"], chunk["fields"]),
             )
         else:
             cursor.execute(

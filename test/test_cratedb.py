@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
+from datetime import datetime, timezone
+
 import pytest
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
@@ -51,3 +53,25 @@ def test_cratedb_bulk_write_stops_on_connection_error():
         adapter.write(None, [{'temperature': 21.42}, {'temperature': 42.84}])
 
     assert attempted == [{'temperature': 21.42}]
+
+
+@pytest.mark.parametrize('timestamp, precision, microsecond', [
+    (1583810982, 's', 0),
+    (1583810982123, 'ms', 123000),
+    (1583810982123456, 'u', 123000),
+    (1583810982123456789, 'n', 123000),
+])
+def test_cratedb_normalize_epoch_timestamp(timestamp, precision, microsecond):
+    """
+    Verify numeric epoch timestamps are converted to UTC with the correct precision.
+    """
+    assert CrateDBAdapter.normalize_timestamp(timestamp, precision) == \
+        datetime(2020, 3, 10, 3, 29, 42, microsecond, tzinfo=timezone.utc)
+
+
+def test_cratedb_normalize_timestamp_preserves_datetime():
+    """
+    Verify parsed datetime timestamps pass through unchanged.
+    """
+    timestamp = datetime(2020, 3, 10, 2, 38, 37, 937059, tzinfo=timezone.utc)
+    assert CrateDBAdapter.normalize_timestamp(timestamp, 'n') is timestamp
