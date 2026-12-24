@@ -113,3 +113,38 @@ def test_cratedb_query_quotes_identifiers():
     assert 'FROM "mqttkit-2_itest"."foo_bar"' in expression
     with pytest.raises(ValueError):
         QueryTransformer.transform(Munch(database='x', measurement='foo;bar'))
+
+
+@pytest.mark.parametrize('extra_config, expected_port', [
+    ({}, 5432),
+    ({'postgres_port': '15432'}, 15432),
+])
+def test_grafana_cratedb_uses_postgres_port(extra_config, expected_port):
+    """
+    Verify Grafana uses the PostgreSQL port setting instead of the HTTP port.
+    """
+    from munch import Munch
+
+    from kotori.daq.graphing.grafana.manager import GrafanaManager
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    created = {}
+
+    class FakeGrafanaApi:
+        def create_datasource(self, name, payload):
+            created['name'] = name
+            created['payload'] = payload
+
+    manager = GrafanaManager.__new__(GrafanaManager)
+    manager.config = Munch(cratedb=Munch(
+        host='cratedb',
+        port='4200',
+        username='crate',
+        password='secret',
+        **extra_config,
+    ))
+    manager.dbtype = TimeseriesDatabaseType.CRATEDB
+    manager.grafana_api = FakeGrafanaApi()
+
+    assert manager.create_datasource(Munch(database='schema')) == 'schema'
+    assert created['payload']['url'] == f'cratedb:{expected_port}'

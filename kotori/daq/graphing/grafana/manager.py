@@ -90,7 +90,7 @@ class GrafanaManager(MultiService, MultiServiceMixin):
                 "type":     "postgres",
                 "url":      "{host}:{port}".format(
                     host=db_config.get('host', 'localhost'),
-                    port=int(db_config.get('port', '5432'))),
+                    port=int(db_config.get('postgres_port', '5432'))),
                 "database": storage_location.database,
                 "user":     db_config.get('username', 'crate'),
                 "password": db_config.get('password'),
