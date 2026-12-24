@@ -39,11 +39,6 @@ Install Kotori with the ``daq-fineoffset`` extra::
 
     pip install --user 'kotori[daq,daq-fineoffset]'
 
-When working in a development sandbox, install the editable package together with
-the DAQ extras::
-
-    pip install --editable='.[daq,daq-fineoffset]'
-
 
 ***************
 Gateway setup
@@ -55,11 +50,28 @@ Ecowitt custom upload protocol, which sends an HTTP POST request with content ty
 
 Use these settings on the gateway:
 
-| **Protocol**: Ecowitt (customized)
-| **Server / Host**: ``daq.example.org``
-| **Path**: ``/api/<channel>/data``
-| **Port**: ``443`` for HTTPS or ``80`` for HTTP
-| **Upload interval**: ``60`` seconds, or any other interval
+.. list-table:: Gateway settings
+    :widths: 30 70
+    :header-rows: 1
+    :class: table-generous
+
+    * - Setting
+      - Value
+
+    * - **Protocol**
+      - Ecowitt (customized)
+
+    * - **Server / Host**
+      - ``daq.example.org``
+
+    * - **Path**
+      - ``/api/<channel>/data``
+
+    * - **Port**
+      - ``443`` for HTTPS or ``80`` for HTTP
+
+    * - **Upload interval**
+      - ``60`` seconds, or any other interval
 
 By example, for the channel ``mqttkit-1/testdrive/area-42/node-1``, enter::
 
@@ -86,6 +98,30 @@ about ``9.11`` degrees Celsius and ``windspeed`` as about ``1.80`` meters per se
 It preserves the timestamp from ``dateutc`` as the reading timestamp, adds calculated
 fields like ``dewpoint`` and ``feelslike``, and omits ``PASSKEY``, ``stationtype``,
 ``model``, and ``dateutc`` from the stored reading.
+
+The resulting enriched payload looks like this::
+
+    {
+      "temp": 9.11111111111111,
+      "humidity": 80.0,
+      "windspeed": 1.8024652800000003,
+      "beaufortscale": 1,
+      "dewpoint": 5.846942096976985,
+      "feelslike": 9.11111111111111,
+      "frostpoint": 4.706401162443284,
+      "frostrisk": "No risk",
+      "heatindex": 8.166666666666668,
+      "humidex": 9,
+      "humidex_perception": "Comfortable",
+      "humidityabs": 7.101409765339333,
+      "relative_strain_index": null,
+      "relative_strain_index_perception": null,
+      "simmerindex": null,
+      "simmerzone": null,
+      "thermalperception": "Dry",
+      "windchill": null,
+      "timestamp": "2023-02-20 16:02:19"
+    }
 
 
 .. _Ambient Weather: https://ambientweather.com/
