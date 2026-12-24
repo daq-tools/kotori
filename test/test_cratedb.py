@@ -9,6 +9,22 @@ from kotori.daq.storage.cratedb import CrateDBAdapter
 from kotori.util.common import quote_sql_identifier
 
 
+def test_cratedb_adapter_configures_timeout(monkeypatch):
+    """
+    Verify CrateDB connection construction uses a bounded timeout.
+    """
+    captured = {}
+
+    def fake_connect(host_uri, **kwargs):
+        captured['host_uri'] = host_uri
+        captured['kwargs'] = kwargs
+        return object()
+
+    monkeypatch.setattr('kotori.daq.storage.cratedb.client.connect', fake_connect)
+    CrateDBAdapter(settings={'host': 'localhost', 'port': '4200'})
+    assert captured['kwargs']['timeout'] == 10
+
+
 @pytest.mark.parametrize('error', [
     AssertionError('Data payload is not a dictionary'),
     TypeError('Invalid data'),

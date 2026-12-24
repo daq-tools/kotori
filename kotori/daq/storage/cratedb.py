@@ -44,11 +44,13 @@ class CrateDBAdapter:
         settings.setdefault("username", "crate")
         settings.setdefault("password", "")
         settings.setdefault("database", database)
+        settings.setdefault("timeout", 10)
 
         # TODO: Bring back pool size configuration.
         # settings.setdefault('pool_size', 10)
 
         settings["port"] = int(settings["port"])
+        settings["timeout"] = float(settings["timeout"])
 
         # FIXME: This is bad style. Well, but it is currently
         #        inherited from ~10 year old code, so c'est la vie.
@@ -64,6 +66,7 @@ class CrateDBAdapter:
         log.info("Storage target is {uri}", uri=self.host_uri)
         self.db_client = client.connect(
             self.host_uri, username=self.username, password=self.password, pool_size=20,
+            timeout=self.timeout,
         )
 
     def get_tablename(self, meta):
