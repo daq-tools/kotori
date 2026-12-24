@@ -61,14 +61,22 @@ CrateDB
 -------
 
 CrateDB's stock ``crate.yml`` enables host-based authentication. If you disabled it,
-enable password authentication in ``crate.yml``::
+enable password authentication in ``crate.yml``. The built-in ``crate`` superuser
+cannot have a password set, so keep a local administrator trust entry before the
+password rule::
 
     auth:
       host_based:
         enabled: true
         config:
           0:
+            user: crate
+            address: 127.0.0.1
+            method: trust
+          1:
             method: password
+
+Restrict the administrator ``address`` to the host from which administrators connect.
 
 Create an application user with a password, and grant the required privileges::
 
