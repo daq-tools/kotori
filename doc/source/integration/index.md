@@ -33,6 +33,7 @@ SensorWAN <sensorwan/index>
 :hidden:
 
 airrohr
+foshk
 tasmota
 tts-ttn
 ```
@@ -176,6 +177,42 @@ global sensor network
 {bdg-success-line}`SPS30` {bdg-success-line}`SDS011` {bdg-success-line}`BMP180` {bdg-success-line}`BMP/E 280` {bdg-success-line}`NEO-6M` {bdg-success-line}`DHT22` 
 
 {bdg-secondary-line}`esp8266`
+:::
+::::
+:::::
+
+::::::
+
+
+::::::{grid} 1
+:margin: 0
+:padding: 0
+
+:::::{grid-item-card}
+::::{grid} 2
+:margin: 0
+:padding: 0
+
+:::{grid-item}
+:columns: 8
+#### :ref:`integration-foshk`
+
+Receive and record telemetry data over HTTP from weather stations and gateways
+manufactured by Fine Offset (FOSHK), including white-label products by Ambient
+Weather, Ecowitt, and Froggit.
+
+<small>
+<strong>Categories:</strong> environmental monitoring, weather station,
+multi-sensor, vendor
+</small>
+:::
+:::{grid-item}
+:columns: 4
+{bdg-primary-line}`wifi` {bdg-primary-line}`http` {bdg-primary-line}`form-urlencoded`
+
+{bdg-success-line}`MANY`
+
+{bdg-secondary-line}`MANY`
 :::
 ::::
 :::::
