@@ -43,6 +43,38 @@ def test_mqtt_influxdb_grafana_single(machinery, create_influxdb, reset_influxdb
 
 @pytest_twisted.inlineCallbacks
 @pytest.mark.grafana
+@pytest.mark.influxdb2
+def test_mqtt_influxdb2_grafana_single(
+        machinery_influxdb2, create_influxdb2, reset_influxdb2, reset_grafana_influxdb2):
+    """
+    Publish single reading in JSON format to MQTT broker and proof that a
+    corresponding InfluxDB 2.x datasource and a dashboard was created in Grafana.
+    """
+
+    # Submit a single measurement, without timestamp.
+    data = {
+        'temperature': 42.84,
+        'humidity': 83.1,
+    }
+    yield mqtt_json_sensor(settings.mqtt3_topic_json, data)
+
+    # Proof that Grafana is well provisioned.
+    logger.info('Grafana: Checking datasource')
+    yield wait_for(lambda: settings.influxdb2_database in grafana.get_datasource_names())
+
+    logger.info('Grafana: Retrieving dashboard')
+    dashboard_name = settings.grafana3_dashboards[0]
+    dashboard = yield wait_for(lambda: grafana.get_dashboard_by_name(dashboard_name))
+
+    logger.info('Grafana: Checking dashboard layout')
+    target = dashboard['rows'][0]['panels'][0]['targets'][0]
+    assert target['measurement'] == settings.influxdb2_measurement_sensors
+    assert 'from(bucket: "{}")'.format(settings.influxdb2_database) in target['query']
+    assert 'temperature' in target['query'] or 'humidity' in target['query']
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.grafana
 @pytest.mark.cratedb
 def test_mqtt_cratedb_grafana_single(machinery_cratedb, reset_cratedb, reset_grafana_cratedb):
     """

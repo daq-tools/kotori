@@ -1,0 +1,8 @@
+{
+    "alias": {{ alias_json }},
+    "resultFormat": "time_series",
+    "query": {{ query_json }},
+    "rawQuery": true,
+    "measurement": "{{ measurement }}",
+    "tags": {{ tags }}
+}

@@ -202,11 +202,30 @@ See {ref}`influxdb-handbook` and the [InfluxDB OSS documentation].
 
 ### Compatibility
 
-Kotori supports data acquisition and export with InfluxDB 1.x.
+Kotori supports data acquisition and export with InfluxDB 1.x and InfluxDB 2.x.
 
-:::{todo}
-It is not compatible with InfluxDB 2.x and 3.x.
-:::
+### Configuration
+
+Configure an InfluxDB 2.x backend using the `[influxdb2]` configuration section.
+In Kotori storage locations, the `database` identifier maps to an InfluxDB bucket.
+
+```ini
+[influxdb2]
+url   = http://localhost:8086
+token = your-api-token
+org   = your-organization
+```
+
+Alternatively, select InfluxDB 2.x using the classic `[influxdb]` section by setting
+`version = 2`.
+
+For data export, target the `influxdb2` scheme and use the Flux query transformer:
+
+```ini
+target    = influxdb2:/{database}?measurement={measurement}
+transform = kotori.daq.strategy.wan:WanBusStrategy.topology_to_storage,
+            kotori.io.protocol.influx2:QueryTransformer.transform
+```
 
 [insert data]: https://docs.influxdata.com/influxdb/v1.8/write_protocols/line_protocol_tutorial/#writing-data-to-influxdb
 [query data using flux]: https://docs.influxdata.com/influxdb/v1.8/flux/guides/execute-queries/

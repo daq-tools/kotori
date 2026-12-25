@@ -384,6 +384,8 @@ class GrafanaDashboard(object):
             target_template = 'grafana-target-cratedb.json'
         elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
             target_template = 'grafana-target-influxdb1.json'
+        elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
+            target_template = 'grafana-target-influxdb2.json'
         else:
             raise ValueError(f"Unknown database type: {self.model.database_type}")
 
@@ -434,6 +436,23 @@ class GrafanaDashboard(object):
             'datasource': datasource,
             'name': self.get_annotation_name(measurement),
             'measurement': measurement,
+            }
+        if self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
+            from kotori.io.protocol.influx2 import build_flux_dashboard_query
+            query = build_flux_dashboard_query(
+                bucket=self.model.database_name,
+                measurement=measurement,
+                fieldname='title',
+            )
+            return {
+                'datasource': datasource,
+                'enable': True,
+                'iconColor': 'rgba(255, 96, 96, 1)',
+                'name': self.get_annotation_name(measurement),
+                'query': query,
+                'titleColumn': 'title',
+                'textColumn': 'text',
+                'tagsColumn': 'tags',
             }
         annotation_json = self.tpl_annotation.render(data_annotation)
         return json.loads(annotation_json)
@@ -511,6 +530,16 @@ class GrafanaDashboard(object):
                 "GROUP BY 1 ORDER BY 1"
             )
             data_target['raw_sql_json'] = json.dumps(raw_sql)
+        elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
+            from kotori.io.protocol.influx2 import build_flux_dashboard_query
+            query = build_flux_dashboard_query(
+                bucket=self.model.database_name,
+                measurement=measurement,
+                fieldname=fieldname,
+                tags=panel.get('tags', {}),
+            )
+            data_target['query'] = query
+            data_target['query_json'] = json.dumps(query)
         return data_target
 
     def build_target(self, data_target):

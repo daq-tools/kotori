@@ -4,7 +4,7 @@ import arrow
 from twisted.logger import Logger
 from twisted.application.service import MultiService
 
-from kotori.daq.model import TimeseriesDatabaseType, get_database_type
+from kotori.daq.model import TimeseriesDatabaseType, get_database_type, get_influxdb_settings
 from kotori.daq.services import MultiServiceMixin
 from kotori.daq.graphing.grafana.api import GrafanaApi
 from kotori.daq.graphing.grafana.dashboard import GrafanaDashboardBuilder, GrafanaDashboardModel
@@ -107,6 +107,26 @@ class GrafanaManager(MultiService, MultiServiceMixin):
                 "database": storage_location.database,
                 "user": self.config['influxdb']['username'],
                 "password": self.config['influxdb']['password'],
+            })
+        elif self.dbtype is TimeseriesDatabaseType.INFLUXDB2:
+            db_config = get_influxdb_settings(self.config, self.dbtype)
+            url = db_config.get('url')
+            if not url:
+                url = "http://{host}:{port}".format(
+                    host=db_config.get('host', 'localhost'),
+                    port=int(db_config.get('port', '8086')))
+            url = url.rstrip('/') + '/'
+            self.grafana_api.create_datasource(datasource_name, {
+                "type": "influxdb",
+                "url": url,
+                "jsonData": {
+                    "version": "Flux",
+                    "organization": db_config.get('org'),
+                    "defaultBucket": storage_location.database,
+                },
+                "secureJsonData": {
+                    "token": db_config.get('token'),
+                },
             })
         else:
             log.warn("No time series database enabled, skipping Grafana provisioning")

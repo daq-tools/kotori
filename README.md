@@ -35,7 +35,7 @@
 [![Supported Mosquitto versions](https://img.shields.io/badge/Mosquitto-1.5%2C%201.6%2C%202.x-blue.svg)](https://github.com/eclipse/mosquitto)
 [![Supported Grafana versions](https://img.shields.io/badge/Grafana-5.x%20--%2013.x-blue.svg)](https://github.com/grafana/grafana)
 [![Supported CrateDB versions](https://img.shields.io/badge/CrateDB-4.2%20--%205.x-blue.svg)](https://github.com/crate/crate)
-[![Supported InfluxDB versions](https://img.shields.io/badge/InfluxDB-1.6%2C%201.7%2C%201.8-blue.svg)](https://github.com/influxdata/influxdb)
+[![Supported InfluxDB versions](https://img.shields.io/badge/InfluxDB-1.6%2C%201.7%2C%201.8%2C%202.x-blue.svg)](https://github.com/influxdata/influxdb)
 [![Supported MongoDB versions](https://img.shields.io/badge/MongoDB-3.x%20--%209.x-blue.svg)](https://github.com/mongodb/mongo)
 [![Supported Python versions](https://img.shields.io/pypi/pyversions/kotori.svg)](https://pypi.org/project/kotori/)
 

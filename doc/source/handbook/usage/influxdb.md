@@ -3,11 +3,26 @@
 
 (influxdb-handbook)=
 
-# InfluxDB 1.x handbook
+# InfluxDB handbook
 
 :::{admonition} Please note
 Content on this page may need an update.
 :::
+
+## InfluxDB 2.x
+
+Run InfluxDB 2.x and create an organization, an API token, and a bucket using the
+InfluxDB UI or CLI. Configure Kotori with the resulting connection details:
+
+```ini
+[influxdb2]
+url   = http://localhost:8086
+token = your-api-token
+org   = your-organization
+```
+
+Kotori creates missing buckets on write when the token permits it. Data export
+uses Flux queries, see {ref}`database-influxdb`.
 
 ## Query language
 
