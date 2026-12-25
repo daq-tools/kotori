@@ -3,5 +3,5 @@
 
 (changes)=
 
-```{include} ../../../CHANGES.md
+```{include} ../../../CHANGELOG.md
 ```

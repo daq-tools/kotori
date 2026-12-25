@@ -7,7 +7,7 @@
 
 ## Update changelog
 
-Reflect the upcoming release within the `CHANGES.md` file in the
+Reflect the upcoming release within the `CHANGELOG.md` file in the
 root directory of the repository. Then, commit the changes to this file.
 
 ## Cut release

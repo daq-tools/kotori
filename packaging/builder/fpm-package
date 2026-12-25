@@ -46,7 +46,7 @@ fpm \
 	--provides "${NAME}" \
 	--maintainer "Andreas Motl <andreas.motl@elmyra.de>" \
 	--license "AGPL 3, EUPL 1.2" \
-	--deb-changelog CHANGES.md \
+	--deb-changelog CHANGELOG.md \
 	--deb-meta-file README.md \
 	--description "Kotori data acquisition, routing and graphing toolkit" \
 	--url "https://getkotori.org/" \

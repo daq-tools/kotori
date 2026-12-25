@@ -1661,7 +1661,7 @@ ValueError: bad marshal data (unknown type code)
 
 - [o] Grafana: Multi-panel dashboard-solo
 
-- [o] Publish CHANGES.md to debian/changelog
+- [o] Publish CHANGELOG.md to debian/changelog
 
 ### 2016-05-22
 
@@ -1673,7 +1673,7 @@ ValueError: bad marshal data (unknown type code)
 
 - [o] Build and add ARM packages to Debian repository
 
-- [o] Add README.md, CHANGES.md, LICENSE\*.txt and agpl-3.0.txt to Python- and Debian packages, check
+- [o] Add README.md, CHANGELOG.md, LICENSE\*.txt and agpl-3.0.txt to Python- and Debian packages, check
 
   > - <https://stackoverflow.com/questions/9977889/how-to-include-license-file-in-setup-py-script>
   > - <https://programmers.stackexchange.com/questions/234511/what-is-the-best-practice-for-arranging-third-party-library-licenses-paperwork/234526#234526>

@@ -68,7 +68,7 @@ RUN find ${PREFIX} -name '__pycache__' -delete
 # Copy over specific resources required for package building.
 WORKDIR /
 COPY README.md README.md
-COPY CHANGES.md CHANGES.md
+COPY CHANGELOG.md CHANGELOG.md
 COPY etc etc
 COPY packaging packaging
 
