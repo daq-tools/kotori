@@ -44,9 +44,8 @@ Download packages
 =================
 ::
 
-    # Download amd64 packages
-    wget https://cdn.crate.io/downloads/apt/stable/pool/main/c/crate/crate_5.3.2-1~buster_amd64.deb
-    wget https://cdn.crate.io/downloads/apt/stable/pool/main/c/crate/crate_5.3.2-1~bullseye_amd64.deb
+    # Download amd64 package
+    wget https://cdn.crate.io/downloads/debian/stable/pool/main/crate_6.5.3_amd64.deb
 
     # Upload to "incoming" directory
     scp crate_*.deb workbench@packages.example.org:/srv/packages/organizations/elmyra/foss/aptly/public/incoming
