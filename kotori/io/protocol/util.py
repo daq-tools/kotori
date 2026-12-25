@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # (c) 2016-2023 Andreas Motl <andreas.motl@elmyra.de>
 import math
+import re
 from datetime import timedelta, datetime
 
 import arrow
@@ -267,26 +268,22 @@ def grok_datetime(dstring):
 
 
 def get_timedelta(expression):
+    """
+    Compute a UTC datetime from a relative datetime expression.
 
-    # TODO: Use pandas' Timedelta. Timedelta('1m2s')
-    # http://pandas.pydata.org/pandas-docs/stable/timedeltas.html
+    Only "now" and "now-<duration>" are supported, with durations such as
+    "10m", "2h", or "8d5h3m". Any other expression raises ValueError.
+    """
+    if expression == 'now':
+        return datetime.utcnow()
 
-    # FIXME: Sanitize expression
-    code = expression
-    delta_raw = code.replace('now-', '')
-    if code != delta_raw:
-        code = code.replace(delta_raw, 'delta')
-
-    # "code" should now be "now-delta"
-    #print 'code:', code
-
-    now = datetime.utcnow()
-    delta = tdelta(delta_raw)
-
-    # FIXME: This is nasty
-    try:
-        td = eval(code)
-    except:
+    match = re.fullmatch(r'now-(.+)', expression)
+    if not match:
         raise ValueError('Unknown expression: {expression}'.format(expression=expression))
 
-    return td
+    try:
+        delta = tdelta(match.group(1))
+    except (OverflowError, ValueError):
+        raise ValueError('Unknown expression: {expression}'.format(expression=expression)) from None
+
+    return datetime.utcnow() - delta

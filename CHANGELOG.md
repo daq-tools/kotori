@@ -27,6 +27,11 @@
 - **Export:** Fixed NetCDF export with modern `pandas` and `xarray` versions.
 - **HTTP:** Repaired request routing compatibility with Pyramid 2.
 
+### Security
+
+- **Export:** Replaced dynamic evaluation of request parameters with strict
+  validation for relative datetime expressions and plot themes.
+
 (kotori-0-29-1)=
 
 ## 2026-10-22 0.29.1

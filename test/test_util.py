@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
+from datetime import datetime, timedelta
+
 import pytest
 import pytest_twisted
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
 from kotori.daq.storage.influx import InfluxDBAdapter
 from kotori.daq.storage.util import format_chunk
-from kotori.util.common import KeyCache, get_data_fields
+from kotori.io.export.plot import lookup_theme
+from kotori.io.protocol.util import compute_daterange, get_timedelta
+from kotori.util.common import KeyCache, get_data_fields, tdelta
 from test.util import idgen, wait_for
 
 
@@ -17,6 +21,95 @@ def test_idgen():
     identifier = idgen()
     assert len(identifier) == 6
     assert identifier.isalnum()
+
+
+@pytest.mark.parametrize('expression, expected_delta', [
+    ('now-10d', timedelta(days=10)),
+    ('now-8d5h3m', timedelta(days=8, hours=5, minutes=3)),
+    ('now-30m', timedelta(minutes=30)),
+])
+def test_get_timedelta_parses_relative_expressions(expression, expected_delta):
+    """
+    Verify relative datetime expressions resolve to UTC timestamps.
+    """
+    before = datetime.utcnow() - expected_delta
+    actual = get_timedelta(expression)
+    after = datetime.utcnow() - expected_delta
+    assert before <= actual <= after
+
+
+def test_get_timedelta_now():
+    """
+    Verify "now" resolves to the current UTC timestamp.
+    """
+    before = datetime.utcnow()
+    actual = get_timedelta('now')
+    after = datetime.utcnow()
+    assert before <= actual <= after
+
+
+def test_get_timedelta_rejects_code_execution(tmp_path):
+    """
+    Verify arbitrary expressions are rejected without being evaluated.
+    """
+    marker = tmp_path / 'pwned'
+    payload = "__import__('pathlib').Path({path!r}).write_text('pwned')".format(path=str(marker))
+    for expression in [payload, 'now-' + payload]:
+        with pytest.raises(ValueError, match='Unknown expression'):
+            get_timedelta(expression)
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize('expression', [
+    '',
+    '10d',
+    'now-',
+    'now-10dfoo',
+    'now-10d+1d',
+    "now-__import__('os')",
+])
+def test_get_timedelta_rejects_invalid_expressions(expression):
+    """
+    Verify only "now" and "now-<duration>" relative expressions are accepted.
+    """
+    with pytest.raises(ValueError, match='Unknown expression'):
+        get_timedelta(expression)
+
+
+def test_compute_daterange_accepts_relative_expressions():
+    """
+    Verify relative date ranges compute the expected duration.
+    """
+    begin, end = compute_daterange('now-4h', 'now-2h')
+    assert abs((end - begin) - timedelta(hours=2)) < timedelta(seconds=1)
+
+
+def test_tdelta_parses_human_readable_expressions():
+    """
+    Verify human-readable durations are converted to timedeltas.
+    """
+    assert tdelta('8d5h3m') == timedelta(days=8, hours=5, minutes=3)
+    assert tdelta('23h59m59s') == timedelta(hours=23, minutes=59, seconds=59)
+
+
+@pytest.mark.parametrize('expression', ['', '10dfoo', '1d 2d', 'abc'])
+def test_tdelta_rejects_malformed_expressions(expression):
+    """
+    Verify malformed durations are rejected instead of partially parsed.
+    """
+    with pytest.raises(ValueError, match='Invalid timedelta expression'):
+        tdelta(expression)
+
+
+def test_lookup_theme_uses_explicit_allowlist():
+    """
+    Verify theme lookup accepts only known names from an explicit mapping.
+    """
+    themes = {'538': 'fivethirtyeight', 'xkcd': 'xkcd'}
+    assert lookup_theme(themes, 'xkcd') == 'xkcd'
+    assert lookup_theme(themes, 538.0) == 'fivethirtyeight'
+    assert lookup_theme(themes, "__import__('os').system('id')") is None
+    assert lookup_theme(themes, ['xkcd']) is None
 
 
 def test_format_chunk_assumes_utc_for_naive_timestamp():
