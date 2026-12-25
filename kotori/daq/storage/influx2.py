@@ -194,10 +194,11 @@ class InfluxDB2Adapter:
         """
         Create a bucket using the configured organization.
         """
-        org = self.org or getattr(self, "org_id", None)
         kwargs = {"bucket_name": bucket_name}
-        if org:
-            kwargs["org"] = org
+        if getattr(self, "org_id", None):
+            kwargs["org_id"] = self.org_id
+        elif self.org:
+            kwargs["org"] = self.org
         try:
             self.buckets_api.create_bucket(**kwargs)
         except ApiException as ex:
@@ -246,13 +247,9 @@ class InfluxDB2Adapter:
         bucket = meta.database or getattr(self, "database", None) or getattr(self, "bucket", None)
         point = self.format_point(chunk)
         self.write_api.write(bucket=bucket, record=point)
-        success = True
         self.databases_written_once.add(bucket)
-        if success:
-            log.debug("Storage success: {chunk}", chunk=chunk)
-        else:
-            log.error("Storage failed:  {chunk}", chunk=chunk)
-        return success
+        log.debug("Storage success: {chunk}", chunk=chunk)
+        return True
 
     def query(self, expression: str, tdata: Munch = None):
         """
@@ -274,7 +271,7 @@ class InfluxDB2Adapter:
                 table_records = table if isinstance(table, (list, tuple)) else [table]
             for record in table_records:
                 values = getattr(record, "values", None)
-                if values is None:
+                if values is None or callable(values):
                     values = dict(record) if hasattr(record, "keys") else {}
                 item = OrderedDict()
 

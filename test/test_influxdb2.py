@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pytest
 from influxdb_client.rest import ApiException
@@ -330,3 +330,427 @@ def test_grafana_influxdb2_target_uses_flux_query():
     assert 'r._measurement == "sensor readings"' in rendered['query']
     assert 'r._field == "sensor\\"A\\\\B"' in rendered['query']
     assert 'aggregateWindow' in rendered['query']
+
+
+def test_influxdb2_lazy_api_facades_and_close():
+    """
+    Verify API facades are lazily created, replaceable, and the client can be closed.
+    """
+    from influxdb_client.client.write_api import SYNCHRONOUS
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    calls = []
+
+    class FakeClient:
+        write = object()
+        query = object()
+        buckets = object()
+
+        def write_api(self, write_options=None):
+            calls.append(('write_api', write_options))
+            return self.write
+
+        def query_api(self):
+            calls.append(('query_api',))
+            return self.query
+
+        def buckets_api(self):
+            calls.append(('buckets_api',))
+            return self.buckets
+
+        def close(self):
+            calls.append(('close',))
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter._write_api = None
+    adapter._query_api = None
+    adapter._buckets_api = None
+    adapter.client = FakeClient()
+
+    assert adapter.write_api is adapter.client.write
+    assert adapter.write_api is adapter.client.write
+    assert adapter.query_api is adapter.client.query
+    assert adapter.query_api is adapter.client.query
+    assert adapter.buckets_api is adapter.client.buckets
+    assert adapter.buckets_api is adapter.client.buckets
+    assert calls == [
+        ('write_api', SYNCHRONOUS),
+        ('query_api',),
+        ('buckets_api',),
+    ]
+
+    replacement = object()
+    adapter.write_api = replacement
+    assert adapter.write_api is replacement
+    adapter.query_api = replacement
+    assert adapter.query_api is replacement
+    adapter.buckets_api = replacement
+    assert adapter.buckets_api is replacement
+
+    adapter.close()
+    assert calls[-1] == ('close',)
+
+
+def test_influxdb2_write_accepts_dict_and_rejects_other_types():
+    """
+    Verify writes accept dictionaries and reject unsupported payload types.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    calls = []
+    adapter.write_single = lambda meta, data: calls.append(data) or True
+
+    assert adapter.write(Munch(database='bucket'), {'temperature': 42.84}) is True
+    assert calls == [{'temperature': 42.84}]
+    with pytest.raises(TypeError, match='not accepted'):
+        adapter.write(Munch(database='bucket'), 'invalid')
+
+
+def test_influxdb2_bulk_write_success_and_multiple_errors():
+    """
+    Verify successful bulk writes and reporting of the first of multiple errors.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.write_single = lambda meta, data: True
+    assert adapter.write(None, [{'temperature': 21.42}, {'temperature': 42.84}]) is True
+
+    attempted = []
+
+    def write_single(meta, data):
+        attempted.append(data)
+        if data is None:
+            raise ValueError('Invalid reading')
+        return True
+
+    adapter.write_single = write_single
+    with pytest.raises(ValueError, match='Invalid reading'):
+        adapter.write(None, [None, {'temperature': 42.84}, None])
+    assert attempted == [None, {'temperature': 42.84}, None]
+
+
+def test_influxdb2_write_single_format_error_is_raised():
+    """
+    Verify malformed readings report and re-raise formatting errors.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    meta = Munch(database='bucket', measurement='sensors')
+    with pytest.raises(AssertionError, match='not a dictionary'):
+        adapter.write_single(meta, 'invalid')
+
+
+def test_influxdb2_write_single_propagates_connection_error():
+    """
+    Verify connection errors are logged and propagated by write_single.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.host_uri = 'http://localhost:8086'
+    meta = Munch(database='bucket', measurement='sensors')
+
+    def write_chunk(meta, chunk):
+        raise RequestsConnectionError('Connection failed')
+
+    adapter.write_chunk = write_chunk
+    with pytest.raises(RequestsConnectionError, match='Connection failed'):
+        adapter.write_single(meta, {'temperature': 42.84})
+
+
+def test_influxdb2_write_single_propagates_other_errors():
+    """
+    Verify non-bucket errors are propagated without retrying.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    meta = Munch(database='bucket', measurement='sensors')
+
+    def write_chunk(meta, chunk):
+        raise ApiException(status=500, reason='Internal error')
+
+    adapter.write_chunk = write_chunk
+    with pytest.raises(ApiException) as excinfo:
+        adapter.write_single(meta, {'temperature': 42.84})
+    assert excinfo.value.status == 500
+
+
+def test_influxdb2_is_bucket_not_found_error():
+    """
+    Verify bucket-not-found detection handles status codes and response bodies.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    bytes_error = ApiException(status=500)
+    bytes_error.body = b'bucket not found'
+    text_error = ApiException(status=500)
+    text_error.body = 'organization not found'
+
+    for error, expected in [
+        (ApiException(status=404), True),
+        (Exception('bucket not found'), True),
+        (Exception('Bucket "foo" NOT FOUND'), True),
+        (bytes_error, True),
+        (text_error, False),
+        (Exception('write failed'), False),
+    ]:
+        assert InfluxDB2Adapter.is_bucket_not_found_error(error) is expected
+
+
+def test_influxdb2_create_bucket_uses_org_org_id_and_handles_conflicts():
+    """
+    Verify bucket creation passes organization details and ignores conflicts.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    calls = []
+
+    class FakeBucketsApi:
+        def create_bucket(self, **kwargs):
+            calls.append(kwargs)
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.org = 'kotori'
+    adapter.buckets_api = FakeBucketsApi()
+    adapter.create_bucket('bucket')
+    assert calls == [{'bucket_name': 'bucket', 'org': 'kotori'}]
+
+    adapter.org = ''
+    adapter.org_id = 'org-id'
+    adapter.create_bucket('bucket')
+    assert calls[-1] == {'bucket_name': 'bucket', 'org_id': 'org-id'}
+
+    adapter.org = ''
+    adapter.org_id = None
+    adapter.create_bucket('bucket')
+    assert calls[-1] == {'bucket_name': 'bucket'}
+
+    class ConflictBucketsApi:
+        def create_bucket(self, **kwargs):
+            raise ApiException(status=409, reason='Conflict')
+
+    adapter.buckets_api = ConflictBucketsApi()
+    adapter.create_bucket('bucket')
+
+    class ErrorBucketsApi:
+        def create_bucket(self, **kwargs):
+            raise ApiException(status=500, reason='Internal error')
+
+    adapter.buckets_api = ErrorBucketsApi()
+    with pytest.raises(ApiException) as excinfo:
+        adapter.create_bucket('bucket')
+    assert excinfo.value.status == 500
+
+
+def test_influxdb2_normalize_timestamp_defaults_and_unknown_precision():
+    """
+    Verify default millisecond normalization and rejection of unknown precisions.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    assert InfluxDB2Adapter.normalize_timestamp(1583810982123, None) == \
+        datetime(2020, 3, 10, 3, 29, 42, 123000, tzinfo=timezone.utc)
+    with pytest.raises(ValueError, match='Unknown timestamp precision'):
+        InfluxDB2Adapter.normalize_timestamp(1583810982, 'fs')
+
+
+def test_influxdb2_format_point_without_timestamp():
+    """
+    Verify points without timestamps omit the timestamp from line protocol.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    point = adapter.format_point({
+        'measurement': 'sensors',
+        'fields': {'temperature': 42.84},
+    })
+    assert point.to_line_protocol().startswith('sensors temperature=42.84')
+
+
+def test_influxdb2_write_chunk_uses_meta_bucket_and_fallback():
+    """
+    Verify write_chunk writes points and tracks buckets using metadata fallback.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    calls = []
+
+    class FakeWriteApi:
+        def write(self, bucket, record):
+            calls.append((bucket, record))
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter._write_api = FakeWriteApi()
+    adapter.databases_written_once = set()
+    adapter.database = 'default-bucket'
+    adapter.bucket = 'fallback-bucket'
+
+    chunk = {'measurement': 'sensors', 'tags': {}, 'fields': {'temperature': 42.84}}
+    assert adapter.write_chunk(Munch(database='meta-bucket'), chunk) is True
+    assert calls[0][0] == 'meta-bucket'
+    assert calls[0][1].to_line_protocol().startswith('sensors temperature=42.84')
+
+    assert adapter.write_chunk(Munch(database=None), chunk) is True
+    assert calls[1][0] == 'default-bucket'
+    adapter.database = None
+    assert adapter.write_chunk(Munch(database=None), chunk) is True
+    assert calls[2][0] == 'fallback-bucket'
+    assert adapter.databases_written_once == {'meta-bucket', 'default-bucket', 'fallback-bucket'}
+
+
+def test_influxdb2_query_delegates_to_query_api():
+    """
+    Verify query calls the Flux query API and converts its tables.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    class FakeRecord:
+        values = {
+            '_time': datetime(2020, 3, 10, 3, 29, 42, tzinfo=timezone.utc),
+            'temperature': 25.26,
+        }
+
+    class FakeTable:
+        records = [FakeRecord()]
+
+    calls = []
+
+    class FakeQueryApi:
+        def query(self, expression):
+            calls.append(expression)
+            return [FakeTable()]
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.query_api = FakeQueryApi()
+    records = adapter.query('from(bucket: "bucket")')
+    assert calls == ['from(bucket: "bucket")']
+    assert len(records) == 1
+    assert records[0]['temperature'] == 25.26
+
+
+def test_influxdb2_convert_query_result_handles_flux_variants():
+    """
+    Verify conversion handles empty input, list tables, and long-format records.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    assert InfluxDB2Adapter.convert_query_result(None) == []
+    assert InfluxDB2Adapter.convert_query_result([]) == []
+
+    timestamp = datetime(2020, 3, 10, 3, 29, 42, tzinfo=timezone.utc)
+    records = InfluxDB2Adapter.convert_query_result([
+        [
+            {
+                'result': '_result',
+                'table': 0,
+                '_start': timestamp,
+                '_stop': timestamp,
+                '_time': timestamp,
+                '_field': 'temperature',
+                '_value': 25.26,
+                'location': 'balcony',
+            },
+            {
+                '_time': None,
+                'temperature': 42.84,
+            },
+            object(),
+        ],
+    ])
+    assert records[0] == {
+        'time': timestamp,
+        'temperature': 25.26,
+        'location': 'balcony',
+    }
+    assert records[1] == {'temperature': 42.84}
+    assert records[2] == {}
+
+
+def test_influxdb2_get_tags():
+    """
+    Verify tags are projected from topology metadata.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    assert InfluxDB2Adapter.get_tags({'gateway': 'area42', 'node': 'node1', 'temperature': 42.84}) == \
+        {'gateway': 'area42', 'node': 'node1'}
+
+
+def test_flux_helpers_cover_all_timestamp_types():
+    """
+    Verify Flux timestamp formatting accepts strings, datetimes, Arrow, and dates.
+    """
+    import arrow
+
+    from kotori.io.protocol.influx2 import format_flux_timestamp
+
+    assert format_flux_timestamp('2020-03-10T04:29:42+01:00') == '2020-03-10T03:29:42Z'
+    assert format_flux_timestamp(datetime(2020, 3, 10, 3, 29, 42)) == '2020-03-10T03:29:42Z'
+    assert format_flux_timestamp(datetime(2020, 3, 10, 3, 29, 42, tzinfo=timezone.utc)) == \
+        '2020-03-10T03:29:42Z'
+    assert format_flux_timestamp(arrow.get('2020-03-10T04:29:42+01:00')) == '2020-03-10T03:29:42Z'
+    assert format_flux_timestamp(date(2020, 3, 10)) == '2020-03-10T00:00:00Z'
+
+
+def test_flux_filter_variants_and_tags():
+    """
+    Verify Flux predicates handle optional filters, tags, and empty input.
+    """
+    from kotori.io.protocol.influx2 import (
+        build_flux_export_query,
+        build_flux_dashboard_query,
+        build_flux_filter,
+        quote_flux_string,
+    )
+
+    assert quote_flux_string('a"b\\c') == '"a\\"b\\\\c"'
+    assert build_flux_filter() == 'true'
+    assert build_flux_filter(measurement='sensors') == 'r._measurement == "sensors"'
+    assert build_flux_filter(fieldname='temperature') == 'r._field == "temperature"'
+    assert build_flux_filter(
+        measurement='sensors',
+        fieldname='temperature',
+        tags={'location': 'balcony', 'sensor': 'a"b'},
+    ) == (
+        'r._measurement == "sensors" and r._field == "temperature" '
+        'and r["location"] == "balcony" and r["sensor"] == "a\\"b"'
+    )
+
+    export_query = build_flux_export_query(
+        bucket='bucket',
+        measurement='sensors',
+        time_begin=datetime(2020, 3, 10, 0, 0),
+        time_end=datetime(2020, 3, 10, 23, 59, 59),
+        tags={'location': 'balcony'},
+    )
+    assert 'r["location"] == "balcony"' in export_query
+    assert 'pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")' in export_query
+
+    dashboard_query = build_flux_dashboard_query(
+        bucket='bucket',
+        measurement='sensors',
+        fieldname='temperature',
+        tags={'location': 'balcony'},
+    )
+    assert 'r["location"] == "balcony"' in dashboard_query
+    assert 'aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)' in dashboard_query
+
+
+def test_flux_query_transformer_default_range_and_escaping():
+    """
+    Verify Flux export queries default to a recent range and escape identifiers.
+    """
+    from kotori.io.protocol.influx2 import QueryTransformer
+
+    result = QueryTransformer.transform(Munch(database='my "bucket"', measurement='m\\1'))
+    expression = result['expression']
+    assert 'from(bucket: "my \\"bucket\\"")' in expression
+    assert 'r._measurement == "m\\\\1"' in expression
+    assert 'range(start: ' in expression
+    assert result['time_begin'] is not None
+    assert result['time_end'] is not None
