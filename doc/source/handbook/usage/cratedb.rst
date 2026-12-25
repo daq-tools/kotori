@@ -27,7 +27,7 @@ to use Podman or Docker.
     docker run --rm -it \
         --publish=4200:4200 --publish=5432:5432 \
         --env=CRATE_HEAP_SIZE=4g \
-        crate:5.2 -Cdiscovery.type=single-node
+        docker.io/crate:6.5 -Cdiscovery.type=single-node
 
 .. _CrateDB reference documentation: https://crate.io/docs/crate/reference/
 .. _Installing CrateDB: https://crate.io/docs/crate/tutorials/

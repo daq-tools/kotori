@@ -33,7 +33,7 @@ jobs:
           "3.15",
         ]
         mosquitto-version: [ "2" ]
-        cratedb-version: [ "6.2" ]
+        cratedb-version: [ "6.5" ]
         influxdb-version: [ "1.8" ]
         grafana-version: [ "13.2" ]
         
@@ -41,7 +41,7 @@ jobs:
           - grafana-version: "7.5.17"
             python-version: "3.15"
             mosquitto-version: "2"
-            cratedb-version: "6.2"
+            cratedb-version: "6.5"
             influxdb-version: "1.8"
             os: "ubuntu-22.04"
 #          - grafana-version: "8.5.27"
@@ -67,7 +67,7 @@ jobs:
           - grafana-version: "12.4"
             python-version: "3.15"
             mosquitto-version: "2"
-            cratedb-version: "6.2"
+            cratedb-version: "6.5"
             influxdb-version: "1.8"
             os: "ubuntu-22.04"
 
@@ -75,7 +75,7 @@ jobs:
     services:
 
       cratedb:
-        image: crate:${{ matrix.cratedb-version }}
+        image: docker.io/crate:${{ matrix.cratedb-version }}
         ports:
           - 4200:4200
           - 5432:5432
