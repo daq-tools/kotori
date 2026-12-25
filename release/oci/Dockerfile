@@ -38,8 +38,8 @@ FROM python:3.13-slim-trixie AS package
 # - https://hynek.me/articles/docker-uv/
 
 LABEL org.opencontainers.image.source="https://github.com/daq-tools/kotori" \
-      org.opencontainers.image.title="kotori (full)" \
-      org.opencontainers.image.description="kotori \"full\" image" \
+      org.opencontainers.image.title="Kotori (full)" \
+      org.opencontainers.image.description="Kotori data acquisition, processing, and graphing toolkit" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later OR EUPL-1.2"
 
 # Configure operating system.
@@ -67,13 +67,12 @@ ENV UV_PYTHON_DOWNLOADS=never
 ENV UV_SYSTEM_PYTHON=true
 
 # Install prerequisites.
-# - Git and build tools are used by the firmware integration at runtime.
 RUN --mount=type=cache,id=apt-cache-${TARGETARCH}${TARGETVARIANT},target=/var/cache/apt \
     --mount=type=cache,id=apt-lists-${TARGETARCH}${TARGETVARIANT},target=/var/lib/apt \
     true \
     && apt-get update \
     && apt-get install --no-install-recommends --no-install-suggests --yes \
-        build-essential git
+        mosquitto-clients
 
 # Provide wheel package.
 ARG BUILD=/usr/src
