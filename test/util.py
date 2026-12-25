@@ -9,6 +9,7 @@ import sys
 import time
 import typing as t
 from collections import OrderedDict
+from datetime import datetime, timezone
 
 import pytest
 import requests
@@ -16,6 +17,8 @@ from crate import client as cratedb_client
 from crate.client.exceptions import ProgrammingError
 from influxdb import InfluxDBClient
 from influxdb.exceptions import InfluxDBClientError
+from influxdb_client import InfluxDBClient as InfluxDB2Client
+from influxdb_client.rest import ApiException as InfluxDB2ApiException
 from pyinfluxql import Query
 from grafana_api_client import GrafanaClient, GrafanaClientError
 from twisted.internet import defer, reactor
@@ -109,6 +112,10 @@ class GrafanaWrapper:
             database = self.settings.influx_database
             databases = getattr(self.settings, "influx_databases", [])
             dashboards = self.settings.grafana_dashboards
+        elif dbtype is TimeseriesDatabaseType.INFLUXDB2:
+            database = self.settings.influxdb2_database
+            databases = getattr(self.settings, "influxdb2_databases", [])
+            dashboards = self.settings.grafana3_dashboards
         else:
             raise ValueError(f"Unknown database type: {dbtype}")
 
@@ -123,8 +130,8 @@ class GrafanaWrapper:
                 self.client.make_raw_request("delete", f"datasources/uid/{datasource_uid}", None)
                 logger.info(f"Successfully deleted datasource {datasource_name}")
             elif datasource_name == database or datasource_name in databases:
-                datasource_id = datasource['id']
-                self.client.datasources[datasource_id].delete()
+                datasource_uid = datasource['uid']
+                self.client.make_raw_request("delete", f"datasources/uid/{datasource_uid}", None)
                 logger.info(f"Successfully deleted datasource {datasource_name}")
 
         for dashboard_name in dashboards:
@@ -250,6 +257,125 @@ class InfluxWrapper:
                 influx.client.delete_series(self.database, measurement=self.measurement)
             except InfluxDBClientError as ex:
                 if "database not found" not in str(ex):
+                    raise
+
+        return reset_measurement
+
+
+class InfluxDB2Wrapper:
+    """
+    Utilities for testing with InfluxDB 2.x.
+    """
+
+    def __init__(self, database, measurement, url='http://localhost:8087',
+                 token='kotori-test-token', org='kotori'):
+        self.database = database
+        self.measurement = measurement
+        self.url = url
+        self.token = token
+        self.org = org
+        self.client = self.get_client()
+        self.create = None
+        self.reset = None
+
+    def get_client(self):
+        return InfluxDB2Client(
+            url=self.url,
+            token=self.token,
+            org=self.org,
+            timeout=2000,
+        )
+
+    def query(self):
+        """
+        Query InfluxDB 2.x and return records in the classic shape.
+        """
+        logger.info('InfluxDB 2.x: Querying database')
+        expression = (
+            f'from(bucket: "{self.database}") '
+            '|> range(start: 1970-01-01T00:00:00Z) '
+            f'|> filter(fn: (r) => r._measurement == "{self.measurement}") '
+            '|> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")'
+        )
+        tables = self.client.query_api().query(expression, org=self.org)
+        records = []
+        for table in tables:
+            for record in table.records:
+                values = record.values
+                item = OrderedDict()
+                time_value = values.get("_time")
+                if time_value is not None:
+                    if time_value.tzinfo is None:
+                        time_value = time_value.replace(tzinfo=timezone.utc)
+                    item["time"] = time_value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+                for key, value in values.items():
+                    if key in ("result", "table", "_start", "_stop", "_time", "_measurement", "_field", "_value"):
+                        continue
+                    if key.startswith("_"):
+                        continue
+                    item[key] = value
+                records.append(item)
+        return records
+
+    def get_record(self, index=None):
+        records = self.query()
+        assert len(records) >= 1, "No data in database: len(records) = {}".format(len(records))
+        return records[index]
+
+    def get_first_record(self):
+        return self.get_record(index=0)
+
+    def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
+        """Wait until the measurement contains a complete record, then return it."""
+        def fetch():
+            record = self.get_record(index=index)
+            assert all(value is not None for value in record.values()), "Incomplete record"
+            return record
+
+        return wait_for(fetch, timeout=timeout)
+
+    def wait_for_record_count(self, count, timeout=PROCESS_TIMEOUT, require_complete=True):
+        """Wait until the measurement contains ``count`` records, then return them."""
+        def fetch():
+            records = self.query()
+            assert len(records) == count, "Expected {} records, found {}".format(count, len(records))
+            if require_complete:
+                assert all(
+                    value is not None for record in records for value in record.values()
+                ), "Incomplete records"
+            return records
+
+        return wait_for(fetch, timeout=timeout)
+
+    def make_create_db(self):
+        """
+        Support fixture for test suite setup: Ensure the test bucket exists.
+        """
+        @pytest.fixture(scope="package")
+        def create():
+            logger.info('InfluxDB 2.x: Creating bucket')
+            buckets_api = self.client.buckets_api()
+            if buckets_api.find_bucket_by_name(self.database) is None:
+                buckets_api.create_bucket(bucket_name=self.database, org=self.org)
+        return create
+
+    def make_reset_measurement(self):
+        """
+        Support fixture for test suite setup: Delete measurement data.
+        """
+        @pytest.fixture(scope="function")
+        def reset_measurement():
+            logger.info('InfluxDB 2.x: Resetting measurement')
+            try:
+                self.client.delete_api().delete(
+                    start=datetime(1970, 1, 1, tzinfo=timezone.utc),
+                    stop=datetime(2100, 1, 1, tzinfo=timezone.utc),
+                    predicate=f'_measurement="{self.measurement}"',
+                    bucket=self.database,
+                    org=self.org,
+                )
+            except InfluxDB2ApiException as ex:
+                if getattr(ex, "status", None) != 404:
                     raise
 
         return reset_measurement

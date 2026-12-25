@@ -255,7 +255,7 @@ class InfluxDB2Adapter:
         """
         Query InfluxDB using Flux and return records in the classic shape.
         """
-        log.info(f"Database query: {expression}")
+        log.info("Database query: {expression}", expression=expression)
         tables = self.query_api.query(expression)
         return self.convert_query_result(tables)
 

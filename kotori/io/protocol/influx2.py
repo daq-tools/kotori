@@ -86,7 +86,7 @@ class QueryTransformer:
         Compute an InfluxDB 2.x Flux query expression from transformation data.
         Also compute date range from query parameters "from" and "to".
         """
-        log.info(f"Querying database: {data}")
+        log.info("Querying database: {data}", data=data)
 
         time_begin, time_end = compute_daterange(data.get("from"), data.get("to"))
         tags = {}
