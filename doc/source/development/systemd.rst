@@ -169,12 +169,18 @@ systemd troubleshooting
 
 ::
 
+    # CrateDB
+    systemctl status crate mosquitto grafana-server kotori
+
+or::
+
+    # InfluxDB
     systemctl status influxdb mosquitto grafana-server kotori
 
 
 ::
 
-    systemctl list-unit-files kotori* influx* grafana* mosquitto*
+    systemctl list-unit-files kotori* crate* influx* grafana* mosquitto*
 
 
 ::

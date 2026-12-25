@@ -33,6 +33,7 @@ jobs:
           "3.15",
         ]
         mosquitto-version: [ "2" ]
+        cratedb-version: [ "6.5" ]
         influxdb-version: [ "1.8" ]
         grafana-version: [ "13.2" ]
         
@@ -40,6 +41,7 @@ jobs:
           - grafana-version: "7.5.17"
             python-version: "3.15"
             mosquitto-version: "2"
+            cratedb-version: "6.5"
             influxdb-version: "1.8"
             os: "ubuntu-22.04"
 #          - grafana-version: "8.5.27"
@@ -65,11 +67,18 @@ jobs:
           - grafana-version: "12.4"
             python-version: "3.15"
             mosquitto-version: "2"
+            cratedb-version: "6.5"
             influxdb-version: "1.8"
             os: "ubuntu-22.04"
 
     # https://docs.github.com/en/free-pro-team@latest/actions/guides/about-service-containers
     services:
+
+      cratedb:
+        image: docker.io/crate:${{ matrix.cratedb-version }}
+        ports:
+          - 4200:4200
+          - 5432:5432
 
       influxdb:
         image: docker.io/influxdb:${{ matrix.influxdb-version }}
@@ -93,7 +102,7 @@ jobs:
       OS: ${{ matrix.os }}
       PYTHON: ${{ matrix.python-version }}
 
-    name: Python ${{ matrix.python-version }}, Grafana ${{ matrix.grafana-version }}, Mosquitto ${{ matrix.mosquitto-version }}, InfluxDB ${{ matrix.influxdb-version }}
+    name: Py ${{ matrix.python-version }}, Grafana ${{ matrix.grafana-version }}, Mosquitto ${{ matrix.mosquitto-version }}, InfluxDB ${{ matrix.influxdb-version }}, CrateDB ${{ matrix.cratedb-version }}
     steps:
 
       - name: Acquire sources

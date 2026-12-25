@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-# (c) 2015-2021 Andreas Motl, <andreas@getkotori.org>
+# (c) 2015-2023 Andreas Motl, <andreas@getkotori.org>
 import arrow
 from twisted.logger import Logger
 from twisted.application.service import MultiService
 
+from kotori.daq.model import TimeseriesDatabaseType, get_database_type
 from kotori.daq.services import MultiServiceMixin
 from kotori.daq.graphing.grafana.api import GrafanaApi
 from kotori.daq.graphing.grafana.dashboard import GrafanaDashboardBuilder, GrafanaDashboardModel
@@ -24,6 +25,10 @@ class GrafanaManager(MultiService, MultiServiceMixin):
 
         # Shortcut to global settings
         self.config = settings
+
+        self.dbtype = get_database_type(self.config)
+        if self.dbtype is None:
+            raise ValueError("Time series database type not defined")
 
         if not 'port' in self.config['grafana']:
             self.config['grafana']['port'] = '3000'
@@ -76,15 +81,36 @@ class GrafanaManager(MultiService, MultiServiceMixin):
 
         datasource_name = storage_location.database
 
-        self.grafana_api.create_datasource(datasource_name, {
-            "type":     "influxdb",
-            "url":      "http://{host}:{port}/".format(
-                host=self.config['influxdb']['host'],
-                port=int(self.config['influxdb'].get('port', '8086'))),
-            "database": storage_location.database,
-            "user":     self.config['influxdb']['username'],
-            "password": self.config['influxdb']['password'],
+        if self.dbtype is TimeseriesDatabaseType.CRATEDB:
+            db_config = self.config['cratedb']
+            self.grafana_api.create_datasource(datasource_name, {
+                "type":     "postgres",
+                "url":      "{host}:{port}".format(
+                    host=db_config.get('host', 'localhost'),
+                    port=int(db_config.get('postgres_port', '5432'))),
+                "database": storage_location.database,
+                "user":     db_config.get('username', 'crate'),
+                "secureJsonData": {
+                    "password": db_config.get('password'),
+                },
+                "jsonData": {
+                    "sslmode": "disable",
+                    "postgresVersion": 1400,
+                },
+                })
+        elif self.dbtype is TimeseriesDatabaseType.INFLUXDB1:
+            self.grafana_api.create_datasource(datasource_name, {
+                "type": "influxdb",
+                "url": "http://{host}:{port}/".format(
+                    host=self.config['influxdb']['host'],
+                    port=int(self.config['influxdb'].get('port', '8086'))),
+                "database": storage_location.database,
+                "user": self.config['influxdb']['username'],
+                "password": self.config['influxdb']['password'],
             })
+        else:
+            log.warn("No time series database enabled, skipping Grafana provisioning")
+
 
         return datasource_name
 
@@ -145,6 +171,8 @@ class GrafanaManager(MultiService, MultiServiceMixin):
             name=dashboard_identity.name,
             title=dashboard_identity.title,
             datasource=datasource_name,
+            database_type=self.dbtype,
+            database_name=storage_location.database,
             measurement_sensors=storage_location.measurement,
             measurement_events=storage_location.measurement_events
         )
@@ -269,7 +297,10 @@ if __name__ == '__main__':
 
     # Connect to Grafana
     manager = GrafanaManager(
-        settings={"grafana": dict(host='localhost', username='admin', password='admin')},
+        settings={
+            "grafana": dict(host='localhost', username='admin', password='admin'),
+            "influxdb": dict(host='localhost', username='root', password='root'),
+        },
         channel={}
     )
     grafana = manager.grafana_api
@@ -287,8 +318,17 @@ if __name__ == '__main__':
     folder = grafana.ensure_instant_folder()
     folder_id = folder and folder.get('id') or None
 
-    # Create dashboard
-    dashboard = GrafanaDashboard(datasource='hiveeyes_test', title='hiveeyes_test', folder_id=folder_id)
+    # Create dashboard model and object
+    model = GrafanaDashboardModel(
+        name='hiveeyes_test',
+        title='hiveeyes_test',
+        datasource='hiveeyes_test',
+        database_type=TimeseriesDatabaseType.INFLUXDB1,
+        database_name='hiveeyes_test',
+        measurement_sensors='1_2',
+        measurement_events='1_2_events',
+    )
+    dashboard = GrafanaDashboard(model=model, folder_id=folder_id)
     dashboard.build(measurement='1_2', row_title='node=2,gw=1', panels=[
         {'title': 'temp',      'fieldnames': ['temp1', 'temp2', 'temp3', 'temp4'], 'format': 'celsius'},
         {'title': 'humidity',  'fieldnames': ['hum1', 'hum2']},

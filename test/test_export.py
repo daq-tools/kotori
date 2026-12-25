@@ -12,7 +12,7 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, influx_sensors
+from test.settings.mqttkit import settings, cratedb_sensors, influx_sensors
 from test.util import http_json_sensor, http_get_data
 from pandas.testing import assert_frame_equal
 from datadiff.tools import assert_equal
@@ -28,24 +28,43 @@ ts_to = '2020-03-10T23:59:59.000Z'
 @pytest_twisted.inlineCallbacks
 @pytest.mark.http
 @pytest.mark.export
+@pytest.mark.cratedb
+def test_export_cratedb_general(machinery_cratedb, reset_cratedb):
+    """
+    Submit single reading in JSON format to HTTP API and proof
+    it can be retrieved back from the HTTP API in different formats.
+
+    This uses CrateDB as time series database.
+    """
+
+    channel_path = settings.io_channel_path
+    http_submit = functools.partial(http_json_sensor, port=24643)
+    http_fetch = functools.partial(http_get_data, port=24643)
+
+    yield verify_export_general(channel_path, http_submit, http_fetch, sensors=cratedb_sensors)
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.http
+@pytest.mark.export
 @pytest.mark.influxdb
 def test_export_influxdb_general(machinery, create_influxdb, reset_influxdb):
     """
     Submit single reading in JSON format to HTTP API and proof
     it can be retrieved back from the HTTP API in different formats.
 
-    This uses InfluxDB as timeseries database.
+    This uses InfluxDB as time series database.
     """
 
     channel_path = settings.channel_path_data
     http_submit = functools.partial(http_json_sensor, port=24642)
     http_fetch = functools.partial(http_get_data, port=24642)
 
-    yield verify_export_general(channel_path, http_submit, http_fetch)
+    yield verify_export_general(channel_path, http_submit, http_fetch, sensors=influx_sensors)
 
 
 @pytest_twisted.inlineCallbacks
-def verify_export_general(channel_path, http_submit, http_fetch):
+def verify_export_general(channel_path, http_submit, http_fetch, sensors=influx_sensors):
 
     # Submit a single measurement, with timestamp.
     data = {
@@ -56,7 +75,7 @@ def verify_export_general(channel_path, http_submit, http_fetch):
     yield threads.deferToThread(http_submit, channel_path, data)
 
     # Wait for the asynchronous processing to store the reading.
-    yield influx_sensors.wait_for_record()
+    yield sensors.wait_for_record()
 
     # Reference DataFrame to compare with.
     df_should = pd.DataFrame([[pd.to_datetime("2020-03-10T03:29:42.000000Z"), 51.8, 25.26]], columns=["time", "humidity", "temperature"])

@@ -1,0 +1,10 @@
+{
+    "alias": {{ alias_json }},
+    "format": "table",
+    "resultFormat": "time_series",
+    "tags": {{ tags }},
+    "groupByTags": [],
+    "measurement": "{{ measurement }}",
+    "rawQuery": true,
+    "rawSql": {{ raw_sql_json }}
+}

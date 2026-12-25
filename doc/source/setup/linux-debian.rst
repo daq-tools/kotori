@@ -102,9 +102,27 @@ Install Kotori together with all recommended and suggested packages::
 
     apt install --install-recommends kotori
 
-InfluxDB and Grafana are not always enabled and started automatically,
-so ensure they are running by invoking::
+Kotori uses either CrateDB or InfluxDB as time series database. Choose one and
+install it separately if needed, for example::
 
+    # CrateDB
+    apt install crate
+
+or::
+
+    # InfluxDB
+    apt install influxdb
+
+CrateDB, InfluxDB, and Grafana are not always enabled and started automatically.
+Enable and start Mosquitto, Grafana, and the database backend of your choice::
+
+    # CrateDB
+    systemctl enable mosquitto crate grafana-server
+    systemctl start mosquitto crate grafana-server
+
+or::
+
+    # InfluxDB
     systemctl enable mosquitto influxdb grafana-server
     systemctl start mosquitto influxdb grafana-server
 
@@ -117,13 +135,33 @@ there is a more lightweight package with fewer dependencies called
     apt install --install-recommends kotori-standard
 
 
-*********
-Operation
-*********
+**********
+Operations
+**********
 
-Watching the system
-===================
-These are the log files at a glance where system messages might appear::
+Watching the system logs
+========================
 
+Being able to investigate problems is crucial. The first step is to inspect corresponding
+log files. At a glance, those are the log files where system messages may appear, depending
+on how you installed and run the corresponding services::
+
+    # CrateDB
+    tail -F /var/log/kotori/*.log /var/log/grafana/*.log /var/log/crate/*.log /var/log/mosquitto/*.log
+
+or::
+
+    # InfluxDB
     tail -F /var/log/kotori/*.log /var/log/grafana/*.log /var/log/influxdb/*.log /var/log/mosquitto/*.log
-    journalctl -f -u influxdb
+
+On modern Linux systems, log messages may be routed to systemd's journal daemon. In order to
+inspect them, invoke, for example::
+
+    # CrateDB
+    journalctl -u kotori -u grafana-server -u mosquitto -u crate
+
+or::
+
+    # InfluxDB
+    journalctl -u kotori -u grafana-server -u mosquitto -u influxdb
+

@@ -157,6 +157,16 @@ class SmartMunch(Munch):
             return x
 
 
+def quote_sql_identifier(identifier):
+    """
+    Validate and quote an SQL identifier with double quotes.
+    """
+    identifier = str(identifier)
+    if not identifier or not re.match(r'^[A-Za-z0-9_-]+$', identifier):
+        raise ValueError(f"Invalid SQL identifier: {identifier!r}")
+    return f'"{identifier}"'
+
+
 def get_data_fields(data):
     """
     Return sorted field names from a single reading or a bulk list of readings.

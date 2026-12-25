@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# (c) 2015-2021 Andreas Motl, <andreas@getkotori.org>
+# (c) 2015-2023 Andreas Motl, <andreas@getkotori.org>
 import os
 import json
 
@@ -10,7 +10,8 @@ from pkg_resources import resource_filename
 from twisted.logger import Logger
 from pyramid.settings import asbool
 
-from kotori.util.common import get_data_fields
+from kotori.daq.model import TimeseriesDatabaseType
+from kotori.util.common import get_data_fields, quote_sql_identifier
 
 log = Logger()
 
@@ -19,6 +20,8 @@ class GrafanaDashboardModel(object):
     name = attr.ib()
     title = attr.ib()
     datasource = attr.ib()
+    database_type: TimeseriesDatabaseType = attr.ib()
+    database_name = attr.ib()
     measurement_sensors = attr.ib()
     measurement_events = attr.ib()
     uid = attr.ib(default=None)
@@ -33,10 +36,7 @@ class GrafanaDashboardBuilder(object):
 
     def make(self, data=None):
 
-        dashboard_uid = self.model.uid
         dashboard_name = self.model.name
-        dashboard_title = self.model.title
-        datasource = self.model.datasource
 
         # Get or create Grafana folder for stuffing all instant dashboards into
         folder = self.grafana_api.ensure_instant_folder()
@@ -51,9 +51,7 @@ class GrafanaDashboardBuilder(object):
         # Wrap everything into convenience object
         dashboard = GrafanaDashboard(
             channel=self.channel,
-            uid=dashboard_uid,
-            title=dashboard_title,
-            datasource=datasource,
+            model=self.model,
             folder_id=folder_id,
             dashboard_data=dashboard_data)
 
@@ -334,11 +332,10 @@ class GrafanaDashboardBuilder(object):
 
 class GrafanaDashboard(object):
 
-    def __init__(self, channel=None, uid=None, title='default', datasource='default', folder_id=None, dashboard_data=None):
+    def __init__(self, channel=None, model=None, folder_id=None, dashboard_data=None):
         self.channel = channel or Munch()
-        self.dashboard_uid = uid
-        self.dashboard_title = title
-        self.datasource = datasource
+        self.model: GrafanaDashboardModel = model
+        self.datasource = model.datasource
         self.folder_id = folder_id
 
         self.dashboard_data = dashboard_data
@@ -383,11 +380,17 @@ class GrafanaDashboard(object):
                 if panel_ids:
                     self.panel_id = max(panel_ids)
 
+        if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
+            target_template = 'grafana-target-cratedb.json'
+        elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
+            target_template = 'grafana-target-influxdb1.json'
+        else:
+            raise ValueError(f"Unknown database type: {self.model.database_type}")
 
         self.tpl_dashboard = self.get_template('grafana-dashboard.json')
         self.tpl_annotation = self.get_template('grafana-annotation.json')
         self.tpl_panel = self.get_template('grafana-panel.json')
-        self.tpl_target = self.get_template('grafana-target.json')
+        self.tpl_target = self.get_template(target_template)
 
     def get_template(self, filename):
         filename = os.path.join('resources', filename)
@@ -404,8 +407,8 @@ class GrafanaDashboard(object):
 
         data_dashboard = {
             'id': 'null',
-            'uid': self.dashboard_uid,
-            'title': self.dashboard_title,
+            'uid': self.model.uid,
+            'title': self.model.title,
             'row_title': row_title,
             'row_height': '300px',
             'tags': json.dumps(dashboard_tags),
@@ -482,13 +485,32 @@ class GrafanaDashboard(object):
             log.failure(u'Failed building valid JSON for Grafana panel. data={data}, json={json}',
                 data=data_panel, json=panel_json)
 
+    def get_tablename(self):
+        """
+        Produce full-qualified table name, like `<database>.<table>`, or `<schema>.<table>`.
+        """
+        return f"{quote_sql_identifier(self.model.database_name)}.{quote_sql_identifier(self.model.measurement_sensors)}"
+
     def get_target(self, panel, measurement, fieldname):
         data_target = {
             'measurement': measurement,
             'name': fieldname,
             'alias': fieldname,
+            'alias_json': json.dumps(fieldname),
             'tags': json.dumps(self.serialize_tags(panel.get('tags', {}))),
         }
+        if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
+            table = self.get_tablename()
+            data_target['table'] = table
+            sql_name = fieldname.replace("'", "''")
+            sql_alias = fieldname.replace('"', '""')
+            raw_sql = (
+                "SELECT $__timeGroupAlias(time, $__interval), "
+                f"MEAN(fields['{sql_name}']) AS \"{sql_alias}\" "
+                f"FROM {table} WHERE $__timeFilter(time) "
+                "GROUP BY 1 ORDER BY 1"
+            )
+            data_target['raw_sql_json'] = json.dumps(raw_sql)
         return data_target
 
     def build_target(self, data_target):
