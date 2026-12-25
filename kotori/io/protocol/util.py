@@ -239,7 +239,7 @@ def compute_daterange(raw_begin, raw_end):
 
     # If end of date range is supplied as date without time ('YYYY-MM-DD' or 'YYYYMMDD'),
     # add appropriate offset to mean "end of day" (DWIM).
-    if 8 <= len(raw_end) <= 10:
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}|\d{8}', raw_end):
         offset_endofday = tdelta('23h59m59s') + timedelta(microseconds = 999999)
         time_end += offset_endofday
 
@@ -283,7 +283,6 @@ def get_timedelta(expression):
 
     try:
         delta = tdelta(match.group(1))
+        return datetime.utcnow() - delta
     except (OverflowError, ValueError):
         raise ValueError('Unknown expression: {expression}'.format(expression=expression)) from None
-
-    return datetime.utcnow() - delta

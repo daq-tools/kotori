@@ -66,6 +66,7 @@ def test_get_timedelta_rejects_code_execution(tmp_path):
     'now-',
     'now-10dfoo',
     'now-10d+1d',
+    'now-1000000d',
     "now-__import__('os')",
 ])
 def test_get_timedelta_rejects_invalid_expressions(expression):
@@ -82,6 +83,20 @@ def test_compute_daterange_accepts_relative_expressions():
     """
     begin, end = compute_daterange('now-4h', 'now-2h')
     assert abs((end - begin) - timedelta(hours=2)) < timedelta(seconds=1)
+
+    # Relative endpoints of length 8-10 must not receive the end-of-day offset.
+    begin, end = compute_daterange('now-3h', 'now-120m')
+    assert abs((end - begin) - timedelta(hours=1)) < timedelta(seconds=1)
+
+
+def test_compute_daterange_extends_absolute_date_end_to_end_of_day():
+    """
+    Verify date-only end values include the end-of-day offset.
+    """
+    for raw_end in ['2016-06-25', '20160625']:
+        begin, end = compute_daterange('2016-06-25', raw_end)
+        assert begin == datetime(2016, 6, 25, 0, 0)
+        assert end == datetime(2016, 6, 25, 23, 59, 59, 999999)
 
 
 def test_tdelta_parses_human_readable_expressions():
