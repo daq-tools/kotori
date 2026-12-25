@@ -79,9 +79,11 @@ password rule::
             method: password
 
 Restrict the administrator ``address`` to the host from which administrators connect.
-If CrateDB is exposed through a reverse proxy on the same host, require authentication
-at the proxy or isolate proxied traffic from the loopback administrator path. Otherwise,
-remote requests forwarded to ``127.0.0.1`` with user ``crate`` can match the trust entry.
+If CrateDB is exposed through a reverse proxy on the same host, proxy authentication
+alone is not sufficient: the proxy must block requests for user ``crate`` from
+non-administrators, or all proxied traffic must be isolated from the loopback trust
+path. Otherwise, any authenticated proxy user can request ``crate`` and reach the
+trust entry as superuser.
 
 Create an application user with a password, and grant the required privileges::
 
