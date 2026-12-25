@@ -99,7 +99,7 @@ test-coverage: virtualenv-dev
 
 # Build Sphinx documentation.
 docs-html: virtualenv-docs
-	touch doc/source/index.rst
+	touch doc/source/index.md
 	$(sphinx-build) --jobs auto -n -W --keep-going -b html doc/source doc/build
 
 docs-autobuild: virtualenv-docs

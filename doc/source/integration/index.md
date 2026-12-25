@@ -160,7 +160,7 @@ a natural way, enabling both direct and trunking communications.
 
 :::{grid-item}
 :columns: 8
-#### :ref:`integration-airrohr`
+#### {ref}`integration-airrohr`
 
 Receive and record telemetry data from air particulate measurement devices of the
 Sensor.Community (formerly Luftdaten.Info) project, running the Airrohr Firmware.
@@ -195,7 +195,7 @@ global sensor network
 
 :::{grid-item}
 :columns: 8
-#### :ref:`integration-foshk`
+#### {ref}`integration-foshk`
 
 Receive and record telemetry data over HTTP from weather stations and gateways
 manufactured by Fine Offset (FOSHK), including white-label products by

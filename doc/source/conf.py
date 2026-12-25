@@ -5,6 +5,12 @@
 #
 # -- General configuration ------------------------------------------------
 
+import sys
+from pathlib import Path
+
+# Local documentation modules, including the MyST include extension.
+sys.path.insert(0, str(Path(__file__).parent))
+
 # If your documentation needs a minimal Sphinx version, state it here.
 # needs_sphinx = '1.0'
 
@@ -12,6 +18,7 @@
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "myst_includes",
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_design",
@@ -30,8 +37,8 @@ templates_path = ['_templates']
 
 # The suffix(es) of source filenames.
 # You can specify multiple suffix as a list of string:
-# source_suffix = ['.rst', '.md']
-source_suffix = '.rst'
+# source_suffix = ['.md']
+source_suffix = {".md": "markdown"}
 
 # The encoding of source files.
 #source_encoding = 'utf-8-sig'
@@ -68,7 +75,7 @@ language = 'en'
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
-exclude_patterns = ["readme.rst", "_static"]
+exclude_patterns = ["readme.md", "_resources.md", "_static"]
 
 # The reST default role (used for this markup: `text`) to use for all
 # documents.
@@ -535,10 +542,16 @@ myst_enable_extensions = [
     "deflist",
     "fieldlist",
     "html_admonition",
+    "html_image",
     "linkify",
+    "replacements",
     "strikethrough",
+    "substitution",
     "tasklist",
 ]
+myst_substitutions = {
+    "clearfix": '```{raw} html\n<div class="clearfix"></div>\n```',
+}
 
 
 # -- Runtime setup --------------------------------------------------------
