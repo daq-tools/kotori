@@ -37,7 +37,7 @@ and Grafana and fire up an in-process instance of Kotori to complement these. Pl
 have a look at :ref:`setup-docker` in order to get the complementing services
 up and running in a quick and ad hoc manner.
 
-Run Mosquitto, CrateDB, InfluxDB, MongoDB and Grafana as Docker containers::
+Run Mosquitto, CrateDB or InfluxDB, MongoDB and Grafana as Docker containers::
 
     make start-foundation-services
 
