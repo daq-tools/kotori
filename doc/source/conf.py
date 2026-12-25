@@ -5,6 +5,12 @@
 #
 # -- General configuration ------------------------------------------------
 
+import sys
+from pathlib import Path
+
+# Local documentation modules, including the MyST include extension.
+sys.path.insert(0, str(Path(__file__).parent))
+
 # If your documentation needs a minimal Sphinx version, state it here.
 # needs_sphinx = '1.0'
 
@@ -12,6 +18,7 @@
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "myst_includes",
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_design",
