@@ -19,10 +19,11 @@ To get an overview about the implemented tasks, invoke::
 Packaging
 *********
 
-Tasks for building distribution packages and images using Docker. Building
-packages and images is a three-stage process:
+Tasks for building distribution packages using Docker. Building packages is a
+two-stage process:
 
 1. Build Docker baseline images.
 2. Build distribution packages using those baseline images.
-3. Build Docker images using those packages.
-4. Run basic tests on Docker images.
+
+OCI container images are built and published separately, see ``release/oci``
+and ``.github/workflows/release-oci.yml``.

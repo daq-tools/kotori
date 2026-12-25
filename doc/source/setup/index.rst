@@ -11,9 +11,9 @@ Setup
 Introduction
 ************
 
-Kotori can be installed through a Debian package ¹², by using Docker images
-from Docker Hub, from the Python Package Index (PyPI) or from the Git
-repository.
+Kotori can be installed through a Debian package ¹², by using OCI container
+images from GitHub Container Registry, from the Python Package Index (PyPI) or
+from the Git repository.
 
 For running Kotori in a full configuration, you will need some other
 infrastructure services like Mosquitto_, CrateDB_, InfluxDB_, Grafana_ and optionally

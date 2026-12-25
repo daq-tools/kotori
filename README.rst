@@ -54,13 +54,9 @@ Kotori DAQ
         :target: https://pepy.tech/project/kotori
         :alt: PyPI downloads per month
 
-  .. image:: https://img.shields.io/docker/pulls/daqzilla/kotori.svg?label=docker%20pulls%20(kotori)
-        :target: https://hub.docker.com/r/daqzilla/kotori
-        :alt: Docker image pulls for `kotori` (total)
-
-  .. image:: https://img.shields.io/docker/pulls/daqzilla/kotori-standard.svg?label=docker%20pulls%20(kotori-standard)
-        :target: https://hub.docker.com/r/daqzilla/kotori-standard
-        :alt: Docker image pulls for `kotori-standard` (total)
+  .. image:: https://img.shields.io/badge/ghcr.io-daq--tools%2Fkotori-blue.svg
+        :target: https://github.com/daq-tools/kotori/pkgs/container/kotori
+        :alt: Kotori OCI image
 
 :**Compatibility**:
 

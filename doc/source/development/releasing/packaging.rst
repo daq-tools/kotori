@@ -77,38 +77,22 @@ Build individual packages for Debian and Ubuntu::
 
 
 
-*************
-Docker images
-*************
+**********
+OCI images
+**********
 
+OCI container images are built and published to GitHub Container Registry
+(GHCR) by the ``release-oci.yml`` GitHub Actions workflow. The image is
+available at ``ghcr.io/daq-tools/kotori`` and includes the ``kotori[full]``
+package group.
 
-Authenticate with Docker Hub
-============================
+The workflow publishes images for version tags, pull requests, and nightly
+builds. To build and run the image self-test locally, invoke::
 
-We need to do both::
-
-    # Run ``docker login`` to be able to regularly push images.
-    docker login
-
-    # Set environment variables because the ``manifest-tool`` requires that.
-    export DOCKER_USERNAME=johndoe
-    export DOCKER_PASSWORD=supersecret
-
-
-Build and publish Docker images
-===============================
-
-Invoke::
-
-    make package-docker-images version=0.26.6
-
-Run basic QA checks::
-
-    make package-docker-qa tag=0.26.6
-
-Designate specific version as ``latest``::
-
-    make package-docker-link version=0.26.6 tag=latest
+    compose_file="release/oci/test.yml"
+    docker compose --file "${compose_file}" build
+    docker compose --file "${compose_file}" run --rm sut
+    docker compose --file "${compose_file}" down --volumes --remove-orphans
 
 
 ***************

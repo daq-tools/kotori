@@ -234,8 +234,6 @@ setup(name='kotori',
             'twine<8',
             'keyring<26',
             'invoke<4',
-            'requests<3',
-            'sh<3',
         ],
       },
       entry_points={

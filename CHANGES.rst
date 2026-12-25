@@ -7,6 +7,8 @@ in progress
 ===========
 - Docs: Added the ``sphinx-llm`` Sphinx addon to generate Markdown versions of
   documentation pages and ``llms.txt`` and ``llms-full.txt`` indexes.
+- Packaging: Replaced Docker Hub image builds with OCI image publishing to
+  GitHub Container Registry, using the ``kotori[full]`` package group.
 - Export: Fixed NetCDF export with modern ``pandas`` and ``xarray`` versions.
 - HTTP: Repaired request routing compatibility with Pyramid 2
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format
