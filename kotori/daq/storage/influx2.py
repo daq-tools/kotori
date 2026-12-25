@@ -1,0 +1,304 @@
+# -*- coding: utf-8 -*-
+# (c) 2026 Andreas Motl <andreas@getkotori.org>
+from collections import OrderedDict
+from copy import deepcopy
+from datetime import datetime, timezone
+
+import requests
+from funcy import project
+from munch import Munch
+from twisted.logger import Logger
+from influxdb_client import InfluxDBClient, Point
+from influxdb_client.client.write_api import SYNCHRONOUS
+from influxdb_client.rest import ApiException
+
+from kotori.daq.storage.util import format_chunk
+
+log = Logger()
+
+
+class InfluxDB2Adapter:
+    """
+    Kotori database backend adapter for InfluxDB 2.x.
+
+    InfluxDB 2.x replaces databases with buckets and uses the
+    token/org API. Kotori's ``database`` storage location maps to a bucket.
+    """
+
+    def __init__(self, settings=None, database=None):
+        """
+        Configure connectivity parameters and create InfluxDB client APIs.
+        """
+        settings = deepcopy(settings) or {}
+
+        settings.setdefault("host", "localhost")
+        settings.setdefault("port", "8086")
+        settings["port"] = int(settings["port"])
+
+        # InfluxDB 2.x accepts a complete URL. Also support the classic host/port
+        # settings for convenience and backwards-compatible configuration snippets.
+        if not settings.get("url"):
+            scheme = settings.get("scheme", "http")
+            settings["url"] = f"{scheme}://{settings['host']}:{settings['port']}"
+
+        settings.setdefault("token", "")
+        settings.setdefault("org", "")
+        settings.setdefault("database", database)
+        settings.setdefault("bucket", database)
+        settings.setdefault("timeout", 10000)
+
+        settings["timeout"] = int(float(settings["timeout"]))
+
+        self.__dict__.update(**settings)
+
+        # Bookkeeping for all buckets having been touched already.
+        self.databases_written_once = set()
+
+        # Lazily initialized InfluxDB API facades.
+        self._write_api = None
+        self._query_api = None
+        self._buckets_api = None
+
+        self.host_uri = self.url
+
+        log.info("Storage target is {uri}", uri=self.host_uri)
+
+        self.client = InfluxDBClient(
+            url=self.url,
+            token=self.token,
+            org=self.org or getattr(self, "org_id", None) or None,
+            timeout=self.timeout,
+        )
+        self.influx_client = self.client
+
+    @property
+    def write_api(self):
+        if self._write_api is None:
+            self._write_api = self.client.write_api(write_options=SYNCHRONOUS)
+        return self._write_api
+
+    @write_api.setter
+    def write_api(self, value):
+        self._write_api = value
+
+    @property
+    def query_api(self):
+        if self._query_api is None:
+            self._query_api = self.client.query_api()
+        return self._query_api
+
+    @query_api.setter
+    def query_api(self, value):
+        self._query_api = value
+
+    @property
+    def buckets_api(self):
+        if self._buckets_api is None:
+            self._buckets_api = self.client.buckets_api()
+        return self._buckets_api
+
+    @buckets_api.setter
+    def buckets_api(self, value):
+        self._buckets_api = value
+
+    def close(self):
+        """
+        Close the underlying InfluxDB client.
+        """
+        self.client.close()
+
+    def write(self, meta, data):
+        """
+        Write one reading or a bulk list of readings to InfluxDB.
+
+        Args:
+            meta: Storage metadata with measurement and database information.
+            data: A reading dictionary or a list of reading dictionaries.
+
+        Returns:
+            True if all readings were stored successfully, False otherwise.
+
+        Raises:
+            TypeError: If data is neither a dictionary nor a list.
+            Exception: The first malformed-reading error after attempting
+                all readings in a bulk list.
+        """
+        if isinstance(data, dict):
+            return self.write_single(meta, data)
+        elif isinstance(data, list):
+            results = []
+            first_error = None
+            for item in data:
+                try:
+                    results.append(self.write_single(meta, item))
+                except (AssertionError, TypeError, ValueError, OverflowError) as ex:
+                    # Invalid reading: record the error and continue with the rest.
+                    if first_error is None:
+                        first_error = ex
+                    results.append(False)
+            if first_error is not None:
+                raise first_error
+            return all(results)
+        else:
+            raise TypeError(f"Type of data {type(data)} not accepted")
+
+    def write_single(self, meta, data):
+        """
+        Format ingress data chunk and store it into InfluxDB.
+        """
+        meta_copy = deepcopy(dict(meta))
+        data_copy = deepcopy(data)
+
+        try:
+            chunk = format_chunk(meta, data)
+        except Exception as ex:
+            log.failure(
+                "Could not format chunk (ex={ex_name}: {ex}): data={data}, meta={meta}",
+                ex_name=ex.__class__.__name__,
+                ex=ex,
+                meta=meta_copy,
+                data=data_copy,
+            )
+            raise
+
+        try:
+            return self.write_chunk(meta, chunk)
+
+        except requests.exceptions.ConnectionError as ex:
+            log.failure(
+                "Problem connecting to InfluxDB at {uri}: {ex}", uri=self.host_uri, ex=ex
+            )
+            raise
+
+        except Exception as ex:
+            if self.is_bucket_not_found_error(ex):
+                log.info('Creating bucket "{bucket}"', bucket=meta.database)
+                self.create_bucket(meta.database)
+                # Attempt second write.
+                return self.write_chunk(meta, chunk)
+            raise
+
+    @staticmethod
+    def is_bucket_not_found_error(ex):
+        """
+        Check whether an InfluxDB API error indicates an unknown bucket.
+        """
+        status = getattr(ex, "status", None)
+        body = getattr(ex, "body", None) or str(ex)
+        if isinstance(body, bytes):
+            body = body.decode("utf-8", errors="replace")
+        message = str(body).lower()
+        return status == 404 or ("bucket" in message and "not found" in message)
+
+    def create_bucket(self, bucket_name):
+        """
+        Create a bucket using the configured organization.
+        """
+        org = self.org or getattr(self, "org_id", None)
+        kwargs = {"bucket_name": bucket_name}
+        if org:
+            kwargs["org"] = org
+        try:
+            self.buckets_api.create_bucket(**kwargs)
+        except ApiException as ex:
+            # Ignore concurrent creation attempts.
+            if getattr(ex, "status", None) != 409:
+                raise
+
+    @staticmethod
+    def normalize_timestamp(timestamp, time_precision=None):
+        """
+        Convert numeric epoch timestamps to timezone-aware UTC datetimes.
+        """
+        if not isinstance(timestamp, (int, float)):
+            return timestamp
+
+        factors = {
+            "s": 1000,
+            "ms": 1,
+            "u": 0.001,
+            "n": 0.000001,
+        }
+        precision = time_precision or "ms"
+        if precision not in factors:
+            raise ValueError(f"Unknown timestamp precision: {precision}")
+
+        timestamp_ms = int(timestamp * factors[precision])
+        return datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
+
+    def format_point(self, chunk):
+        """
+        Convert a Kotori data chunk into an InfluxDB ``Point``.
+        """
+        point = Point(chunk["measurement"])
+        for key, value in chunk.get("tags", {}).items():
+            point.tag(str(key), str(value))
+        for key, value in chunk.get("fields", {}).items():
+            point.field(str(key), value)
+        if "time" in chunk:
+            point.time(self.normalize_timestamp(chunk["time"], chunk.get("time_precision")))
+        return point
+
+    def write_chunk(self, meta, chunk):
+        """
+        Write a formatted chunk using the InfluxDB write API.
+        """
+        bucket = meta.database or getattr(self, "database", None) or getattr(self, "bucket", None)
+        point = self.format_point(chunk)
+        self.write_api.write(bucket=bucket, record=point)
+        success = True
+        self.databases_written_once.add(bucket)
+        if success:
+            log.debug("Storage success: {chunk}", chunk=chunk)
+        else:
+            log.error("Storage failed:  {chunk}", chunk=chunk)
+        return success
+
+    def query(self, expression: str, tdata: Munch = None):
+        """
+        Query InfluxDB using Flux and return records in the classic shape.
+        """
+        log.info(f"Database query: {expression}")
+        tables = self.query_api.query(expression)
+        return self.convert_query_result(tables)
+
+    @staticmethod
+    def convert_query_result(tables):
+        """
+        Convert Flux tables into a list of dictionaries with a ``time`` key.
+        """
+        records = []
+        for table in tables or []:
+            table_records = getattr(table, "records", None)
+            if table_records is None:
+                table_records = table if isinstance(table, (list, tuple)) else [table]
+            for record in table_records:
+                values = getattr(record, "values", None)
+                if values is None:
+                    values = dict(record) if hasattr(record, "keys") else {}
+                item = OrderedDict()
+
+                # Time first, to establish column ordering for data exports.
+                time_value = values.get("time", values.get("_time"))
+                if time_value is not None:
+                    item["time"] = time_value
+
+                # Support both pivoted records and default long-format Flux records.
+                if "_field" in values:
+                    item[values["_field"]] = values.get("_value")
+
+                for key, value in values.items():
+                    if key in ("result", "table", "time", "_time", "_start", "_stop", "_field", "_value"):
+                        continue
+                    if key.startswith("_"):
+                        continue
+                    item[key] = value
+                records.append(item)
+        return records
+
+    @staticmethod
+    def get_tags(data):
+        """
+        Derive tags from topology information.
+        """
+        return project(data, ["gateway", "node"])

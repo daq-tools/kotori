@@ -26,12 +26,18 @@ class DataFrameQuery:
         # Get a database adapter object.
         # TODO: Support multiple databases at the same time.
         # TODO: Pool adapter instances, keyed by database.
-        from kotori.daq.model import TimeseriesDatabaseType, get_database_type
+        from kotori.daq.model import TimeseriesDatabaseType, get_database_type, get_influxdb_settings
         dbtype = get_database_type(self.settings, scheme=self.scheme)
         if dbtype is TimeseriesDatabaseType.INFLUXDB1:
             from kotori.daq.storage.influx import InfluxDBAdapter
             database = InfluxDBAdapter(
                 settings=self.settings.get("influxdb"),
+                database=bucket.tdata.database,
+            )
+        elif dbtype is TimeseriesDatabaseType.INFLUXDB2:
+            from kotori.daq.storage.influx2 import InfluxDB2Adapter
+            database = InfluxDB2Adapter(
+                settings=get_influxdb_settings(self.settings, dbtype),
                 database=bucket.tdata.database,
             )
         elif dbtype is TimeseriesDatabaseType.CRATEDB:

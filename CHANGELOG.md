@@ -15,6 +15,7 @@
   with white-label products by Ambient Weather, Ecowitt, and Froggit.
   Configure it to output data in the "metric" unit system by default.
 - CrateDB: Add support for data acquisition and data export
+- InfluxDB: Add support for data acquisition and data export with InfluxDB 2.x
 
 ### Breaking changes
 
