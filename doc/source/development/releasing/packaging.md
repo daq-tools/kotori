@@ -87,8 +87,9 @@ OCI container images are built and published to GitHub Container Registry
 available at `ghcr.io/daq-tools/kotori` and includes the `kotori[full]`
 package group.
 
-The workflow publishes images for version tags, pull requests, and nightly
-builds. To build and run the image self-test locally, invoke:
+The workflow publishes images for version tags, pull requests, branch builds
+from manual workflow runs, and nightly builds. To build and run the image
+self-test locally, invoke:
 
 ```
 compose_file="release/oci/test.yml"
@@ -96,6 +97,10 @@ docker compose --file "${compose_file}" build
 docker compose --file "${compose_file}" run --rm sut
 docker compose --file "${compose_file}" down --volumes --remove-orphans
 ```
+
+Local OCI image builds require a regular Git clone. In a Git worktree, `.git`
+is a pointer to a path outside the Docker build context, so `versioningit`
+cannot determine the package version during the image build.
 
 ## Troubleshooting
 

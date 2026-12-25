@@ -93,6 +93,7 @@ jobs:
           # Generate OCI image tags based on the following events/attributes
           tags: |
             type=schedule,pattern=nightly
+            type=ref,event=branch
             type=ref,event=pr
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
