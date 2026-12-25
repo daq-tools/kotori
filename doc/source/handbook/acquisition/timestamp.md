@@ -7,13 +7,27 @@
 
 Timestamped readings can be submitted in different formats using the data field `time`.
 
-| Example | Description |
-| --- | --- |
-| 2016-12-07T17:30:15.842428Z | Human readable timestamp in [ISO 8601] format, UTC |
-| 2016-12-07T18:30:15+0100 | Human readable timestamp, also [ISO 8601], with UTC offset |
-| 2016-12-07T18:30:15 CET | [ISO 8601] with custom timezone offset: Central European Time (CET). |
-| 2016-12-07T18:30:15 | [ISO 8601] without timezone. Assume UTC if no timezone is given. Use an explicit timezone offset, like `CET` or `CEST`, to submit timestamps in local time. |
-| 1481131815000000000<br>1481131815000000<br>1481131815000<br>1481131815 | [Unix time] in nano-, micro- milli-, or whole seconds. |
+:::{list-table} Supported timestamp formats
+:widths: 30 50
+:header-rows: 1
+:class: table-generous
+
+* - Example
+  - Description
+* - 2016-12-07T17:30:15.842428Z
+  - Human readable timestamp in [ISO 8601] format, UTC
+* - 2016-12-07T18:30:15+0100
+  - Human readable timestamp, also [ISO 8601], with UTC offset
+* - 2016-12-07T18:30:15 CET
+  - [ISO 8601] with custom timezone offset: Central European Time (CET).
+* - 2016-12-07T18:30:15
+  - [ISO 8601] without timezone.
+    Assume UTC if no timezone is given.
+    Use an explicit timezone offset, like `CET` or `CEST`,
+    to submit timestamps in local time.
+* - 1481131815000000000<br>1481131815000000<br>1481131815000<br>1481131815
+  - [Unix time] in nano-, micro- milli-, or whole seconds.
+:::
 
 :::{note}
 - Use <http://www.epochconverter.com/> for converting epoch to human readable date and vice versa.

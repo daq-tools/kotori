@@ -51,15 +51,24 @@ readings as GET query parameters, are not decoded directly.
 
 Use these settings on the gateway:
 
-**Gateway settings**
+:::{list-table} Gateway settings
+:widths: 30 70
+:header-rows: 1
+:class: table-generous
 
-| Setting | Value |
-| --- | --- |
-| **Protocol** | Ecowitt (customized) |
-| **Server / Host** | `daq.example.org` |
-| **Path** | `/api/<channel>/data` |
-| **Port** | `443` for HTTPS or `80` for HTTP |
-| **Upload interval** | `60` seconds, or any other interval |
+* - Setting
+  - Value
+* - **Protocol**
+  - Ecowitt (customized)
+* - **Server / Host**
+  - `daq.example.org`
+* - **Path**
+  - `/api/<channel>/data`
+* - **Port**
+  - `443` for HTTPS or `80` for HTTP
+* - **Upload interval**
+  - `60` seconds, or any other interval
+:::
 
 By example, for the channel `mqttkit-1/testdrive/area-42/node-1`, enter:
 

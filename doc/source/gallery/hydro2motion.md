@@ -96,41 +96,44 @@ Fuel cell schematics
 :::
 
 :::{container} align-right
-**Ethernet Packet out (Typ 1), 2013-10-25**
+```{csv-table} Ethernet Packet out (Typ 1), 2013-10-25
+:header: Offset, Size, Variable, Transfer, Unit
+:widths: 5, 5, 10, 10, 10
+:delim: ;
 
-| Offset | Size | Variable | Transfer | Unit |
-| --- | --- | --- | --- | --- |
-| 1 | 2 | MSG ID | 1-9 |  |
-| 3 | 6 | V FC | 0 - 40000 | mV |
-| 9 | 6 | V CAP | 0 - 40000 | mV |
-| 15 | 6 | A to Eng | 0 - 16000 | mA |
-| 21 | 6 | A to CAP | 0 - 16000 | mA |
-| 27 | 4 | T Air in | 0 - 500 | °C*10 |
-| 31 | 4 | T Air out | 0 - 900 | °C*10 |
-| 35 | 4 | T FC H2O out | 0 - 800 | °C*10 |
-| 39 | 5 | Water in | 0 - 999 | mg/l (luft) |
-| 44 | 5 | Water out | 0 - 999 | mg/l (luft) |
-| 49 | 2 | Master SW | 0/1 | Hauptschalter |
-| 51 | 2 | CAP Down SW | 0/1 | Ladeabsenkung |
-| 53 | 2 | Drive SW | 0/1 | Fahrschalter |
-| 55 | 2 | FC state | 0/1 | Zellenzustand |
-| 57 | 2 | Mosfet state | 0/1 | Mosfetzustand |
-| 59 | 2 | Safty state | 0/1 | Sicherheitskreis |
-| 61 | 4 | Air Pump load | 0 - 100 | % |
-| 65 | 4 | Mosfet load | 0 - 100 | % |
-| 69 | 4 | Water Pump | 0 - 100 | % |
-| 73 | 4 | Fan load | 0 - 100 | % |
-| 77 | 5 | Acc X | +- 999 | mg |
-| 82 | 5 | Acc Y | +- 999 | mg |
-| 87 | 5 | Acc Z | +- 999 | mg |
-| 92 | 5 | Stearing angle | +- 200 | °*10 |
-| 97 | 9 | GPS x | +- 6999999 | m |
-| 106 | 9 | GPS y | +- 6999999 | m |
-| 115 | 9 | GPS z | +- 6999999 | m |
-| 124 | 4 | GPS Speed | 0-200 | m/s * 10 |
-| 128 | 4 | V Safty | 0-200 | V*10 |
-| 132 | 4 | H2 Level | 0-150 | % |
-| 136 | 5 | Eng. RPM | 0-9999 | 1/min |
+1;2;MSG ID;1-9;
+3;6;V FC;0 - 40000;mV
+9;6;V CAP;0 - 40000;mV
+15;6;A to Eng;0 - 16000;mA
+21;6;A to CAP;0 - 16000;mA
+27;4;T Air in;0 - 500;°C*10
+31;4;T Air out;0 - 900;°C*10
+35;4;T FC H2O out;0 - 800;°C*10
+39;5;Water in;0 - 999;mg/l (luft)
+44;5;Water out;0 - 999;mg/l (luft)
+49;2;Master SW;0/1;Hauptschalter
+51;2;CAP Down SW;0/1;Ladeabsenkung
+53;2;Drive SW;0/1;Fahrschalter
+55;2;FC state;0/1;Zellenzustand
+57;2;Mosfet state;0/1;Mosfetzustand
+59;2;Safty state;0/1;Sicherheitskreis
+61;4;Air Pump load;0 - 100;%
+65;4;Mosfet load;0 - 100;%
+69;4;Water Pump;0 - 100;%
+73;4;Fan load;0 - 100;%
+77;5;Acc X;+- 999;mg
+82;5;Acc Y;+- 999;mg
+87;5;Acc Z;+- 999;mg
+92;5;Stearing angle;+- 200;°*10
+97;9;GPS x;+- 6999999;m
+106;9;GPS y;+- 6999999;m
+115;9;GPS z;+- 6999999;m
+124;4;GPS Speed;0-200;m/s * 10
+128;4;V Safty;0-200;V*10
+132;4;H2 Level;0-150;%
+136;5;Eng. RPM;0-9999;1/min
+```
+
 :::
 
 {{ clearfix }}
