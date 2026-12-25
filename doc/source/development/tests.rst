@@ -32,7 +32,7 @@ Install some needed packages::
 Foundation services
 ===================
 
-The test suite will assume running instances of Mosquitto, CrateDB, InfluxDB, MongoDB
+The test suite will assume running instances of Mosquitto, CrateDB or InfluxDB, MongoDB
 and Grafana and fire up an in-process instance of Kotori to complement these. Please
 have a look at :ref:`setup-docker` in order to get the complementing services
 up and running in a quick and ad hoc manner.
