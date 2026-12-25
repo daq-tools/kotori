@@ -87,7 +87,10 @@ Create an application user with a password, and grant the required privileges::
 
     CREATE USER kotori WITH (password = 'secret');
 
-Use these credentials when connecting Kotori to CrateDB.
+Use these credentials when connecting Kotori to CrateDB. If an existing Grafana
+CrateDB data source still uses the default ``crate`` user or old credentials, update
+it to use the application credentials as well; Kotori does not update existing data
+sources automatically.
 
 Restart CrateDB so the authentication configuration takes effect::
 
