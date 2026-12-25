@@ -4,12 +4,13 @@ from setuptools import setup, find_packages
 from versioningit import get_cmdclasses
 
 here = os.path.abspath(os.path.dirname(__file__))
-README = open(os.path.join(here, 'README.rst')).read()
+README = open(os.path.join(here, 'README.md')).read()
 
 setup(name='kotori',
       cmdclass=get_cmdclasses(),
       description='Kotori is a data acquisition, processing and graphing toolkit for humans',
       long_description=README,
+      long_description_content_type='text/markdown',
       license="AGPL 3, EUPL 1.2",
       python_requires='>=3.8',
       classifiers=[
