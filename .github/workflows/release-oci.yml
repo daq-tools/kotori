@@ -17,11 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  # Permit pushing to GHCR.
   contents: read
-  packages: write
-  # Enable signed provenance/attestations.
-  id-token: write
 
 # Cancel in-progress jobs when pushing to the same branch.
 concurrency:
@@ -76,6 +72,12 @@ jobs:
   build-and-publish:
     needs: build-and-test
     runs-on: ubuntu-latest
+    permissions:
+      # Permit pushing to GHCR.
+      contents: read
+      packages: write
+      # Enable signed provenance/attestations.
+      id-token: write
 
     steps:
       - name: Acquire sources

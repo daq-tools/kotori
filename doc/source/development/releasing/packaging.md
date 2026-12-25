@@ -84,12 +84,14 @@ make package-debian flavor=standard dist=buster arch=arm32v7 version=0.26.6
 
 OCI container images are built and published to GitHub Container Registry
 (GHCR) by the `release-oci.yml` GitHub Actions workflow. The image is
-available at `ghcr.io/daq-tools/kotori` and includes the `kotori[full]`
+available at `ghcr.io/daq-tools/kotori:latest` and includes the `kotori[full]`
 package group.
 
 The workflow publishes images for version tags, pull requests, branch builds
-from manual workflow runs, and nightly builds. To build and run the image
-self-test locally, invoke:
+from manual workflow runs, and nightly builds. Release tags publish the version,
+`<major>.<minor>`, and `latest` tags. Publishing is skipped for Dependabot runs
+and pull requests from forks. To build and run the image self-test locally,
+invoke:
 
 ```
 compose_file="release/oci/test.yml"
