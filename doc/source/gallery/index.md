@@ -44,9 +44,6 @@ hiveeyes
 luftdaten.info/index
 weewx
 lst
-firmware
-gps-logger-for-android
-ilaundry
 ```
 
 ______________________________________________________________________
