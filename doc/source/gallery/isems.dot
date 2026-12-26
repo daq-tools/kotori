@@ -1,0 +1,29 @@
+// ISEMS system overview
+digraph isems {
+
+    // Options
+    rankdir=LR;
+    ranksep=0.5;
+
+    // Style
+    node [shape="box", fontname="Verdana"];
+    edge [fontname="Verdana"];
+
+    // Graph nodes represent system components
+    "solar"         [label="Solar module"];
+    "openmppt"      [label="OpenMPPT\ncharge controller"];
+    "esp32"         [label="ESP32\nISEMS firmware"];
+    "kotori"        [label="Kotori"];
+    {rank=same; "influxdb"; "grafana"; }
+    "influxdb"      [label="InfluxDB"];
+    "grafana"       [label="Grafana"];
+
+    // Graph edges represent communication paths
+    "solar"         -> "openmppt";
+    "openmppt"      -> "esp32"          [label="serial"];
+    "esp32"         -> "kotori"         [label="MQTT/HTTP\nJSON"];
+    "kotori"        -> "influxdb";
+    "kotori"        -> "grafana";
+    "influxdb"      -> "grafana";
+
+}

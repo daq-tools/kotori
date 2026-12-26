@@ -183,6 +183,35 @@ Many users are running it on the Raspberry Pi.
 
 ______________________________________________________________________
 
+## ISEMS
+
+::::{container} pull-left
+
+:::{figure} https://www.isems.de/images/freifunk-mast-thf-klein.jpg
+:alt: ISEMS mobile solar node
+:target: https://www.isems.de/
+:width: 425px
+:::
+::::
+
+::::{container} pull-right width-60
+
+:::{container} text-larger legroom-sm
+ISEMS is the Independent Solar Energy Mesh System for operating
+energy-autonomous solar routers in community mesh networks. It combines the
+open-hardware Freifunk OpenMPPT solar charge controller with ESP32 telemetry
+nodes that submit operating data to Kotori over MQTT or HTTP.
+:::
+
+:::{container} btn-outline text-x-large
+{ref}`Read more... <vendor-isems>`
+:::
+::::
+
+{{ clearfix }}
+
+______________________________________________________________________
+
 ## LST Mbed Binary
 
 ::::{container} pull-left
