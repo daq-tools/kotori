@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+(kotori-0-30-0)=
+
+## 2026-12-26 0.30.0
+
 ### Added
 
 - **CrateDB:** Added support for data acquisition and data export.
