@@ -43,7 +43,9 @@ openhive
 hiveeyes
 luftdaten.info/index
 weewx
+isems
 lst
+mpp-solar
 ```
 
 ______________________________________________________________________
