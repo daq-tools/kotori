@@ -122,6 +122,8 @@ setup(name='kotori',
       extras_require={
 
         'full': ['kotori[daq,daq-fineoffset,daq-geospatial,export,scientific,firmware]'],
+        'standard': ['kotori[daq,daq-fineoffset,daq-geospatial,export]'],
+        'minimal': ['kotori[daq]'],
 
         'daq': [
             'crash<1',
@@ -233,8 +235,6 @@ setup(name='kotori',
             'twine<8',
             'keyring<26',
             'invoke<4',
-            'requests<3',
-            'sh<3',
         ],
       },
       entry_points={

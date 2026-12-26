@@ -80,40 +80,32 @@ make package-debian flavor=standard dist=stretch arch=arm32v7 version=0.26.6
 make package-debian flavor=standard dist=buster arch=arm32v7 version=0.26.6
 ```
 
-## Docker images
+## OCI images
 
-### Authenticate with Docker Hub
+OCI container images are built and published to GitHub Container Registry
+(GHCR) by the `release-oci.yml` GitHub Actions workflow. The image is
+available at `ghcr.io/daq-tools/kotori:latest` and includes the `kotori[full]`
+package group.
 
-We need to do both:
-
-```
-# Run ``docker login`` to be able to regularly push images.
-docker login
-
-# Set environment variables because the ``manifest-tool`` requires that.
-export DOCKER_USERNAME=johndoe
-export DOCKER_PASSWORD=supersecret
-```
-
-### Build and publish Docker images
-
-Invoke:
+The workflow publishes images for version tags, pull requests, branch builds
+from manual workflow runs, and nightly builds. Release tags publish the version,
+`<major>.<minor>`, and `latest` tags. Manual branch runs publish `branch-<name>`
+tags; invalid tag characters are replaced with `-`, so a run on `feature/api`
+publishes `branch-feature-api`. Runs on the default branch and scheduled runs
+also update `latest`, which may therefore contain unreleased changes. Scheduled
+runs publish `nightly` as well. Publishing is skipped for Dependabot runs and
+pull requests from forks. To build and run the image self-test locally, invoke:
 
 ```
-make package-docker-images version=0.26.6
+compose_file="release/oci/test.yml"
+docker compose --file "${compose_file}" build
+docker compose --file "${compose_file}" run --rm sut
+docker compose --file "${compose_file}" down --volumes --remove-orphans
 ```
 
-Run basic QA checks:
-
-```
-make package-docker-qa tag=0.26.6
-```
-
-Designate specific version as `latest`:
-
-```
-make package-docker-link version=0.26.6 tag=latest
-```
+Local OCI image builds require a regular Git clone. In a Git worktree, `.git`
+is a pointer to a path outside the Docker build context, so `versioningit`
+cannot determine the package version during the image build.
 
 ## Troubleshooting
 

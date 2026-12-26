@@ -1,5 +1,5 @@
 from invoke import Collection
 
-from . import docker, environment, ospackage
+from . import environment, ospackage
 
-namespace = Collection(environment, ospackage, docker)
+namespace = Collection(environment, ospackage)

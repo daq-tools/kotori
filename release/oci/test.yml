@@ -1,0 +1,8 @@
+services:
+  sut:
+    build:
+      context: ../..
+      dockerfile: release/oci/Dockerfile
+    # The image's entrypoint is `kotori`, so replace it rather than
+    # passing the script to it as a subcommand.
+    entrypoint: selftest.sh

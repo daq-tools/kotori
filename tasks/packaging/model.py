@@ -122,13 +122,3 @@ class PackageRecipe:
 
     # List of package flavors, e.g. minimal, standard, full.
     flavors: List[str]
-
-
-@dataclasses.dataclass
-class DockerImageRecipe:
-    enabled: bool
-    architecture: str
-    flavors: List[str]
-    base_distribution: str
-    base_image: str
-    platform: str
