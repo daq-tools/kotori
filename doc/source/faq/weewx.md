@@ -19,6 +19,89 @@ Is it through HTTP GET requests? What does Kotori do to the JSON that comes from
   [InfluxDB] accordingly. I don't want to publish again data into the broker like outlined within
   [MQTT data acquisition](https://getkotori.org/docs/handbook/acquisition/protocol/mqtt.html).
 
+(weewx-field-reference)=
+
+## Field reference
+
+WeeWX already adapts station hardware and calculates derived observations.
+Kotori ingests the JSON loop packets it publishes over MQTT as-is, so a separate
+station decoder is not required.
+
+WeeWX field names combine an observation name with a unit suffix added by the
+MQTT plugin, for example `outTemp_C`, `windSpeed_kph`, or `pressure_mbar`.
+`usUnits` identifies the WeeWX unit system (`1` = US customary, `16` = METRIC,
+`17` = METRICWX), and `dateTime` is the observation time as Unix epoch seconds.
+
+Most observation names are self-explanatory or documented by WeeWX. The
+following table explains fields that are less obvious, or specific to Davis
+Vantage stations.
+
+:::{list-table} Selected WeeWX / Davis Vantage fields
+:widths: 35 65
+:header-rows: 1
+:class: table-generous
+
+* - Field
+  - Description
+* - `usUnits`
+  - Unit system code: `1` = US customary, `16` = METRIC, `17` = METRICWX.
+* - `dateTime`
+  - Observation time as Unix epoch seconds.
+* - `interval_minute`
+  - Archive/reporting interval in minutes.
+* - `barometer_mbar`, `pressure_mbar`, `altimeter_mbar`
+  - `barometer` is pressure reduced to sea level, `pressure` is raw station
+    pressure at console altitude, and `altimeter` is the altimeter setting based
+    on the standard atmosphere.
+* - `outTemp_C`, `inTemp_C`, `outHumidity`, `inHumidity`
+  - Outside/inside temperature and relative humidity.
+* - `dewpoint_C`, `inDewpoint`, `windchill_C`, `heatindex_C`, `appTemp_C`, `humidex_C`
+  - Calculated thermal comfort values: dew point, wind chill, heat index,
+    apparent temperature, and humidex.
+* - `windSpeed_kph`, `windSpeed10_kph`, `windGust_kph`
+  - Current wind speed, 10-minute average wind speed, and wind gust speed.
+* - `windDir`, `windGustDir`
+  - Wind and gust direction in degrees.
+* - `windrun_km`
+  - Wind run: the distance traveled by air passing the station since midnight.
+* - `cloudbase_meter`
+  - Estimated cloud base altitude.
+* - `rain_cm`, `rainRate_cm_per_hour`
+  - Rain since the previous packet and current rain rate.
+* - `hourRain_cm`, `dayRain_cm`, `rain24_cm`, `monthRain_cm`, `yearRain_cm`, `stormRain_cm`
+  - Rainfall accumulators for the hour, day, 24 hours, month, year, and current
+    storm event.
+* - `stormStart`
+  - Unix timestamp when the current storm/rain event started.
+* - `ET_cm`, `dayET`, `monthET`, `yearET`
+  - Evapotranspiration (ET) for the current record, day, month, and year.
+* - `radiation_Wpm2`, `UV`
+  - Solar radiation in W/m² and UV index.
+* - `highRadiation`, `highUV`, `highOutTemp`, `lowOutTemp`
+  - High/low values recorded during the current archive period.
+* - `leafTemp1_C`, `leafWet4`, `watertemp`
+  - Leaf temperature, leaf wetness count (0 = dry, 15 = wet), and water
+    temperature.
+* - `consBatteryVoltage_volt`, `txBatteryStatus`
+  - Console battery voltage and transmitter battery status bitfield (`0` means
+    no transmitter battery alarm is active).
+* - `rxCheckPercent`
+  - Reception quality: percentage of expected radio packets received.
+* - `forecastIcon`
+  - Encoded Davis forecast icon bitfield. Examples: `8` = mostly clear/sunny,
+    `6` = partly cloudy, `2` = mostly cloudy, `3` = rain within 12 hours,
+    `18` = snow within 12 hours.
+* - `forecastRule`
+  - Davis forecast rule number used to select the console's forecast message.
+* - `trendIcon`
+  - Barometer trend indicator reported by the station driver.
+* - `sunrise`, `sunset`
+  - Unix timestamps for sunrise and sunset.
+* - `insideAlarm`, `rainAlarm`, `outsideAlarm1`, `outsideAlarm2`, `extraAlarm1`–`extraAlarm8`, `soilLeafAlarm1`–`soilLeafAlarm4`
+  - Bitfields for currently active console alarms. `0` means no alarm is active;
+    set bits identify triggered alarm thresholds.
+:::
+
 ______________________________________________________________________
 
 ## Data ingest using MQTT
@@ -151,3 +234,5 @@ Feel free to ask for more specific things which might still be unclear.
 - <https://community.hiveeyes.org/t/how-do-measurements-flow-from-mqtt-to-grafana/729>
 - <https://github.com/daq-tools/kotori/issues/12>
 - <https://github.com/daq-tools/kotori/issues/13>
+- <https://weewx.com/docs/latest/hardware/vantage>
+- <https://weewx.com/docs/latest/reference/units>
