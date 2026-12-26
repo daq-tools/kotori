@@ -9,8 +9,6 @@ orphan: true
 
 # MPP-Solar
 
-______________________________________________________________________
-
 ## About
 
 [MPP-Solar] manufactures off-grid solar inverter/chargers and solar charge
