@@ -34,6 +34,21 @@ myst:
 
 Some example scenarios where the system has been and is used for data acquisition and -visualization.
 
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+hydro2motion
+openhive
+hiveeyes
+luftdaten.info/index
+weewx
+lst
+firmware
+gps-logger-for-android
+ilaundry
+```
+
 ______________________________________________________________________
 
 ## Hydro2Motion
