@@ -164,7 +164,7 @@ Install Kotori with the DAQ and export extras:
 pip install --user 'kotori[daq,export]'
 ```
 
-Activate the [isems.ini] example configuration:
+Activate the [etc/examples/vendors/isems.ini] example configuration:
 
 ```
 ln -sr /etc/kotori/examples/vendors/isems.ini /etc/kotori/apps-available/
@@ -204,7 +204,7 @@ http POST https://daq.example.org/api/isems/testdrive/foobar/node-1/data \
 [independent solar energy mesh system]: https://www.isems.de/en/
 [isems]: https://www.isems.de/
 [isems-esp32]: https://github.com/ISEMS/ISEMS-ESP32
-[isems.ini]: https://github.com/daq-tools/kotori/blob/main/etc/examples/vendors/isems.ini
+[etc/examples/vendors/isems.ini]: https://github.com/daq-tools/kotori/blob/main/etc/examples/vendors/isems.ini
 [openmppt operators manual]: http://elektrad.info/download/APC-FF-ESP32-OpenMPPT/FF-ESP32-OpenMPPT-OpenMPPT-HP-Manual-v1.3-12-21-2022.pdf
 [status code]: https://www.isems.de/documentation/codes
 [telemetry implementation]: https://github.com/ISEMS/ISEMS-ESP32/blob/master/LUA/ff-esp32-openmppt/telemetry.lua
