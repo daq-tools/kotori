@@ -1,9 +1,15 @@
+---
+orphan: true
+---
+
 ```{include} ../_resources.md
 ```
 
 (vendor-mpp-solar)=
 
 # MPP-Solar
+
+______________________________________________________________________
 
 ## About
 
