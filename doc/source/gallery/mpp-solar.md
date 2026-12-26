@@ -181,7 +181,7 @@ Install Kotori with the DAQ and export extras:
 pip install --user 'kotori[daq,export]'
 ```
 
-Activate the [mpp-solar.ini] example configuration:
+Activate the [etc/examples/vendors/mpp-solar.ini] example configuration:
 
 ```
 ln -sr /etc/kotori/examples/vendors/mpp-solar.ini /etc/kotori/apps-available/
@@ -235,6 +235,6 @@ inverters or BMS devices. See the [mpp-solar usage documentation] for details.
 [@jblance]: https://github.com/jblance
 [`mpp-solar` library]: https://github.com/jblance/mpp-solar
 [`mpp-solar` package]: https://pypi.org/project/mppsolar/
-[mpp-solar.ini]: https://github.com/daq-tools/kotori/blob/main/etc/examples/vendors/mpp-solar.ini
+[etc/examples/vendors/mpp-solar.ini]: https://github.com/daq-tools/kotori/blob/main/etc/examples/vendors/mpp-solar.ini
 [mpp-solar usage documentation]: https://github.com/jblance/mpp-solar/blob/master/docs/usage.md
 [mpp-solar]: https://www.mppsolar.com/
