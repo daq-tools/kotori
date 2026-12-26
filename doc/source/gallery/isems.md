@@ -9,8 +9,6 @@ orphan: true
 
 # ISEMS
 
-______________________________________________________________________
-
 ## About
 
 [ISEMS] is the [Independent Solar Energy Mesh System], a software solution for
