@@ -89,10 +89,12 @@ package group.
 
 The workflow publishes images for version tags, pull requests, branch builds
 from manual workflow runs, and nightly builds. Release tags publish the version,
-`<major>.<minor>`, and `latest` tags, manual branch runs publish
-`branch-<name>`, and scheduled runs publish `nightly`. Publishing is skipped for
-Dependabot runs and pull requests from forks. To build and run the image
-self-test locally, invoke:
+`<major>.<minor>`, and `latest` tags. Manual branch runs publish `branch-<name>`
+tags; invalid tag characters are replaced with `-`, so a run on `feature/api`
+publishes `branch-feature-api`. Runs on the default branch and scheduled runs
+also update `latest`, which may therefore contain unreleased changes. Scheduled
+runs publish `nightly` as well. Publishing is skipped for Dependabot runs and
+pull requests from forks. To build and run the image self-test locally, invoke:
 
 ```
 compose_file="release/oci/test.yml"
