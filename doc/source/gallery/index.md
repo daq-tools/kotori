@@ -34,13 +34,6 @@ myst:
 
 Some example scenarios where the system has been and is used for data acquisition and -visualization.
 
-```{toctree}
-:hidden:
-:maxdepth: 1
-
-isems
-```
-
 ______________________________________________________________________
 
 ## Hydro2Motion
