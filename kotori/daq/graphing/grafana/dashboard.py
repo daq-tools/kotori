@@ -382,7 +382,7 @@ class GrafanaDashboard(object):
 
         if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
             target_template = 'grafana-target-cratedb.json'
-        elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
+        elif self.model.database_type in (TimeseriesDatabaseType.INFLUXDB1, TimeseriesDatabaseType.MONSTERDB):
             target_template = 'grafana-target-influxdb1.json'
         else:
             raise ValueError(f"Unknown database type: {self.model.database_type}")

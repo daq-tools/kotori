@@ -16,6 +16,7 @@ with Kotori. Adding more adapters is possible.
 
 cratedb
 influxdb
+monsterdb
 mongodb
 ```
 
@@ -78,6 +79,35 @@ for monitoring and alerting purposes, and visualization and exploration features
 {bdg-success-line}`ilp` {bdg-success-line}`influxql` {bdg-success-line}`flux` 
 
 {bdg-secondary-line}`amd64` {bdg-secondary-line}`arm64`
+:::
+::::
+:::::
+
+
+:::::{grid-item-card}
+::::{grid} 2
+:margin: 0
+:padding: 0
+
+:::{grid-item}
+:columns: 8
+#### [](#database-monsterdb)
+
+MonsterDB is a Rust database for time-series data, SQL, and JSON. It ingests
+sensor data via Influx Line Protocol, stores compressed Apache Parquet files,
+and supports InfluxQL, SQL, and PromQL queries.
+
+<small>
+<strong>Categories:</strong> time series database, multi-modal database
+</small>
+:::
+:::{grid-item}
+:columns: 4
+{bdg-primary-line}`eth` {bdg-primary-line}`wifi` {bdg-primary-line}`http` {bdg-primary-line}`postgresql`
+
+{bdg-success-line}`ilp` {bdg-success-line}`influxql` {bdg-success-line}`sql` {bdg-success-line}`promql`
+
+{bdg-secondary-line}`amd64` {bdg-secondary-line}`windows`
 :::
 ::::
 :::::

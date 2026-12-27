@@ -6,6 +6,7 @@ from enum import Enum
 class TimeseriesDatabaseType(Enum):
     CRATEDB = "cratedb"
     INFLUXDB1 = "influxdb"
+    MONSTERDB = "monsterdb"
 
 
 def get_database_type(settings, scheme=None):
@@ -16,6 +17,7 @@ def get_database_type(settings, scheme=None):
     types = {
         "influxdb": TimeseriesDatabaseType.INFLUXDB1,
         "cratedb": TimeseriesDatabaseType.CRATEDB,
+        "monsterdb": TimeseriesDatabaseType.MONSTERDB,
     }
     if scheme in types:
         if scheme not in settings:
@@ -25,4 +27,6 @@ def get_database_type(settings, scheme=None):
         return TimeseriesDatabaseType.INFLUXDB1
     if "cratedb" in settings:
         return TimeseriesDatabaseType.CRATEDB
+    if "monsterdb" in settings:
+        return TimeseriesDatabaseType.MONSTERDB
     return None
