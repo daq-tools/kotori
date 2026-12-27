@@ -386,6 +386,8 @@ class GrafanaDashboard(object):
             target_template = 'grafana-target-influxdb1.json'
         elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
             target_template = 'grafana-target-influxdb2.json'
+        elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB3:
+            target_template = 'grafana-target-influxdb3.json'
         else:
             raise ValueError(f"Unknown database type: {self.model.database_type}")
 
@@ -444,6 +446,19 @@ class GrafanaDashboard(object):
                 measurement=measurement,
                 fieldname='title',
             )
+            return {
+                'datasource': datasource,
+                'enable': True,
+                'iconColor': 'rgba(255, 96, 96, 1)',
+                'name': self.get_annotation_name(measurement),
+                'query': query,
+                'titleColumn': 'title',
+                'textColumn': 'text',
+                'tagsColumn': 'tags',
+            }
+        if self.model.database_type is TimeseriesDatabaseType.INFLUXDB3:
+            from kotori.io.protocol.influx3 import build_sql_annotation_query
+            query = build_sql_annotation_query(measurement=measurement)
             return {
                 'datasource': datasource,
                 'enable': True,
@@ -534,6 +549,15 @@ class GrafanaDashboard(object):
             from kotori.io.protocol.influx2 import build_flux_dashboard_query
             query = build_flux_dashboard_query(
                 bucket=self.model.database_name,
+                measurement=measurement,
+                fieldname=fieldname,
+                tags=panel.get('tags', {}),
+            )
+            data_target['query'] = query
+            data_target['query_json'] = json.dumps(query)
+        elif self.model.database_type is TimeseriesDatabaseType.INFLUXDB3:
+            from kotori.io.protocol.influx3 import build_sql_dashboard_query
+            query = build_sql_dashboard_query(
                 measurement=measurement,
                 fieldname=fieldname,
                 tags=panel.get('tags', {}),

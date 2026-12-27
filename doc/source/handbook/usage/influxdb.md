@@ -24,6 +24,21 @@ org   = your-organization
 Kotori creates missing buckets on write when the token permits it. Data export
 uses Flux queries, see {ref}`database-influxdb`.
 
+## InfluxDB 3.x
+
+Run InfluxDB 3 Core on its default HTTP port `8181` and create a database token,
+or start it with `--without-auth` for a local evaluation setup. Configure Kotori
+with the connection details:
+
+```ini
+[influxdb3]
+url   = http://localhost:8181
+token = your-database-token
+```
+
+Writes create missing databases and tables automatically. Data export uses SQL
+queries, see {ref}`database-influxdb`.
+
 ## Query language
 
 InfluxDB 1.x supports both the [Influx Query Language (InfluxQL)] and the [Flux data

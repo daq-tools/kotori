@@ -116,6 +116,10 @@ class GrafanaWrapper:
             database = self.settings.influxdb2_database
             databases = getattr(self.settings, "influxdb2_databases", [])
             dashboards = self.settings.grafana3_dashboards
+        elif dbtype is TimeseriesDatabaseType.INFLUXDB3:
+            database = self.settings.influxdb3_database
+            databases = getattr(self.settings, "influxdb3_databases", [])
+            dashboards = self.settings.grafana4_dashboards
         else:
             raise ValueError(f"Unknown database type: {dbtype}")
 
@@ -378,6 +382,121 @@ class InfluxDB2Wrapper:
             except InfluxDB2ApiException as ex:
                 if getattr(ex, "status", None) != 404:
                     raise
+
+        return reset_measurement
+
+
+class InfluxDB3Wrapper:
+    """
+    Utilities for testing with InfluxDB 3.x.
+    """
+
+    def __init__(self, database, measurement, url='http://localhost:8183', token=''):
+        self.database = database
+        self.measurement = measurement
+        self.url = url.rstrip('/')
+        self.token = token
+        self.session = requests.Session()
+        if token:
+            self.session.headers['Authorization'] = f'Bearer {token}'
+
+    def query(self):
+        """
+        Query InfluxDB 3.x with SQL and return records in the classic shape.
+        """
+        logger.info('InfluxDB 3.x: Querying database')
+        response = self.session.get(
+            f'{self.url}/api/v3/query_sql',
+            params={
+                'db': self.database,
+                'q': f'SELECT * FROM "{self.measurement}"',
+                'format': 'json',
+            },
+            timeout=5,
+        )
+        if response.status_code == 404 or (
+                response.status_code == 400 and 'not found' in response.text.lower()):
+            return []
+        response.raise_for_status()
+        from kotori.daq.storage.influx3 import InfluxDB3Adapter
+
+        rows = response.json()
+        records = []
+        for row in rows:
+            item = OrderedDict()
+            if 'time' in row:
+                item['time'] = InfluxDB3Adapter.normalize_query_time(row['time'])
+            for key, value in row.items():
+                if key == 'time':
+                    continue
+                item[key] = value
+            records.append(item)
+        return records
+
+    def get_record(self, index=None):
+        records = self.query()
+        assert len(records) >= 1, "No data in database: len(records) = {}".format(len(records))
+        return records[index]
+
+    def get_first_record(self):
+        return self.get_record(index=0)
+
+    def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
+        """Wait until the table contains a complete record, then return it."""
+        def fetch():
+            record = self.get_record(index=index)
+            assert all(value is not None for value in record.values()), "Incomplete record"
+            return record
+
+        return wait_for(fetch, timeout=timeout)
+
+    def wait_for_record_count(self, count, timeout=PROCESS_TIMEOUT, require_complete=True):
+        """Wait until the table contains ``count`` records, then return them."""
+        def fetch():
+            records = self.query()
+            assert len(records) == count, "Expected {} records, found {}".format(count, len(records))
+            if require_complete:
+                assert all(
+                    value is not None for record in records for value in record.values()
+                ), "Incomplete records"
+            return records
+
+        return wait_for(fetch, timeout=timeout)
+
+    def make_create_db(self):
+        """
+        Support fixture for test suite setup: Ensure the test database exists.
+        """
+        @pytest.fixture(scope="package")
+        def create():
+            logger.info('InfluxDB 3.x: Creating database')
+            response = self.session.post(
+                f'{self.url}/api/v3/configure/database',
+                json={'db': self.database},
+                timeout=5,
+            )
+            if response.status_code not in (200, 201, 409):
+                response.raise_for_status()
+        return create
+
+    def make_reset_measurement(self):
+        """
+        Support fixture for test suite setup: Delete the measurement table.
+        """
+        @pytest.fixture(scope="function")
+        def reset_measurement():
+            logger.info('InfluxDB 3.x: Resetting database')
+            response = self.session.delete(
+                f'{self.url}/api/v3/configure/table',
+                params={
+                    'db': self.database,
+                    'table': self.measurement,
+                    'hard_delete_at': 'now',
+                },
+                timeout=5,
+            )
+            if response.status_code not in (200, 204, 404):
+                response.raise_for_status()
 
         return reset_measurement
 

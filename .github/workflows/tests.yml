@@ -36,6 +36,7 @@ jobs:
         cratedb-version: [ "6.5" ]
         influxdb-version: [ "1.8" ]
         influxdb2-version: [ "2.7" ]
+        influxdb3-version: [ "3-core" ]
         grafana-version: [ "13.4" ]
         
         include:
@@ -45,6 +46,7 @@ jobs:
             cratedb-version: "6.5"
             influxdb-version: "1.8"
             influxdb2-version: "2.7"
+            influxdb3-version: "3-core"
             os: "ubuntu-22.04"
 #          - grafana-version: "8.5.27"
 #            python-version: "3.15"
@@ -72,6 +74,7 @@ jobs:
             cratedb-version: "6.5"
             influxdb-version: "1.8"
             influxdb2-version: "2.7"
+            influxdb3-version: "3-core"
             os: "ubuntu-22.04"
 
     # https://docs.github.com/en/free-pro-team@latest/actions/guides/about-service-containers
@@ -117,11 +120,26 @@ jobs:
       OS: ${{ matrix.os }}
       PYTHON: ${{ matrix.python-version }}
 
-    name: Py ${{ matrix.python-version }}, Grafana ${{ matrix.grafana-version }}, Mosquitto ${{ matrix.mosquitto-version }}, InfluxDB ${{ matrix.influxdb-version }}, InfluxDB2 ${{ matrix.influxdb2-version }}, CrateDB ${{ matrix.cratedb-version }}
+    name: Py ${{ matrix.python-version }}, Grafana ${{ matrix.grafana-version }}, Mosquitto ${{ matrix.mosquitto-version }}, InfluxDB ${{ matrix.influxdb-version }}, InfluxDB2 ${{ matrix.influxdb2-version }}, InfluxDB3 ${{ matrix.influxdb3-version }}, CrateDB ${{ matrix.cratedb-version }}
     steps:
 
       - name: Acquire sources
         uses: actions/checkout@v7
+
+      - name: Start InfluxDB 3
+        run: |
+          docker run -d --name influxdb3 \
+            -p 8183:8181 \
+            docker.io/influxdb:${{ matrix.influxdb3-version }} \
+            influxdb3 serve --node-id node0 --object-store memory --http-bind 0.0.0.0:8181 --without-auth
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8183/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs influxdb3
+          exit 1
 
       - name: Start Mosquitto
         uses: namoshek/mosquitto-github-action@v1

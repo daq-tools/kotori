@@ -15,6 +15,7 @@
   versions of documentation pages and `llms.txt` and `llms-full.txt` indexes.
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format.
 - **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
+- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 3.x.
 
 ### Changed
 

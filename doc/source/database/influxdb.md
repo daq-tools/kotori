@@ -202,7 +202,8 @@ See {ref}`influxdb-handbook` and the [InfluxDB OSS documentation].
 
 ### Compatibility
 
-Kotori supports data acquisition and export with InfluxDB 1.x and InfluxDB 2.x.
+Kotori supports data acquisition and export with InfluxDB 1.x, InfluxDB 2.x,
+and InfluxDB 3.x.
 
 ### Configuration
 
@@ -226,6 +227,30 @@ target    = influxdb2:/{database}?measurement={measurement}
 transform = kotori.daq.strategy.wan:WanBusStrategy.topology_to_storage,
             kotori.io.protocol.influx2:QueryTransformer.transform
 ```
+
+Configure an InfluxDB 3.x backend using the `[influxdb3]` configuration section.
+In Kotori storage locations, the `database` identifier maps to an InfluxDB database,
+and the `measurement` maps to a table.
+
+```ini
+[influxdb3]
+url   = http://localhost:8181
+token = your-database-token
+```
+
+For InfluxDB 3 Core instances running with `--without-auth`, leave `token` empty.
+Kotori writes data through the v3 line protocol API and queries data with SQL.
+
+For data export, target the `influxdb3` scheme and use the SQL query transformer:
+
+```ini
+target    = influxdb3:/{database}?measurement={measurement}
+transform = kotori.daq.strategy.wan:WanBusStrategy.topology_to_storage,
+            kotori.io.protocol.influx3:QueryTransformer.transform
+```
+
+Grafana provisioning for InfluxDB 3.x uses the built-in InfluxDB datasource in
+SQL mode and requires Grafana 12.2 or newer.
 
 [insert data]: https://docs.influxdata.com/influxdb/v1.8/write_protocols/line_protocol_tutorial/#writing-data-to-influxdb
 [query data using flux]: https://docs.influxdata.com/influxdb/v1.8/flux/guides/execute-queries/
