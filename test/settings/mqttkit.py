@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # (c) 2020-2023 Andreas Motl <andreas@getkotori.org>
 
-from test.util import CrateDBWrapper, InfluxWrapper, GrafanaWrapper
+from test.util import CrateDBWrapper, InfluxWrapper, MonsterDBWrapper, GrafanaWrapper
 
 PROCESS_DELAY_MQTT = 0.3
 PROCESS_DELAY_HTTP = 0.3
@@ -23,6 +23,17 @@ class TestSettings:
     influx_databases = ['mqttkit_1_itest', 'mqttkit_1_itest3']
     influx_measurement_sensors = 'foo_bar_sensors'
     influx_measurement_events = 'foo_bar_events'
+
+    # MonsterDB settings.
+    monsterdb_database = 'mqttkit_4_itest'
+    monsterdb_databases = ['mqttkit_4_itest', 'mqttkit_4_itest3']
+    monsterdb_measurement_sensors = 'foo_bar_sensors'
+    monsterdb_measurement_events = 'foo_bar_events'
+    mqtt4_topic_json = 'mqttkit-4/itest/foo/bar/data.json'
+    mqtt4_topic2_json = 'mqttkit-4/itest/foo/bar2/data.json'
+    mqtt4_topic3_json = 'mqttkit-4/itest3/foo/bar/data.json'
+    grafana4_dashboards = ['mqttkit-4-itest', 'mqttkit-4-itest3']
+    io4_channel_path = '/mqttkit-4/itest/foo/bar/data'
 
     # Grafana settings.
     grafana_username = 'admin'
@@ -62,6 +73,8 @@ settings = TestSettings
 
 cratedb_sensors = CrateDBWrapper(database=settings.cratedb_database, measurement=settings.cratedb_measurement_sensors)
 cratedb_events = CrateDBWrapper(database=settings.cratedb_database, measurement=settings.cratedb_measurement_events)
+monsterdb_sensors = MonsterDBWrapper(database=settings.monsterdb_database, measurement=settings.monsterdb_measurement_sensors)
+monsterdb_events = MonsterDBWrapper(database=settings.monsterdb_database, measurement=settings.monsterdb_measurement_events)
 influx_sensors = InfluxWrapper(database=settings.influx_database, measurement=settings.influx_measurement_sensors)
 influx_events = InfluxWrapper(database=settings.influx_database, measurement=settings.influx_measurement_events)
 grafana = GrafanaWrapper(settings=settings)

@@ -102,7 +102,7 @@ jobs:
       OS: ${{ matrix.os }}
       PYTHON: ${{ matrix.python-version }}
 
-    name: Py ${{ matrix.python-version }}, Grafana ${{ matrix.grafana-version }}, Mosquitto ${{ matrix.mosquitto-version }}, InfluxDB ${{ matrix.influxdb-version }}, CrateDB ${{ matrix.cratedb-version }}
+    name: Py ${{ matrix.python-version }}, Grafana ${{ matrix.grafana-version }}, Mosquitto ${{ matrix.mosquitto-version }}, InfluxDB ${{ matrix.influxdb-version }}, CrateDB ${{ matrix.cratedb-version }}, MonsterDB 0.4.0
     steps:
 
       - name: Acquire sources
@@ -116,6 +116,29 @@ jobs:
           # certificates: ${{ github.workspace }}/.ci/tls-certificates
           config: ${{ github.workspace }}/etc/test/mosquitto-no-auth.conf
           # container-name: 'mqtt'
+
+      - name: Start MonsterDB
+        run: |
+          MONSTERDB_VERSION=0.4.0
+          mkdir -p "$RUNNER_TEMP/monsterdb"
+          curl -fsSL -o "$RUNNER_TEMP/monsterdb.tar.gz" \
+            "https://github.com/vogler75/monster-db/releases/download/v${MONSTERDB_VERSION}/monsterdb-${MONSTERDB_VERSION}-debian-amd64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/monsterdb.tar.gz" -C "$RUNNER_TEMP/monsterdb"
+          docker run --rm --network host \
+            -v "$RUNNER_TEMP/monsterdb:/monsterdb" -w /monsterdb \
+            debian:bookworm-slim ./monsterdb init --dir /monsterdb/data --database lab --base-port 18080
+          docker run --rm -d --name monsterdb --network host \
+            -v "$RUNNER_TEMP/monsterdb:/monsterdb" -w /monsterdb \
+            debian:bookworm-slim ./monsterdb serve --config /monsterdb/data/node.yaml --bootstrap
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:18080/ping >/dev/null; then
+              echo "MonsterDB is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs monsterdb
+          exit 1
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -133,6 +156,10 @@ jobs:
       - name: Run tests, with coverage
         run: |
           uv run poe test-coverage
+
+      - name: Stop MonsterDB
+        if: always()
+        run: docker rm -f monsterdb || true
 
       # https://github.com/codecov/codecov-action
       - name: Upload coverage results to Codecov
