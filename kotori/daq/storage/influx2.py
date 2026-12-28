@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from copy import deepcopy
 from datetime import datetime, timezone
+from decimal import Decimal
 
 import requests
 from funcy import project
@@ -206,6 +207,13 @@ class InfluxDB2Adapter:
             if getattr(ex, "status", None) != 409:
                 raise
 
+    TIMESTAMP_PRECISION_FACTORS = {
+        "s": 1_000_000_000,
+        "ms": 1_000_000,
+        "u": 1_000,
+        "n": 1,
+    }
+
     @staticmethod
     def normalize_timestamp(timestamp, time_precision=None):
         """
@@ -214,18 +222,19 @@ class InfluxDB2Adapter:
         if not isinstance(timestamp, (int, float)):
             return timestamp
 
-        factors = {
-            "s": 1000,
-            "ms": 1,
-            "u": 0.001,
-            "n": 0.000001,
+        factors_us = {
+            "s": Decimal("1000000"),
+            "ms": Decimal("1000"),
+            "u": Decimal("1"),
+            "n": Decimal("0.001"),
         }
         precision = time_precision or "ms"
-        if precision not in factors:
+        if precision not in factors_us:
             raise ValueError(f"Unknown timestamp precision: {precision}")
 
-        timestamp_ms = int(timestamp * factors[precision])
-        return datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
+        timestamp_us = int(Decimal(str(timestamp)) * factors_us[precision])
+        seconds, microseconds = divmod(timestamp_us, 1_000_000)
+        return datetime.fromtimestamp(seconds, tz=timezone.utc).replace(microsecond=microseconds)
 
     def format_point(self, chunk):
         """
@@ -237,7 +246,13 @@ class InfluxDB2Adapter:
         for key, value in chunk.get("fields", {}).items():
             point.field(str(key), value)
         if "time" in chunk:
-            point.time(self.normalize_timestamp(chunk["time"], chunk.get("time_precision")))
+            timestamp = chunk["time"]
+            precision = chunk.get("time_precision")
+            if isinstance(timestamp, int) and not isinstance(timestamp, bool) and precision in self.TIMESTAMP_PRECISION_FACTORS:
+                # Preserve nanosecond timestamps through the Point API.
+                point.time(timestamp * self.TIMESTAMP_PRECISION_FACTORS[precision], write_precision="ns")
+            else:
+                point.time(self.normalize_timestamp(timestamp, precision))
         return point
 
     def write_chunk(self, meta, chunk):
@@ -285,9 +300,10 @@ class InfluxDB2Adapter:
                     item[values["_field"]] = values.get("_value")
 
                 for key, value in values.items():
-                    if key in ("result", "table", "time", "_time", "_start", "_stop", "_field", "_value"):
-                        continue
-                    if key.startswith("_"):
+                    if key in (
+                        "result", "table", "time", "_time", "_start", "_stop",
+                        "_measurement", "_field", "_value",
+                    ):
                         continue
                     item[key] = value
                 records.append(item)

@@ -107,8 +107,8 @@ def test_influxdb2_bulk_write_stops_on_connection_error():
 @pytest.mark.parametrize('timestamp, precision, microsecond', [
     (1583810982, 's', 0),
     (1583810982123, 'ms', 123000),
-    (1583810982123456, 'u', 123000),
-    (1583810982123456789, 'n', 123000),
+    (1583810982123456, 'u', 123456),
+    (1583810982123456789, 'n', 123456),
 ])
 def test_influxdb2_normalize_epoch_timestamp(timestamp, precision, microsecond):
     """
@@ -147,6 +147,14 @@ def test_influxdb2_format_point():
     line = point.to_line_protocol()
     assert line.startswith('sensors,location=balcony temperature=42.84 1583810982000000000')
 
+    point = adapter.format_point({
+        'measurement': 'sensors',
+        'fields': {'temperature': 42.84},
+        'time': 1583810982123456789,
+        'time_precision': 'n',
+    })
+    assert point.to_line_protocol().endswith(' 1583810982123456789')
+
 
 def test_influxdb2_write_creates_bucket_on_not_found():
     """
@@ -184,6 +192,7 @@ def test_influxdb2_convert_query_result():
         values = {
             '_time': datetime(2020, 3, 10, 3, 29, 42, tzinfo=timezone.utc),
             '_measurement': 'sensors',
+            '_hex_': '0901000040064801f2',
             'location': 'balcony',
             'humidity': 51.8,
             'temperature': 25.26,
@@ -194,8 +203,10 @@ def test_influxdb2_convert_query_result():
 
     records = InfluxDB2Adapter.convert_query_result([FakeTable()])
     assert len(records) == 2
-    assert list(records[0].keys()) == ['time', 'location', 'humidity', 'temperature']
+    assert list(records[0].keys()) == ['time', '_hex_', 'location', 'humidity', 'temperature']
     assert records[0]['time'] == datetime(2020, 3, 10, 3, 29, 42, tzinfo=timezone.utc)
+    assert records[0]['_hex_'] == '0901000040064801f2'
+    assert '_measurement' not in records[0]
     assert records[0]['temperature'] == 25.26
 
 
@@ -330,6 +341,12 @@ def test_grafana_influxdb2_target_uses_flux_query():
     assert 'r._measurement == "sensor readings"' in rendered['query']
     assert 'r._field == "sensor\\"A\\\\B"' in rendered['query']
     assert 'aggregateWindow' in rendered['query']
+
+    annotation = dashboard.build_annotation('ds', 'events')
+    assert 'r._measurement == "events"' in annotation['query']
+    assert 'aggregateWindow' not in annotation['query']
+    assert 'r._field == "title"' not in annotation['query']
+    assert 'pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")' in annotation['query']
 
 
 def test_influxdb2_lazy_api_facades_and_close():
@@ -702,6 +719,7 @@ def test_flux_filter_variants_and_tags():
     Verify Flux predicates handle optional filters, tags, and empty input.
     """
     from kotori.io.protocol.influx2 import (
+        build_flux_annotation_query,
         build_flux_export_query,
         build_flux_dashboard_query,
         build_flux_filter,
@@ -739,6 +757,17 @@ def test_flux_filter_variants_and_tags():
     )
     assert 'r["location"] == "balcony"' in dashboard_query
     assert 'aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)' in dashboard_query
+
+    annotation_query = build_flux_annotation_query(
+        bucket='bucket',
+        measurement='events',
+        tags={'location': 'balcony'},
+    )
+    assert 'r._measurement == "events"' in annotation_query
+    assert 'r["location"] == "balcony"' in annotation_query
+    assert 'r._field ==' not in annotation_query
+    assert 'aggregateWindow' not in annotation_query
+    assert 'pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")' in annotation_query
 
 
 def test_flux_query_transformer_default_range_and_escaping():

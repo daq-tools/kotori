@@ -78,6 +78,19 @@ def build_flux_dashboard_query(bucket, measurement, fieldname, tags=None):
     ])
 
 
+def build_flux_annotation_query(bucket, measurement, tags=None):
+    """
+    Build a Flux query for Grafana annotations using event fields.
+    """
+    predicate = build_flux_filter(measurement=measurement, tags=tags)
+    return "\n".join([
+        f"from(bucket: {quote_flux_string(bucket)})",
+        "  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)",
+        f"  |> filter(fn: (r) => {predicate})",
+        '  |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")',
+    ])
+
+
 class QueryTransformer:
 
     @classmethod
