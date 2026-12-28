@@ -105,6 +105,10 @@ class GrafanaWrapper:
             database = self.settings.cratedb_database
             databases = getattr(self.settings, "cratedb_databases", [])
             dashboards = self.settings.grafana2_dashboards
+        elif dbtype is TimeseriesDatabaseType.MONSTERDB:
+            database = self.settings.monsterdb_database
+            databases = getattr(self.settings, "monsterdb_databases", [])
+            dashboards = self.settings.grafana4_dashboards
         elif dbtype is TimeseriesDatabaseType.INFLUXDB1:
             database = self.settings.influx_database
             databases = getattr(self.settings, "influx_databases", [])
@@ -155,12 +159,20 @@ class GrafanaWrapper:
         Create a pytest fixture that resets Grafana artefacts and key caches.
         """
 
-        @pytest.fixture(scope="function")
-        def resetfun(machinery, machinery_cratedb):
-            """
-            Fixture to delete the Grafana datasource and dashboard.
-            """
-            self.reset([machinery, machinery_cratedb], dbtype=dbtype)
+        if dbtype is TimeseriesDatabaseType.MONSTERDB:
+            @pytest.fixture(scope="function")
+            def resetfun(machinery_monsterdb):
+                """
+                Fixture to delete the Grafana datasource and dashboard.
+                """
+                self.reset([machinery_monsterdb], dbtype=dbtype)
+        else:
+            @pytest.fixture(scope="function")
+            def resetfun(machinery, machinery_cratedb):
+                """
+                Fixture to delete the Grafana datasource and dashboard.
+                """
+                self.reset([machinery, machinery_cratedb], dbtype=dbtype)
 
         return resetfun
 
@@ -398,6 +410,112 @@ class CrateDBWrapper:
             except ProgrammingError as ex:
                 if "SchemaUnknownException" not in ex.message:
                     raise
+
+        return reset_measurement
+
+
+class MonsterDBWrapper:
+    """
+    Utilities for testing with MonsterDB.
+    """
+
+    def __init__(self, database, measurement):
+        from kotori.daq.storage.monsterdb import MonsterDBAdapter
+
+        self.database = database
+        self.measurement = measurement
+        self.adapter = MonsterDBAdapter(settings={
+            'host': '127.0.0.1',
+            'port': '18080',
+            'admin_port': '18083',
+        }, database=database)
+
+    def query(self):
+        """
+        Query MonsterDB using InfluxQL and return records as dictionaries.
+        """
+        logger.info('MonsterDB: Querying database')
+        result = self.adapter.query(f'SELECT * FROM "{self.measurement}"')
+        if not result:
+            return []
+        records = []
+        for series in getattr(result, 'raw', {}).get('series', []):
+            columns = series.get('columns', [])
+            for values in series.get('values', []):
+                records.append(OrderedDict(zip(columns, values)))
+        return records
+
+    def get_record(self, index=None):
+        """
+        Convenience method for getting a specific record.
+        """
+        records = self.query()
+        assert len(records) >= 1, "No data in database: len(result) = {}".format(len(records))
+        return records[index]
+
+    def get_first_record(self):
+        return self.get_record(index=0)
+
+    def wait_for_record(self, index=0, timeout=PROCESS_TIMEOUT):
+        """Wait until the measurement contains a record, then return it."""
+        return wait_for(lambda: self.get_record(index=index), timeout=timeout)
+
+    def graphql(self, query, variables):
+        """Execute a GraphQL operation against MonsterDB's management API."""
+        payload = self.adapter.request(
+            "POST",
+            self.adapter.admin_url("/graphql"),
+            json={"query": query, "variables": variables},
+        ).json()
+        if payload.get("errors"):
+            message = "; ".join(str(item.get("message", item)) for item in payload["errors"])
+            raise RuntimeError(message)
+        return payload.get("data") or {}
+
+    def reset_measurement(self):
+        """
+        Drop the measurement table so the next test starts clean.
+        """
+        query = """
+query ExploreDatabase($databaseId: ID!) {
+  tables(databaseId: $databaseId, first: 100) {
+    items { id name revision }
+  }
+}
+""".strip()
+        try:
+            data = self.graphql(query, {"databaseId": f"db-{self.database}"})
+        except RuntimeError as ex:
+            if "unknown database" in str(ex).lower():
+                return
+            raise
+        for table in (data.get("tables") or {}).get("items") or []:
+            if table["name"] != self.measurement:
+                continue
+            mutation = """
+mutation RemoveTable($input: DropObject!) {
+  dropTable(input: $input) { state issues { code message } }
+}
+""".strip()
+            variables = {
+                "input": {
+                    "requestId": f"kotori-test-reset-{time.time_ns()}",
+                    "id": table["id"],
+                    "expectedRevision": table["revision"],
+                    "confirmName": table["name"],
+                }
+            }
+            result = self.graphql(mutation, variables)
+            receipt = result.get("dropTable") or {}
+            if receipt.get("state") != "APPLIED":
+                issues = "; ".join(issue.get("message", "") for issue in receipt.get("issues") or [])
+                raise RuntimeError(f"Unable to drop MonsterDB measurement: {issues}")
+
+    def make_reset_measurement(self):
+        @pytest.fixture(scope="function")
+        def reset_measurement():
+            logger.info('MonsterDB: Resetting measurement')
+            self.reset_measurement()
 
         return reset_measurement
 

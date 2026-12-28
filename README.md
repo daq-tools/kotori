@@ -35,6 +35,7 @@
 [![Supported Grafana versions](https://img.shields.io/badge/Grafana-5.x%20--%2013.x-blue.svg)](https://github.com/grafana/grafana)
 [![Supported CrateDB versions](https://img.shields.io/badge/CrateDB-4.2%20--%205.x-blue.svg)](https://github.com/crate/crate)
 [![Supported InfluxDB versions](https://img.shields.io/badge/InfluxDB-1.6%2C%201.7%2C%201.8-blue.svg)](https://github.com/influxdata/influxdb)
+[![Supported MonsterDB versions](https://img.shields.io/badge/MonsterDB-0.4.x-blue.svg)](https://github.com/vogler75/monster-db)
 [![Supported MongoDB versions](https://img.shields.io/badge/MongoDB-3.x%20--%209.x-blue.svg)](https://github.com/mongodb/mongo)
 [![Supported Python versions](https://img.shields.io/pypi/pyversions/kotori.svg)](https://pypi.org/project/kotori/)
 
@@ -53,8 +54,8 @@ acquisition applications.
 
 Kotori is a data and protocol broker within [SCADA] / [MDE]
 systems, exclusively built upon industry-grade [free and open-source software]
-like [Grafana], [Mosquitto], [CrateDB], or [InfluxDB]. It is written in [Python],
-and uses the [Twisted] networking library.
+like [Grafana], [Mosquitto], [CrateDB], [InfluxDB], or [MonsterDB]. It is written
+in [Python], and uses the [Twisted] networking library.
 
 The best way to find out what you can do with Kotori, is by looking at
 some outlined [scenarios] and by reading how others are using it at the
@@ -175,6 +176,7 @@ excellent development tooling.
 [influxdb]: https://en.wikipedia.org/wiki/InfluxDB
 [license]: https://github.com/daq-tools/kotori/blob/main/LICENSE
 [mde]: https://de.wikipedia.org/wiki/Maschinendatenerfassung
+[monsterdb]: https://github.com/vogler75/monster-db
 [mongodb]: https://en.wikipedia.org/wiki/MongoDB
 [mosquitto]: https://github.com/eclipse/mosquitto
 [mqtt]: https://en.wikipedia.org/wiki/MQTT

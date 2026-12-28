@@ -21,6 +21,7 @@ from kotori.daq.intercom.mqtt import MqttAdapter
 from kotori.daq.model import TimeseriesDatabaseType, get_database_type
 from kotori.daq.storage.cratedb import CrateDBAdapter
 from kotori.daq.storage.influx import InfluxDBAdapter
+from kotori.daq.storage.monsterdb import MonsterDBAdapter
 from kotori.util.configuration import read_list
 from kotori.util.thimble import Thimble
 
@@ -89,6 +90,8 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
             self.database = InfluxDBAdapter(settings=self.settings.influxdb)
         elif dbtype is TimeseriesDatabaseType.CRATEDB:
             self.database = CrateDBAdapter(settings=self.settings.cratedb)
+        elif dbtype is TimeseriesDatabaseType.MONSTERDB:
+            self.database = MonsterDBAdapter(settings=self.settings.monsterdb)
         else:
             log.warn("No time series database configured")
 

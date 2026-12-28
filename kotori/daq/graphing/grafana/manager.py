@@ -108,6 +108,27 @@ class GrafanaManager(MultiService, MultiServiceMixin):
                 "user": self.config['influxdb']['username'],
                 "password": self.config['influxdb']['password'],
             })
+        elif self.dbtype is TimeseriesDatabaseType.MONSTERDB:
+            db_config = self.config['monsterdb']
+            payload = {
+                "type": "influxdb",
+                "url": "{scheme}://{host}:{port}/".format(
+                    scheme=db_config.get('scheme', 'http'),
+                    host=db_config.get('host', 'localhost'),
+                    port=int(db_config.get('port', '8086'))),
+                "database": storage_location.database,
+            }
+            if db_config.get('username'):
+                payload["user"] = db_config.get('username')
+                payload["password"] = db_config.get('password') or ''
+            if db_config.get('token'):
+                payload["jsonData"] = {
+                    "httpHeaderName1": "Authorization",
+                }
+                payload["secureJsonData"] = {
+                    "httpHeaderValue1": "Bearer {}".format(db_config.get('token')),
+                }
+            self.grafana_api.create_datasource(datasource_name, payload)
         else:
             log.warn("No time series database enabled, skipping Grafana provisioning")
 

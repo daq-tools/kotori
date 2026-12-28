@@ -39,6 +39,12 @@ class DataFrameQuery:
             database = CrateDBAdapter(
                 settings=self.settings.get("cratedb"),
             )
+        elif dbtype is TimeseriesDatabaseType.MONSTERDB:
+            from kotori.daq.storage.monsterdb import MonsterDBAdapter
+            database = MonsterDBAdapter(
+                settings=self.settings.get("monsterdb"),
+                database=bucket.tdata.database,
+            )
         else:
             log.warn("No time series database configured")
             return
