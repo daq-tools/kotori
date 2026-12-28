@@ -50,21 +50,6 @@ publish-debian:
 
 
 # =================
-# Docker Hub images
-# =================
-
-package-docker-images:
-	$(invoke) packaging.docker.images --version=$(version)
-
-package-docker-link:
-	$(invoke) packaging.docker.link --version=$(version) --tag=$(tag)
-
-package-docker-qa:
-	$(invoke) packaging.docker.qa --tag=$(tag)
-
-
-
-# =================
 # Packaging helpers
 # =================
 

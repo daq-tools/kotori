@@ -34,6 +34,20 @@ myst:
 
 Some example scenarios where the system has been and is used for data acquisition and -visualization.
 
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+hydro2motion
+openhive
+hiveeyes
+luftdaten.info/index
+weewx
+isems
+lst
+mpp-solar
+```
+
 ______________________________________________________________________
 
 ## Hydro2Motion
@@ -183,6 +197,35 @@ Many users are running it on the Raspberry Pi.
 
 ______________________________________________________________________
 
+## ISEMS
+
+::::{container} pull-left
+
+:::{figure} https://www.isems.de/images/freifunk-mast-thf-klein.jpg
+:alt: ISEMS mobile solar node
+:target: https://www.isems.de/
+:width: 425px
+:::
+::::
+
+::::{container} pull-right width-60
+
+:::{container} text-larger legroom-sm
+ISEMS is the Independent Solar Energy Mesh System for operating
+energy-autonomous solar routers in community mesh networks. It combines the
+open-hardware Freifunk OpenMPPT solar charge controller with ESP32 telemetry
+nodes that submit operating data to Kotori over MQTT or HTTP.
+:::
+
+:::{container} btn-outline text-x-large
+{ref}`Read more... <vendor-isems>`
+:::
+::::
+
+{{ clearfix }}
+
+______________________________________________________________________
+
 ## LST Mbed Binary
 
 ::::{container} pull-left
@@ -228,6 +271,34 @@ Automate builds of Arduino projects to serve custom firmware images.
 :alt: Arduino community logo
 :target: https://www.arduino.cc/
 :width: 240px
+:::
+::::
+
+{{ clearfix }}
+
+______________________________________________________________________
+
+## MPP-Solar
+
+::::{container} pull-left
+
+:::{figure} https://user-images.githubusercontent.com/12121759/115256978-b2b04a80-a0fd-11eb-8ab5-8c88e45a38bd.png
+:alt: MPP Solar all-in-one inverter
+:target: https://github.com/daq-tools/kotori/issues/50
+:width: 425px
+:::
+::::
+
+::::{container} pull-right width-60
+
+:::{container} text-larger legroom-sm
+Monitor MPP-Solar and compatible solar inverter/chargers with Kotori. The
+`mpp-solar` Python library communicates with the inverter over USB, serial, or
+Bluetooth and publishes flat JSON telemetry to MQTT for ingestion by Kotori.
+:::
+
+:::{container} btn-outline text-x-large
+{ref}`Read more... <vendor-mpp-solar>`
 :::
 ::::
 

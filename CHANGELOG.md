@@ -4,6 +4,15 @@
 
 ### Added
 
+- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
+- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 3.x.
+
+(kotori-0-30-0)=
+
+## 2026-12-26 0.30.0
+
+### Added
+
 - **CrateDB:** Added support for data acquisition and data export.
 - **DAQ:** Added capability to acquire bulk readings in compact JSON format,
   with timestamps as keys.
@@ -14,8 +23,6 @@
 - **Documentation:** Added the `sphinx-llm` Sphinx addon to generate Markdown
   versions of documentation pages and `llms.txt` and `llms-full.txt` indexes.
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format.
-- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
-- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 3.x.
 
 ### Changed
 
@@ -23,11 +30,18 @@
 - **Documentation:** Migrated documentation from reStructuredText to MyST
   Markdown.
 - **Grafana:** Validated support with Grafana v13.4.
+- **Packaging:** Replaced Docker Hub image builds with OCI image publishing to
+  GitHub Container Registry, using the `kotori[full]` package group.
 
 ### Fixed
 
 - **Export:** Fixed NetCDF export with modern `pandas` and `xarray` versions.
 - **HTTP:** Repaired request routing compatibility with Pyramid 2.
+
+### Security
+
+- **Export:** Replaced dynamic evaluation of request parameters with strict
+  validation for relative datetime expressions and plot themes.
 
 (kotori-0-29-1)=
 

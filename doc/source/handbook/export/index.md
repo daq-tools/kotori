@@ -120,6 +120,10 @@ Relative datetime expressions:
 - ?from=now-4h&to=now-2h
 - ?from=now-8d5h3m&to=now-6d
 
+Relative expressions are limited to `now` and `now-<duration>`. A duration
+uses weeks (`w`), days (`d`), hours (`h`), minutes (`m`), and seconds (`s`),
+in that order. Any other expression is rejected.
+
 :::{attention}
 Please recognize absolute datetimes are expected to be in ISO 8601 format.
 Default is UTC, optionally specify an appropriate timezone offset. There's

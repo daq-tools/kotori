@@ -27,15 +27,16 @@ are needed to run the whole foundation infrastructure. On top of that, Kotori
 will be run within another container bind-mounting the local `etc/`
 directory in order to bring in the configuration files.
 
-There are two flavors of Kotori Docker images. `daqzilla/kotori` includes
-all dependencies to run a full installation while `daqzilla/kotori-standard`
-is a more trimmed-down variant, which is also offered for `arm32v7` and
-`arm64v8` platforms.
+Kotori is available as an OCI container image `ghcr.io/daq-tools/kotori:latest`,
+including all dependencies of the `kotori[full]` package group. The image is
+published to GitHub Container Registry for `amd64` and `arm64` platforms.
 
-Those images are published to Docker Hub.
+- <https://github.com/daq-tools/kotori/pkgs/container/kotori>
 
-- <https://hub.docker.com/r/daqzilla/kotori>
-- <https://hub.docker.com/r/daqzilla/kotori-standard>
+:::{note}
+Firmware channels are not supported in the published OCI image because Git and
+the required build tools are not installed.
+:::
 
 :::{note}
 Please note that this Docker Compose configuration is primarily suited for
@@ -73,8 +74,7 @@ alias kotori="docker run \
     --volume=$(pwd)/etc:/etc/kotori \
     --publish=24642:24642 \
     --network kotori_default \
-    -it --rm daqzilla/kotori \
-    kotori"
+    -it --rm ghcr.io/daq-tools/kotori:latest"
 ```
 
 Preflight checks:

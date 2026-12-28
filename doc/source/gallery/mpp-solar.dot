@@ -1,0 +1,31 @@
+// MPP-Solar system overview
+digraph mpp_solar {
+
+    // Options
+    rankdir=LR;
+    ranksep=0.5;
+
+    // Style
+    node [shape="box", fontname="Verdana"];
+    edge [fontname="Verdana"];
+
+    // Graph nodes represent system components
+    "panels"        [label="Solar panels"];
+    "battery"       [label="Battery"];
+    "inverter"      [label="MPP-Solar\ninverter/charger"];
+    "mppsolar"      [label="mpp-solar"];
+    "kotori"        [label="Kotori"];
+    {rank=same; "influxdb"; "grafana"; }
+    "influxdb"      [label="InfluxDB"];
+    "grafana"       [label="Grafana"];
+
+    // Graph edges represent communication paths
+    "panels"        -> "inverter";
+    "battery"       -> "inverter"       [dir="both"];
+    "inverter"      -> "mppsolar"       [label="USB/serial"];
+    "mppsolar"      -> "kotori"         [label="MQTT\nJSON"];
+    "kotori"        -> "influxdb";
+    "kotori"        -> "grafana";
+    "influxdb"      -> "grafana";
+
+}
