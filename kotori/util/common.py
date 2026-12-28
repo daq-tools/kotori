@@ -123,11 +123,20 @@ def setup_logging(level=logging.INFO):
 
 
 def tdelta(input):
+    """
+    Parse a human-readable timedelta expression such as "23h59m59s".
+
+    The entire expression must consist of ordered week, day, hour, minute,
+    and second components. Raises ValueError for malformed expressions.
+    """
     # https://blog.posativ.org/2011/parsing-human-readable-timedeltas-in-python/
     keys = ["weeks", "days", "hours", "minutes", "seconds"]
     regex = "".join([r"((?P<%s>\d+)%s ?)?" % (k, k[0]) for k in keys])
+    match = re.fullmatch(regex, input)
+    if not match or not match.group(0):
+        raise ValueError('Invalid timedelta expression: {input}'.format(input=input))
     kwargs = {}
-    for k,v in re.match(regex, input).groupdict(default="0").items():
+    for k, v in match.groupdict(default="0").items():
         kwargs[k] = int(v)
     return timedelta(**kwargs)
 

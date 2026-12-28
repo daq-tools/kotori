@@ -1,5 +1,18 @@
-*
-!etc
-!packaging
-!README.md
-!CHANGELOG.md
+# Exclude local development and build artifacts from the build context.
+# Keep tracked files and `.git` so `versioningit` can derive a clean version.
+**/__pycache__
+**/*.py[cod]
+.venv*
+.idea
+.vagrant
+build
+dist
+*.egg-info
+doc/build
+var
+tmp
+pkgs
+.coverage*
+coverage.xml
+.DS_Store
+*.deb

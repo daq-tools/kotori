@@ -14,6 +14,20 @@ from kotori.io.export.util import matplotlib_locator_formatter
 log = Logger()
 
 
+def lookup_theme(themes, theme_name):
+    """
+    Select a theme callable from an explicit allowlist mapping.
+
+    Numeric names are normalized because some callers provide them as floats.
+    Returns None for unknown or non-string names.
+    """
+    if isinstance(theme_name, float):
+        theme_name = str(int(theme_name))
+    if not isinstance(theme_name, str):
+        return None
+    return themes.get(theme_name)
+
+
 class UniversalPlotter(object):
     """
     Universal plotter for timeseries data.
@@ -222,15 +236,18 @@ class UniversalPlotter(object):
             theme_name = bucket.tdata.get('theme')
             # TODO: Switching themes will leak some matplotlib/pyplot properties, postpone to future versions
             if theme_name:
-                if isinstance(theme_name, float):
-                    theme_name = str(int(theme_name))
-                try:
-                    theme = eval('theme_' + theme_name)
-                    plot += theme()
-                except Exception:
+                themes = {
+                    '538': theme_538,
+                    'bw': theme_bw,
+                    'gray': theme_gray,
+                    'xkcd': theme_xkcd,
+                }
+                theme = lookup_theme(themes, theme_name)
+                if theme is None:
                     error_message = u'# Unknown theme "{theme_name}"'.format(theme_name=theme_name)
                     log.error(error_message)
                     return self.request.error_response(bucket, error_message)
+                plot += theme()
 
             plot.save(buffer)
 

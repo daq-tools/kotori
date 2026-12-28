@@ -27,8 +27,7 @@
 **Usage:**
 
 [![PyPI downloads per month](https://static.pepy.tech/personalized-badge/kotori?period=month&left_text=PyPI%20downloads%20%2F%20month&left_color=gray&right_color=orange)](https://pepy.tech/project/kotori)
-[![Docker image pulls for `kotori` (total)](https://img.shields.io/docker/pulls/daqzilla/kotori.svg?label=docker%20pulls%20(kotori))](https://hub.docker.com/r/daqzilla/kotori)
-[![Docker image pulls for `kotori-standard` (total)](https://img.shields.io/docker/pulls/daqzilla/kotori-standard.svg?label=docker%20pulls%20(kotori-standard))](https://hub.docker.com/r/daqzilla/kotori-standard)
+[![Kotori OCI image](https://img.shields.io/badge/ghcr.io-daq--tools%2Fkotori-blue.svg)](https://github.com/daq-tools/kotori/pkgs/container/kotori)
 
 **Compatibility:**
 
