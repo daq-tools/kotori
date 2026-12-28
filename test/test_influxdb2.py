@@ -905,6 +905,52 @@ def test_grafana_api_updates_existing_datasource():
     assert payload['database'] == ''
 
 
+def test_grafana_api_updates_existing_datasource_legacy_endpoint():
+    """
+    Verify Grafana 7.x datasource updates fall back to the numeric ID endpoint.
+    """
+    from grafana_api_client import GrafanaClientError
+    from kotori.daq.graphing.grafana.api import GrafanaApi
+
+    class FakeDatasources:
+        def get(self):
+            return [{
+                'id': 7,
+                'uid': 'datasource-uid',
+                'name': 'bucket',
+                'type': 'influxdb',
+                'access': 'proxy',
+                'url': 'http://influx1:8086/',
+            }]
+
+        def create(self, **data):
+            raise GrafanaClientError('Client Error 409: data source with the same name already exists')
+
+    class FakeGrafanaClient:
+        def __init__(self):
+            self.datasources = FakeDatasources()
+            self.calls = []
+
+        def make_raw_request(self, method, endpoint, payload):
+            self.calls.append((method, endpoint, payload))
+            if endpoint.startswith('datasources/uid/'):
+                raise GrafanaClientError('Client Error 404: Not found')
+            return {'message': 'Datasource updated'}
+
+    api = GrafanaApi.__new__(GrafanaApi)
+    api.grafana_client = FakeGrafanaClient()
+    api.create_datasource('bucket', {
+        'type': 'influxdb',
+        'url': 'http://influx2:8086/',
+        'jsonData': {'version': 'Flux'},
+        'secureJsonData': {'token': 'secret-token'},
+    })
+    assert api.grafana_client.calls[0][1] == 'datasources/uid/datasource-uid'
+    assert api.grafana_client.calls[1][0] == 'put'
+    assert api.grafana_client.calls[1][1] == 'datasources/7'
+    assert api.grafana_client.calls[1][2]['url'] == 'http://influx2:8086/'
+
+
 def test_influxdb2_convert_query_result_handles_flux_variants():
     """
     Verify conversion handles empty input, list tables, and long-format records.

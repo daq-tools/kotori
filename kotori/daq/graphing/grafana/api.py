@@ -170,7 +170,15 @@ class GrafanaApi(object):
             data=redact_datasource_data(payload),
         )
         endpoint = f"datasources/uid/{existing['uid']}"
-        response = self.grafana_client.make_raw_request("put", endpoint, payload)
+        try:
+            response = self.grafana_client.make_raw_request("put", endpoint, payload)
+        except GrafanaClientError as ex:
+            # Grafana 7.x does not provide the UID-based update endpoint.
+            if '404' not in str(ex) or not existing.get('id'):
+                raise
+            response = self.grafana_client.make_raw_request(
+                "put", f"datasources/{existing['id']}", payload
+            )
         log.info('Grafana response: {response}', response=response)
         return response
 
