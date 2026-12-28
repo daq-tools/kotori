@@ -173,8 +173,9 @@ class InfluxDB2Adapter:
 
         except Exception as ex:
             if self.is_bucket_not_found_error(ex):
-                log.info('Creating bucket "{bucket}"', bucket=meta.database)
-                self.create_bucket(meta.database)
+                bucket = self.get_bucket(meta)
+                log.info('Creating bucket "{bucket}"', bucket=bucket)
+                self.create_bucket(bucket)
                 # Attempt second write.
                 return self.write_chunk(meta, chunk)
             raise
@@ -255,11 +256,17 @@ class InfluxDB2Adapter:
                 point.time(self.normalize_timestamp(timestamp, precision))
         return point
 
+    def get_bucket(self, meta):
+        """
+        Resolve the target bucket for a write operation.
+        """
+        return meta.database or getattr(self, "database", None) or getattr(self, "bucket", None)
+
     def write_chunk(self, meta, chunk):
         """
         Write a formatted chunk using the InfluxDB write API.
         """
-        bucket = meta.database or getattr(self, "database", None) or getattr(self, "bucket", None)
+        bucket = self.get_bucket(meta)
         point = self.format_point(chunk)
         self.write_api.write(bucket=bucket, record=point)
         self.databases_written_once.add(bucket)

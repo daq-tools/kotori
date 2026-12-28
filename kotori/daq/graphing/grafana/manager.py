@@ -112,7 +112,9 @@ class GrafanaManager(MultiService, MultiServiceMixin):
             db_config = get_influxdb_settings(self.config, self.dbtype)
             url = db_config.get('url')
             if not url:
-                url = "http://{host}:{port}".format(
+                scheme = db_config.get('scheme', 'http')
+                url = "{scheme}://{host}:{port}".format(
+                    scheme=scheme,
                     host=db_config.get('host', 'localhost'),
                     port=int(db_config.get('port', '8086')))
             url = url.rstrip('/') + '/'

@@ -512,6 +512,7 @@ class GrafanaDashboard(object):
     def get_target(self, panel, measurement, fieldname):
         data_target = {
             'measurement': measurement,
+            'measurement_json': json.dumps(measurement),
             'name': fieldname,
             'alias': fieldname,
             'alias_json': json.dumps(fieldname),

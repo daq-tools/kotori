@@ -182,6 +182,53 @@ def test_influxdb2_write_creates_bucket_on_not_found():
     assert calls == ['write', ('create', 'kotori_test'), 'retry']
 
 
+def test_influxdb2_write_creates_fallback_bucket_on_not_found():
+    """
+    Verify bucket recovery uses the configured fallback bucket when metadata omits it.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.database = 'default-bucket'
+    calls = []
+
+    def write_chunk(meta, chunk):
+        if not calls:
+            calls.append('write')
+            raise ApiException(status=404, reason='bucket not found')
+        calls.append('retry')
+        return True
+
+    adapter.write_chunk = write_chunk
+    adapter.create_bucket = lambda bucket_name: calls.append(('create', bucket_name))
+    meta = Munch(database=None, measurement='sensors')
+    assert adapter.write_single(meta, {'temperature': 42.84}) is True
+    assert calls == ['write', ('create', 'default-bucket'), 'retry']
+
+
+def test_influxdb2_write_preserves_nanosecond_timestamp(monkeypatch):
+    """
+    Verify integer nanosecond timestamps stay exact through the complete write path.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.databases_written_once = set()
+    written = []
+
+    class FakeWriteApi:
+        def write(self, bucket, record):
+            written.append(record.to_line_protocol())
+
+    adapter._write_api = FakeWriteApi()
+    meta = Munch(database='bucket', measurement='sensors')
+    for timestamp in (1583810982123456789, 1583810982123456790):
+        assert adapter.write(meta, {'timestamp': timestamp, 'temperature': 42.84}) is True
+
+    assert written[0].endswith(' 1583810982123456789')
+    assert written[1].endswith(' 1583810982123456790')
+
+
 def test_influxdb2_convert_query_result():
     """
     Verify pivoted Flux tables convert into classic time series records.
@@ -279,6 +326,37 @@ def test_dataframe_query_uses_influxdb2_adapter(monkeypatch):
     }]
 
 
+def test_dataframe_query_preserves_columns_from_all_records(monkeypatch):
+    """
+    Verify DataFrame exports include columns present only in later records.
+    """
+    import kotori.daq.storage.influx2
+    from kotori.io.export.database import DataFrameQuery
+
+    class FakeAdapter:
+        def __init__(self, **kwargs):
+            pass
+
+        def query(self, *args, **kwargs):
+            return [
+                {'time': '2020-03-10T03:29:42Z', 'temperature': 1.0},
+                {'temperature': 2.0, 'time': '2020-03-10T03:29:43Z', 'humidity': 3.0},
+            ]
+
+    monkeypatch.setattr(kotori.daq.storage.influx2, 'InfluxDB2Adapter', FakeAdapter)
+    bucket = Munch(
+        request=Munch(),
+        tdata=Munch(database='bucket', expression='from(bucket: "bucket")'),
+    )
+    df = DataFrameQuery(
+        settings={'influxdb2': {'url': 'http://influx2'}},
+        bucket=bucket,
+        scheme='influxdb2',
+    ).query()
+    assert list(df.columns) == ['time', 'temperature', 'humidity']
+    assert df.loc[1, 'humidity'] == 3.0
+
+
 def test_grafana_influxdb2_datasource_uses_flux_and_token():
     """
     Verify Grafana InfluxDB 2.x datasources use Flux and keep tokens secure.
@@ -311,6 +389,16 @@ def test_grafana_influxdb2_datasource_uses_flux_and_token():
     assert payload['jsonData']['defaultBucket'] == 'bucket'
     assert payload['secureJsonData']['token'] == 'secret-token'
     assert 'token' not in payload and 'password' not in payload
+
+    manager.config = Munch(influxdb2=Munch(
+        scheme='https',
+        host='influxdb2',
+        port='8086',
+        token='secret-token',
+        org='kotori',
+    ))
+    manager.create_datasource(Munch(database='bucket'))
+    assert created['payload']['url'] == 'https://influxdb2:8086/'
 
 
 def test_grafana_influxdb2_target_uses_flux_query():
@@ -347,6 +435,12 @@ def test_grafana_influxdb2_target_uses_flux_query():
     assert 'aggregateWindow' not in annotation['query']
     assert 'r._field == "title"' not in annotation['query']
     assert 'pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")' in annotation['query']
+
+    quoted_measurement = 'foo_bar"x\\y'
+    target = dashboard.get_target(panel=Munch(), measurement=quoted_measurement, fieldname='temperature')
+    rendered = json.loads(dashboard.build_target(target))
+    assert rendered['measurement'] == quoted_measurement
+    assert 'r._measurement == "foo_bar\\"x\\\\y"' in rendered['query']
 
 
 def test_influxdb2_lazy_api_facades_and_close():
@@ -727,6 +821,8 @@ def test_flux_filter_variants_and_tags():
     )
 
     assert quote_flux_string('a"b\\c') == '"a\\"b\\\\c"'
+    assert quote_flux_string('${r._field}') == '"\\${r._field}"'
+    assert quote_flux_string('温度') == '"温度"'
     assert build_flux_filter() == 'true'
     assert build_flux_filter(measurement='sensors') == 'r._measurement == "sensors"'
     assert build_flux_filter(fieldname='temperature') == 'r._field == "temperature"'

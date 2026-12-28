@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
-import json
 from datetime import datetime, timezone
 
 import arrow
@@ -15,7 +14,19 @@ def quote_flux_string(value):
     """
     Quote a string literal safely for use in a Flux expression.
     """
-    return json.dumps(str(value))
+    escapes = {
+        "\\": "\\\\",
+        '"': '\\"',
+        "\n": "\\n",
+        "\r": "\\r",
+        "\t": "\\t",
+        "\b": "\\b",
+        "\f": "\\f",
+    }
+    text = str(value)
+    escaped = "".join(escapes.get(char, char) for char in text)
+    escaped = escaped.replace("${", "\\${")
+    return f'"{escaped}"'
 
 
 def format_flux_timestamp(value):

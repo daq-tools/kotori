@@ -59,10 +59,16 @@ def format_chunk(meta, data):
             # Process timestamp field.
             if data[time_field]:
 
-                # Decode timestamp.
+                # Decode timestamp. Preserve integer timestamps exactly.
                 chunk['time'] = data[time_field]
                 if is_number(chunk['time']):
-                    chunk['time'] = float(chunk['time'])
+                    if isinstance(chunk['time'], str):
+                        try:
+                            chunk['time'] = int(chunk['time'])
+                        except ValueError:
+                            chunk['time'] = float(chunk['time'])
+                    elif not isinstance(chunk['time'], (int, float)):
+                        chunk['time'] = float(chunk['time'])
 
                 # Remove timestamp from data payload.
                 del data[time_field]

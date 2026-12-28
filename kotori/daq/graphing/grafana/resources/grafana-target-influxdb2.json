@@ -3,6 +3,6 @@
     "resultFormat": "time_series",
     "query": {{ query_json }},
     "rawQuery": true,
-    "measurement": "{{ measurement }}",
+    "measurement": {{ measurement_json }},
     "tags": {{ tags }}
 }

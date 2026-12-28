@@ -65,7 +65,11 @@ class DataFrameQuery:
             return
 
         # Bring column names in order, `time` should be the first column.
-        columns = list(records[0].keys())
+        columns = []
+        for record in records:
+            for key in record:
+                if key not in columns:
+                    columns.append(key)
         if 'time' in columns and columns.index('time') != 0:
             columns.remove('time')
             columns.insert(0, 'time')
