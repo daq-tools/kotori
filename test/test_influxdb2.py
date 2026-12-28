@@ -271,7 +271,7 @@ def test_flux_query_transformer():
     result = QueryTransformer.transform(data)
     expression = result['expression']
     assert 'from(bucket: "kotori-test")' in expression
-    assert 'range(start: 2020-03-10T00:00:00Z, stop: 2020-03-10T23:59:59Z)' in expression
+    assert 'range(start: 2020-03-10T00:00:00Z, stop: 2020-03-10T23:59:59.000000001Z)' in expression
     assert 'r._measurement == "sensor readings"' in expression
     assert 'pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")' in expression
 
@@ -400,6 +400,14 @@ def test_grafana_influxdb2_datasource_uses_flux_and_token():
     manager.create_datasource(Munch(database='bucket'))
     assert created['payload']['url'] == 'https://influxdb2:8086/'
 
+    manager.config = Munch(influxdb2=Munch(
+        url='http://influxdb2:8086',
+        token='secret-token',
+        org_id='org-id',
+    ))
+    manager.create_datasource(Munch(database='bucket'))
+    assert created['payload']['jsonData']['organization'] == 'org-id'
+
 
 def test_grafana_influxdb2_target_uses_flux_query():
     """
@@ -441,6 +449,73 @@ def test_grafana_influxdb2_target_uses_flux_query():
     rendered = json.loads(dashboard.build_target(target))
     assert rendered['measurement'] == quoted_measurement
     assert 'r._measurement == "foo_bar\\"x\\\\y"' in rendered['query']
+
+    dashboard.dashboard_data = {'annotations': {'list': [{
+        'name': 'Events events',
+        'query': 'SELECT * FROM "events" WHERE $timeFilter',
+        'datasource': 'ds',
+    }]}}
+    dashboard.update_annotations('events')
+    annotation = dashboard.dashboard_data['annotations']['list'][0]
+    assert 'from(bucket: "my bucket")' in annotation['query']
+
+
+def test_grafana_influxdb2_replaces_influxdb1_targets_on_backend_change():
+    """
+    Verify existing InfluxQL targets are regenerated as Flux targets for InfluxDB 2.x.
+    """
+    from kotori.daq.graphing.grafana.dashboard import (
+        GrafanaDashboardBuilder,
+        GrafanaDashboardModel,
+    )
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    created = []
+
+    class FakeGrafanaApi:
+        def ensure_instant_folder(self):
+            return {'id': 1}
+
+        def get_dashboard(self, name):
+            return {
+                'schemaVersion': 16,
+                'panels': [{
+                    'id': 1,
+                    'title': 'sensors',
+                    'targets': [{
+                        'alias': 'temperature',
+                        'measurement': 'sensors',
+                        'query': 'SELECT mean("temperature") FROM "sensors" WHERE $timeFilter',
+                        'rawQuery': False,
+                    }],
+                }],
+                'annotations': {'list': []},
+            }
+
+        def create_dashboard(self, dashboard, name=None):
+            created.append(dashboard.dashboard_data)
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.INFLUXDB2,
+        database_name='bucket',
+        measurement_sensors='sensors',
+        measurement_events='events',
+    )
+    builder = GrafanaDashboardBuilder(
+        grafana_api=FakeGrafanaApi(),
+        channel=Munch(realm='realm'),
+        topology=Munch(),
+        model=model,
+    )
+    builder.make(data={'temperature': 42.84})
+    assert len(created) == 1
+    targets = created[0]['panels'][0]['targets']
+    assert len(targets) == 1
+    assert targets[0]['rawQuery'] is True
+    assert targets[0]['query'].startswith('from(bucket: "bucket")')
 
 
 def test_influxdb2_lazy_api_facades_and_close():
@@ -744,6 +819,92 @@ def test_influxdb2_query_delegates_to_query_api():
     assert records[0]['temperature'] == 25.26
 
 
+def test_influxdb2_query_csv_preserves_nanosecond_timestamps():
+    """
+    Verify annotated Flux CSV parsing preserves distinct nanosecond timestamps.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    rows = [
+        ['#datatype', 'string', 'long', 'dateTime:RFC3339Nano', 'double', 'double', 'string'],
+        ['#group', 'false', 'false', 'false', 'false', 'false', 'true'],
+        ['#default', '_result', '', '', '', '', ''],
+        ['', 'result', 'table', '_time', 'temperature', 'humidity', 'location'],
+        ['', '_result', '0', '2020-03-10T03:29:42.123456789Z', '25.26', '51.8', 'balcony'],
+        ['', '_result', '1', '2020-03-10T03:29:42.123456790Z', '25.27', '51.9', 'balcony'],
+    ]
+    calls = []
+
+    class FakeQueryApi:
+        def query_csv(self, expression, dialect=None):
+            calls.append((expression, dialect))
+            return rows
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter.query_api = FakeQueryApi()
+    records = adapter.query('from(bucket: "bucket")')
+    assert calls[0][0] == 'from(bucket: "bucket")'
+    assert calls[0][1].date_time_format == 'RFC3339Nano'
+    assert len(records) == 2
+    assert records[0]['time'] == '2020-03-10T03:29:42.123456789Z'
+    assert records[1]['time'] == '2020-03-10T03:29:42.123456790Z'
+    assert records[0]['temperature'] == 25.26
+    assert records[0]['location'] == 'balcony'
+
+
+def test_grafana_api_updates_existing_datasource():
+    """
+    Verify duplicate datasource creation reconciles the existing datasource.
+    """
+    from grafana_api_client import GrafanaClientError
+    from kotori.daq.graphing.grafana.api import GrafanaApi
+
+    class FakeDatasources:
+        def get(self):
+            return [{
+                'id': 7,
+                'uid': 'datasource-uid',
+                'orgId': 1,
+                'name': 'bucket',
+                'type': 'influxdb',
+                'access': 'proxy',
+                'url': 'http://influx1:8086/',
+                'database': 'bucket',
+                'user': 'root',
+                'jsonData': {'version': 'InfluxQL'},
+            }]
+
+        def create(self, **data):
+            raise GrafanaClientError('Client Error 409: Data source with same name already exists')
+
+    class FakeGrafanaClient:
+        def __init__(self):
+            self.datasources = FakeDatasources()
+            self.calls = []
+
+        def make_raw_request(self, method, endpoint, payload):
+            self.calls.append((method, endpoint, payload))
+            return {'message': 'Datasource updated'}
+
+    api = GrafanaApi.__new__(GrafanaApi)
+    api.grafana_client = FakeGrafanaClient()
+    api.create_datasource('bucket', {
+        'type': 'influxdb',
+        'url': 'http://influx2:8086/',
+        'jsonData': {'version': 'Flux', 'organization': 'kotori'},
+        'secureJsonData': {'token': 'secret-token'},
+    })
+    method, endpoint, payload = api.grafana_client.calls[0]
+    assert method == 'put'
+    assert endpoint == 'datasources/uid/datasource-uid'
+    assert payload['id'] == 7
+    assert payload['uid'] == 'datasource-uid'
+    assert payload['url'] == 'http://influx2:8086/'
+    assert payload['jsonData']['version'] == 'Flux'
+    assert payload['secureJsonData']['token'] == 'secret-token'
+    assert payload['database'] == ''
+
+
 def test_influxdb2_convert_query_result_handles_flux_variants():
     """
     Verify conversion handles empty input, list tables, and long-format records.
@@ -820,9 +981,18 @@ def test_flux_filter_variants_and_tags():
         quote_flux_string,
     )
 
+    from kotori.io.protocol.influx2 import format_flux_stop_timestamp
+
     assert quote_flux_string('a"b\\c') == '"a\\"b\\\\c"'
     assert quote_flux_string('${r._field}') == '"\\${r._field}"'
     assert quote_flux_string('温度') == '"温度"'
+    assert quote_flux_string('\b\f') == '"\\x08\\x0c"'
+    assert format_flux_stop_timestamp(datetime(2020, 3, 10, 23, 59, 59)) == \
+        '2020-03-10T23:59:59.000000001Z'
+    assert format_flux_stop_timestamp(datetime(2020, 3, 10, 23, 59, 59, 123456)) == \
+        '2020-03-10T23:59:59.123456001Z'
+    assert format_flux_stop_timestamp(datetime(2020, 3, 10, 23, 59, 59, 999999)) == \
+        '2020-03-10T23:59:59.999999001Z'
     assert build_flux_filter() == 'true'
     assert build_flux_filter(measurement='sensors') == 'r._measurement == "sensors"'
     assert build_flux_filter(fieldname='temperature') == 'r._field == "temperature"'

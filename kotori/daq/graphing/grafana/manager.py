@@ -123,7 +123,7 @@ class GrafanaManager(MultiService, MultiServiceMixin):
                 "url": url,
                 "jsonData": {
                     "version": "Flux",
-                    "organization": db_config.get('org'),
+                    "organization": db_config.get('org') or db_config.get('org_id'),
                     "defaultBucket": storage_location.database,
                 },
                 "secureJsonData": {

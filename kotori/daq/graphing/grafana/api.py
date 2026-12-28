@@ -129,10 +129,50 @@ class GrafanaApi(object):
             if 'Data source with same name already exists' in message or \
                'data source with the same name already exists' in message.lower():
                 log.info("{message}", message=message)
+                return self.update_datasource(name, data)
             else:
                 raise
 
         #print grafana.datasources()
+
+    def update_datasource(self, name, data):
+        """
+        Reconcile an existing datasource with the requested configuration.
+        """
+        datasources = self.grafana_client.datasources.get()
+        existing = next((item for item in datasources if item.get('name') == name), None)
+        if existing is None or not existing.get('uid'):
+            log.warn('Unable to find existing datasource "{name}" for update', name=name)
+            return
+
+        payload = {
+            'id': existing.get('id'),
+            'uid': existing.get('uid'),
+            'orgId': existing.get('orgId'),
+            'name': name,
+            'type': data.get('type', existing.get('type')),
+            'access': data.get('access', existing.get('access', 'proxy')),
+            'url': data.get('url', existing.get('url')),
+            'user': data.get('user', ''),
+            'database': data.get('database', ''),
+            'basicAuth': data.get('basicAuth', existing.get('basicAuth', False)),
+            'basicAuthUser': data.get('basicAuthUser', existing.get('basicAuthUser', '')),
+            'withCredentials': data.get('withCredentials', existing.get('withCredentials', False)),
+            'isDefault': data.get('isDefault', existing.get('isDefault', False)),
+            'jsonData': data.get('jsonData', existing.get('jsonData', {})),
+            'secureJsonData': data.get('secureJsonData', {}),
+        }
+        payload.update({key: value for key, value in data.items() if key not in payload})
+
+        log.info(
+            'Updating datasource "{name}" with "{data}"',
+            name=name,
+            data=redact_datasource_data(payload),
+        )
+        endpoint = f"datasources/uid/{existing['uid']}"
+        response = self.grafana_client.make_raw_request("put", endpoint, payload)
+        log.info('Grafana response: {response}', response=response)
+        return response
 
     def create_dashboard(self, dashboard, name=None, delete=False):
 

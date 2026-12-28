@@ -20,13 +20,39 @@ def quote_flux_string(value):
         "\n": "\\n",
         "\r": "\\r",
         "\t": "\\t",
-        "\b": "\\b",
-        "\f": "\\f",
     }
-    text = str(value)
-    escaped = "".join(escapes.get(char, char) for char in text)
-    escaped = escaped.replace("${", "\\${")
+    chars = []
+    for char in str(value):
+        if char in escapes:
+            chars.append(escapes[char])
+        elif ord(char) < 0x20 or ord(char) == 0x7f:
+            chars.append(f"\\x{ord(char):02x}")
+        else:
+            chars.append(char)
+    escaped = "".join(chars).replace("${", "\\${")
     return f'"{escaped}"'
+
+
+def format_flux_stop_timestamp(value):
+    """
+    Format an inclusive endpoint as an exclusive Flux stop timestamp.
+    """
+    timestamp = format_flux_timestamp(value)
+    body = timestamp[:-1]
+    if "." in body:
+        whole, fraction = body.split(".", 1)
+        nanoseconds = int(fraction.ljust(9, "0"))
+    else:
+        whole, nanoseconds = body, 0
+    nanoseconds += 1
+    if nanoseconds >= 1_000_000_000:
+        incremented = arrow.get(whole).shift(seconds=1)
+        whole = incremented.datetime.replace(tzinfo=None).isoformat()
+        nanoseconds = 0
+    if nanoseconds:
+        fraction = f"{nanoseconds:09d}".rstrip("0")
+        return f"{whole}.{fraction}Z"
+    return f"{whole}Z"
 
 
 def format_flux_timestamp(value):
@@ -70,7 +96,7 @@ def build_flux_export_query(bucket, measurement, time_begin, time_end, tags=None
     predicate = build_flux_filter(measurement=measurement, tags=tags)
     return "\n".join([
         f"from(bucket: {quote_flux_string(bucket)})",
-        f"  |> range(start: {format_flux_timestamp(time_begin)}, stop: {format_flux_timestamp(time_end)})",
+        f"  |> range(start: {format_flux_timestamp(time_begin)}, stop: {format_flux_stop_timestamp(time_end)})",
         f"  |> filter(fn: (r) => {predicate})",
         '  |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")',
     ])

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # (c) 2026 Andreas Motl <andreas@getkotori.org>
+import base64
 from collections import OrderedDict
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -9,13 +10,19 @@ import requests
 from funcy import project
 from munch import Munch
 from twisted.logger import Logger
-from influxdb_client import InfluxDBClient, Point
+from influxdb_client import Dialect, InfluxDBClient, Point
 from influxdb_client.client.write_api import SYNCHRONOUS
 from influxdb_client.rest import ApiException
 
 from kotori.daq.storage.util import format_chunk
 
 log = Logger()
+
+FLUX_QUERY_DIALECT = Dialect(
+    header=True,
+    annotations=["datatype", "group", "default"],
+    date_time_format="RFC3339Nano",
+)
 
 
 class InfluxDB2Adapter:
@@ -278,8 +285,73 @@ class InfluxDB2Adapter:
         Query InfluxDB using Flux and return records in the classic shape.
         """
         log.info("Database query: {expression}", expression=expression)
+        query_csv = getattr(self.query_api, "query_csv", None)
+        if callable(query_csv):
+            rows = query_csv(expression, dialect=FLUX_QUERY_DIALECT)
+            return self.convert_query_result([self.parse_query_csv(rows)])
         tables = self.query_api.query(expression)
         return self.convert_query_result(tables)
+
+    @staticmethod
+    def parse_query_csv(rows):
+        """
+        Parse annotated Flux CSV rows while preserving timestamp strings.
+
+        The client's default Flux parser converts timestamps to ``datetime``,
+        which truncates nanoseconds. Keeping the RFC3339Nano strings until
+        DataFrame conversion preserves the original precision.
+        """
+        records = []
+        columns = []
+        data_types = []
+        defaults = {}
+
+        def parse_value(value, data_type):
+            if value is None or value == "":
+                return None
+            if data_type == "string":
+                return value
+            if data_type == "boolean":
+                return value == "true"
+            if data_type in ("unsignedLong", "long"):
+                return int(value)
+            if data_type == "double":
+                return float(value)
+            if data_type == "base64Binary":
+                return base64.b64decode(value)
+            if data_type in ("dateTime:RFC3339", "dateTime:RFC3339Nano"):
+                return value
+            if data_type == "duration":
+                return int(value)
+            return value
+
+        for row in rows:
+            if not row:
+                continue
+            token = row[0]
+            if token == "#datatype":
+                data_types = row[1:]
+                columns = []
+                defaults = {}
+                continue
+            if token == "#group":
+                continue
+            if token == "#default":
+                defaults = {index: row[index + 1] for index in range(len(row) - 1)}
+                continue
+            if not columns:
+                columns = row[1:]
+                continue
+            record = OrderedDict()
+            values = row[1:]
+            for index, column in enumerate(columns):
+                data_type = data_types[index] if index < len(data_types) else "string"
+                value = values[index] if index < len(values) else ""
+                if value == "":
+                    value = defaults.get(index, "")
+                record[column] = parse_value(value, data_type)
+            records.append(record)
+        return records
 
     @staticmethod
     def convert_query_result(tables):

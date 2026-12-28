@@ -66,9 +66,11 @@ class DataFrameQuery:
 
         # Bring column names in order, `time` should be the first column.
         columns = []
+        seen = set()
         for record in records:
             for key in record:
-                if key not in columns:
+                if key not in seen:
+                    seen.add(key)
                     columns.append(key)
         if 'time' in columns and columns.index('time') != 0:
             columns.remove('time')

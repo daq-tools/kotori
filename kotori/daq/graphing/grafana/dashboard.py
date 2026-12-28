@@ -93,21 +93,41 @@ class GrafanaDashboardBuilder(object):
                 panel_new = self.find_new_panel_by_title(panels_new, title)
 
                 # Find existing targets (field names)
-                existing_fields = []
-                for target in panel.get('targets', []):
-                    existing_fields.append(target.get('alias'))
+                existing_targets = panel.get('targets', [])
+                existing_fields = [target.get('alias') for target in existing_targets]
+                backend_changed = bool(existing_targets) and not all(
+                    self.target_matches_backend(target) for target in existing_targets
+                )
 
-                new_fields = list(set(panel_new.get('fieldnames', [])) - set(existing_fields))
+                if backend_changed:
+                    new_fields = sorted(set(panel_new.get('fieldnames', [])) | set(existing_fields))
+                    panel['targets'] = []
+                else:
+                    new_fields = sorted(set(panel_new.get('fieldnames', [])) - set(existing_fields))
 
                 if new_fields:
 
-                    for new_field in sorted(new_fields):
+                    for new_field in new_fields:
                         new_target = dashboard.get_target(panel=panel_new, measurement=self.model.measurement_sensors, fieldname=new_field)
                         new_target_json = json.loads(dashboard.build_target(new_target))
                         panel['targets'].append(new_target_json)
 
                     # Update dashboard with new panel targets
                     self.grafana_api.create_dashboard(dashboard, name=dashboard_name)
+
+    def target_matches_backend(self, target):
+        """
+        Check whether an existing panel target matches the selected backend.
+        """
+        if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
+            return 'rawSql' in target
+        if self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
+            return 'rawSql' not in target and \
+                str(target.get('query', '')).strip().lower().startswith('select ')
+        if self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
+            return target.get('rawQuery') is True and \
+                str(target.get('query', '')).lstrip().startswith('from(bucket:')
+        return False
 
     def find_panel_by_title(self, dashboard, title):
         #print 'find panel by title:', title
@@ -460,13 +480,16 @@ class GrafanaDashboard(object):
         return 'Events {}'.format(measurement.replace('_events', ''))
 
     def update_annotations(self, measurement):
-        annotations = self.dashboard_data.get('annotations', {}).get('list', [])
-        found = False
-        for annotation in annotations:
-            if annotation['name'] == self.get_annotation_name(measurement):
-                found = True
-        if not found:
-            annotations.append(self.build_annotation(self.datasource, measurement))
+        annotations = self.dashboard_data.setdefault('annotations', {}).setdefault('list', [])
+        name = self.get_annotation_name(measurement)
+        desired = self.build_annotation(self.datasource, measurement)
+        for index, annotation in enumerate(annotations):
+            if annotation['name'] == name:
+                if annotation.get('query') != desired.get('query') or \
+                        annotation.get('datasource') != desired.get('datasource'):
+                    annotations[index] = desired
+                return
+        annotations.append(desired)
 
     def build_panel(self, panel, measurement):
 
