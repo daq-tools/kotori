@@ -4,6 +4,7 @@ Compatibility alias for the InfluxDB 2.x query transformer.
 """
 from kotori.io.protocol.influx2 import (
     QueryTransformer,
+    build_flux_annotation_query,
     build_flux_dashboard_query,
     build_flux_export_query,
     build_flux_filter,
@@ -13,6 +14,7 @@ from kotori.io.protocol.influx2 import (
 
 __all__ = [
     "QueryTransformer",
+    "build_flux_annotation_query",
     "build_flux_dashboard_query",
     "build_flux_export_query",
     "build_flux_filter",

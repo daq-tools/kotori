@@ -440,11 +440,10 @@ class GrafanaDashboard(object):
             'measurement': measurement,
             }
         if self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
-            from kotori.io.protocol.influx2 import build_flux_dashboard_query
-            query = build_flux_dashboard_query(
+            from kotori.io.protocol.influx2 import build_flux_annotation_query
+            query = build_flux_annotation_query(
                 bucket=self.model.database_name,
                 measurement=measurement,
-                fieldname='title',
             )
             return {
                 'datasource': datasource,
