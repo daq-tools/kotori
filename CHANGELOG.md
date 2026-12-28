@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
+
 (kotori-0-30-0)=
 
 ## 2026-12-26 0.30.0
@@ -18,7 +22,6 @@
 - **Documentation:** Added the `sphinx-llm` Sphinx addon to generate Markdown
   versions of documentation pages and `llms.txt` and `llms-full.txt` indexes.
 - **InfluxDB:** Added capability to acquire bulk readings in JSON format.
-- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
 
 ### Changed
 
