@@ -242,8 +242,8 @@ def test_influxdb3_create_database():
 @pytest.mark.parametrize('timestamp, precision, microsecond', [
     (1583810982, 's', 0),
     (1583810982123, 'ms', 123000),
-    (1583810982123456, 'u', 123000),
-    (1583810982123456789, 'n', 123000),
+    (1583810982123456, 'u', 123456),
+    (1583810982123456789, 'n', 123456),
 ])
 def test_influxdb3_normalize_epoch_timestamp(timestamp, precision, microsecond):
     """
@@ -278,6 +278,22 @@ def test_influxdb3_format_point():
         'time_precision': 's',
     })
     assert point.to_line_protocol() == 'sensors,location=balcony temperature=42.84 1583810982000000000'
+
+    point = adapter.format_point({
+        'measurement': 'sensors',
+        'fields': {'temperature': 42.84},
+        'time': 1583810982123456789,
+        'time_precision': 'n',
+    })
+    assert point.to_line_protocol().endswith(' 1583810982123456789')
+
+    point = adapter.format_point({
+        'measurement': 'sensors',
+        'fields': {'temperature': 42.84},
+        'time': 1583810982.5,
+        'time_precision': 's',
+    })
+    assert point.to_line_protocol().endswith(' 1583810982500000000')
 
     point = adapter.format_point({
         'measurement': 'sensors',
