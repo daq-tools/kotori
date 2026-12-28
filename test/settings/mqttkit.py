@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # (c) 2020-2023 Andreas Motl <andreas@getkotori.org>
 
-from test.util import CrateDBWrapper, InfluxWrapper, InfluxDB2Wrapper, GrafanaWrapper
+from test.util import CrateDBWrapper, InfluxWrapper, InfluxDB2Wrapper, InfluxDB3Wrapper, GrafanaWrapper
 
 PROCESS_DELAY_MQTT = 0.3
 PROCESS_DELAY_HTTP = 0.3
@@ -26,6 +26,15 @@ class TestSettings:
     mqtt3_topic_json   = 'mqttkit-3/itest/foo/bar/data.json'
     grafana3_dashboards = ['mqttkit-3-itest', 'mqttkit-3-itest3']
     channel3_path_data = '/mqttkit-3/itest/foo/bar/data'
+
+    # InfluxDB 3.x settings.
+    influxdb3_database = 'mqttkit_4_itest'
+    influxdb3_databases = ['mqttkit_4_itest', 'mqttkit_4_itest3']
+    influxdb3_measurement_sensors = 'foo_bar_sensors'
+    influxdb3_measurement_events = 'foo_bar_events'
+    mqtt4_topic_json   = 'mqttkit-4/itest/foo/bar/data.json'
+    grafana4_dashboards = ['mqttkit-4-itest', 'mqttkit-4-itest3']
+    channel4_path_data = '/mqttkit-4/itest/foo/bar/data'
 
     # InfluxDB settings.
     influx_database = 'mqttkit_1_itest'
@@ -75,6 +84,8 @@ influx_sensors = InfluxWrapper(database=settings.influx_database, measurement=se
 influx_events = InfluxWrapper(database=settings.influx_database, measurement=settings.influx_measurement_events)
 influxdb2_sensors = InfluxDB2Wrapper(database=settings.influxdb2_database, measurement=settings.influxdb2_measurement_sensors)
 influxdb2_events = InfluxDB2Wrapper(database=settings.influxdb2_database, measurement=settings.influxdb2_measurement_events)
+influxdb3_sensors = InfluxDB3Wrapper(database=settings.influxdb3_database, measurement=settings.influxdb3_measurement_sensors)
+influxdb3_events = InfluxDB3Wrapper(database=settings.influxdb3_database, measurement=settings.influxdb3_measurement_events)
 grafana = GrafanaWrapper(settings=settings)
 
 device_influx_sensors = InfluxWrapper(database=settings.direct_influx_database, measurement=settings.direct_influx_measurement_sensors)

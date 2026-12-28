@@ -3,6 +3,7 @@
 import arrow
 from twisted.logger import Logger
 from twisted.application.service import MultiService
+from pyramid.settings import asbool
 
 from kotori.daq.model import TimeseriesDatabaseType, get_database_type, get_influxdb_settings
 from kotori.daq.services import MultiServiceMixin
@@ -125,6 +126,30 @@ class GrafanaManager(MultiService, MultiServiceMixin):
                     "version": "Flux",
                     "organization": db_config.get('org') or db_config.get('org_id'),
                     "defaultBucket": storage_location.database,
+                },
+                "secureJsonData": {
+                    "token": db_config.get('token'),
+                },
+            })
+        elif self.dbtype is TimeseriesDatabaseType.INFLUXDB3:
+            db_config = get_influxdb_settings(self.config, self.dbtype)
+            url = db_config.get('url')
+            if not url:
+                url = "http://{host}:{port}".format(
+                    host=db_config.get('host', 'localhost'),
+                    port=int(db_config.get('port', '8181')))
+            url = url.rstrip('/') + '/'
+            insecure_grpc = db_config.get('insecure_grpc')
+            if insecure_grpc is None:
+                insecure_grpc = url.startswith('http://')
+            self.grafana_api.create_datasource(datasource_name, {
+                "type": "influxdb",
+                "url": url,
+                "jsonData": {
+                    "version": "SQL",
+                    "dbName": storage_location.database,
+                    "httpMode": "POST",
+                    "insecureGrpc": asbool(str(insecure_grpc)),
                 },
                 "secureJsonData": {
                     "token": db_config.get('token'),

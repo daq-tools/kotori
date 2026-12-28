@@ -5,6 +5,7 @@
 ### Added
 
 - **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
+- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 3.x.
 
 (kotori-0-30-0)=
 

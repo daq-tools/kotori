@@ -40,6 +40,12 @@ class DataFrameQuery:
                 settings=get_influxdb_settings(self.settings, dbtype),
                 database=bucket.tdata.database,
             )
+        elif dbtype is TimeseriesDatabaseType.INFLUXDB3:
+            from kotori.daq.storage.influx3 import InfluxDB3Adapter
+            database = InfluxDB3Adapter(
+                settings=get_influxdb_settings(self.settings, dbtype),
+                database=bucket.tdata.database,
+            )
         elif dbtype is TimeseriesDatabaseType.CRATEDB:
             from kotori.daq.storage.cratedb import CrateDBAdapter
             database = CrateDBAdapter(

@@ -12,7 +12,7 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, cratedb_sensors, influx_sensors, influxdb2_sensors
+from test.settings.mqttkit import settings, cratedb_sensors, influx_sensors, influxdb2_sensors, influxdb3_sensors
 from test.util import http_json_sensor, http_get_data
 from pandas.testing import assert_frame_equal
 from datadiff.tools import assert_equal
@@ -61,6 +61,25 @@ def test_export_influxdb2_general(machinery_influxdb2, create_influxdb2, reset_i
     http_fetch = functools.partial(http_get_data, port=24644)
 
     yield verify_export_general(channel_path, http_submit, http_fetch, sensors=influxdb2_sensors)
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.http
+@pytest.mark.export
+@pytest.mark.influxdb3
+def test_export_influxdb3_general(machinery_influxdb3, create_influxdb3, reset_influxdb3):
+    """
+    Submit single reading in JSON format to HTTP API and proof
+    it can be retrieved back from the HTTP API in different formats.
+
+    This uses InfluxDB 3.x as time series database.
+    """
+
+    channel_path = settings.channel4_path_data
+    http_submit = functools.partial(http_json_sensor, port=24645)
+    http_fetch = functools.partial(http_get_data, port=24645)
+
+    yield verify_export_general(channel_path, http_submit, http_fetch, sensors=influxdb3_sensors)
 
 
 @pytest_twisted.inlineCallbacks
