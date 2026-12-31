@@ -1,5 +1,5 @@
 # Stage OCI container images through GitHub Actions (GHA) to GitHub Container Registry (GHCR) and Docker Hub.
-name: "Release: OCI to GHCR and Docker Hub"
+name: "Release: OCI"
 
 on:
   push:
