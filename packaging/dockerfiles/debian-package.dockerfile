@@ -6,7 +6,7 @@
 #
 # Synopsis:
 #
-#   make package-debian flavor=full dist=buster arch=amd64 version=0.26.6
+#   make package-debian flavor=full dist=forky arch=amd64 version=0.26.6
 #
 
 ARG BASE_IMAGE
@@ -30,19 +30,13 @@ ARG pip=${PREFIX}/bin/pip
 # Fix `pip` re. `PIP_EXTRA_INDEX_URL`.
 # https://bugs.launchpad.net/ubuntu/+source/python-pip/+bug/1822842
 # https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=837764
-RUN ${pip} install --upgrade --force-reinstall "pip<21" wheel
+RUN ${pip} install --upgrade --force-reinstall pip wheel
 
 # Announce extra PyPI repository containing pre-built packages for `aarch64` (arm64v8) and `armv7l` (arm32v7).
 ENV PIP_EXTRA_INDEX_URL=https://packages.elmyra.de/elmyra/foss/python/
 
 # Use a temporary directory allowing to execute programs.
 ENV TMPDIR=/var/tmp
-
-# Workaround for Python 3.5.
-RUN \
-    python3 -c 'import sys; assert (3, 5) <= sys.version_info < (3, 6)' >/dev/null 2>&1 \
-    && ${pip} install 'incremental>=16.10.1' 'cffi!=1.11.3,>=1.8' \
-    || true
 
 # Install package from PyPI.
 RUN ${pip} install ${PYTHON_PACKAGE}[${FEATURES}]==${VERSION} --prefer-binary --upgrade

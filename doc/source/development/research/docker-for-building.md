@@ -36,8 +36,8 @@ Docker brings multi-CPU architecture support:
 Emulating ARM:
 
 ```
-docker run -it --rm arm32v7/debian:stretch-slim uname -a
-docker run -it --rm balenalib/armv7hf-debian:stretch-build uname -a
+docker run -it --rm arm32v7/debian:forky-slim uname -a
+docker run --rm --platform linux/arm/v7 debian:forky-slim uname -a
 ```
 
 ## Miscellaneous

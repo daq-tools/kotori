@@ -101,7 +101,7 @@ ssh workbench@packages.example.org
 
 export APTLY_CONFIG=/srv/packages/organizations/elmyra/foss/aptly/aptly.conf
 export APTLY_REPOSITORY=foundation
-export APTLY_DISTRIBUTION=stretch
+export APTLY_DISTRIBUTION=trixie
 export PACKAGES_INCOMING=/srv/packages/organizations/elmyra/foss/aptly/public/incoming
 
 # Add packages to repository
