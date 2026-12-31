@@ -9,11 +9,6 @@ orphan: true
 
 # Kotori development with systemd
 
-```{contents} Table of Contents
-:depth: 2
-:local: true
-```
-
 ______________________________________________________________________
 
 ## Run as service

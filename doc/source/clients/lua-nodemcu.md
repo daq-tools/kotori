@@ -12,11 +12,6 @@
 
 This example will send JSON over MQTT over WiFi - on Lua for NodeMCU.
 
-```{contents}
-:depth: 1
-:local: true
-```
-
 ______________________________________________________________________
 
 (daq-lua-nodemcu-mqtt)=

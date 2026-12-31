@@ -2,11 +2,6 @@
 
 # LST - Development
 
-```{contents} Table of Contents
-:depth: 2
-:local: true
-```
-
 ## Troubleshooting
 
 ### \_cffi_backend.so woes

@@ -9,11 +9,6 @@ orphan: true
 
 # iLaundry
 
-```{contents} Table of Contents
-:depth: 1
-:local: true
-```
-
 ## About
 
 This integrates the GPIO ports of a [BeagleBone Black] (BBB) SoC machine
