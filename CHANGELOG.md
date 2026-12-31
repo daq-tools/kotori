@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Packaging:** Updated OCI container images to use Python 3.14.
+
 (kotori-0-30-0)=
 
 ## 2026-12-26 0.30.0
