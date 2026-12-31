@@ -112,6 +112,10 @@ docker compose --file "${compose_file}" run --rm sut
 docker compose --file "${compose_file}" down --volumes --remove-orphans
 ```
 
+The runtime image runs as the unprivileged `kotori` user. Build tooling, `pip`,
+and `uv` are removed after installation. `release/oci/requirements-overrides.txt`
+keeps transitive Python dependencies on patched versions.
+
 Local OCI image builds require a regular Git clone. In a Git worktree, `.git`
 is a pointer to a path outside the Docker build context, so `versioningit`
 cannot determine the package version during the image build.
