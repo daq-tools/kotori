@@ -55,11 +55,18 @@ function invoke_build() {
 # Define Docker image names.
 full_images=(
   ephemeral/forky-amd64-baseline
-  ephemeral/26.04-amd64-baseline
+  ephemeral/trixie-amd64-baseline
+  ephemeral/bookworm-amd64-baseline
+  ephemeral/resolute-amd64-baseline
+  ephemeral/noble-amd64-baseline
 )
 standard_images=(
   ephemeral/forky-arm64v8-baseline
+  ephemeral/trixie-arm64v8-baseline
+  ephemeral/bookworm-arm64v8-baseline
   ephemeral/forky-arm32v7-baseline
+  ephemeral/trixie-arm32v7-baseline
+  ephemeral/bookworm-arm32v7-baseline
 )
 
 function main() {

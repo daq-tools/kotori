@@ -62,15 +62,12 @@ Add GPG key for checking package signatures:
 wget -qO - https://repo.mosquitto.org/debian/mosquitto-repo.gpg.key | apt-key add -
 ```
 
-Add package source for either Debian 13 (trixie) or Ubuntu 26.04 LTS:
+Add package source for either Debian 12 (bookworm), Debian 13 (trixie),
+Debian testing (forky), or Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute):
 
 ```
+apt-add-repository 'deb https://repo.mosquitto.org/debian bookworm main'
 apt-add-repository 'deb https://repo.mosquitto.org/debian trixie main'
-```
-
-or Debian testing (forky):
-
-```
 apt-add-repository 'deb https://repo.mosquitto.org/debian forky main'
 ```
 
@@ -82,22 +79,15 @@ Add GPG key for checking package signatures:
 wget -qO - https://packages.elmyra.de/elmyra/foss/debian/pubkey.txt | apt-key add -
 ```
 
-Add package source for either Debian 13 (trixie):
+Add package source for either Debian 12 (bookworm), Debian 13 (trixie),
+Debian testing (forky), or Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute):
 
 ```
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ bookworm main foundation'
 apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ trixie main foundation'
-```
-
-or Ubuntu 26.04 LTS:
-
-```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ resolute main foundation'
-```
-
-or Debian testing (forky):
-
-```
 apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ forky main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ noble main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ resolute main foundation'
 ```
 
 Reindex package database:

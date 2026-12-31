@@ -19,8 +19,8 @@ class PackageBuilder:
             enabled=True,
             architecture="amd64",
             distributions=[
-                "forky",
-                "26.04",
+                "forky", "trixie", "bookworm",
+                "resolute", "noble",
             ],
             flavors=[
                 "full",
@@ -31,7 +31,7 @@ class PackageBuilder:
             enabled=True,
             architecture="arm64v8",
             distributions=[
-                "forky",
+                "forky", "trixie", "bookworm",
             ],
             flavors=["standard"],
         ),
@@ -39,7 +39,7 @@ class PackageBuilder:
             enabled=True,
             architecture="arm32v7",
             distributions=[
-                "forky",
+                "forky", "trixie", "bookworm",
             ],
             flavors=["standard"],
         ),

@@ -9,7 +9,7 @@
 #
 # Synopsis::
 #
-#   fpm-package kotori 0.21.1 {forky,26.04} {amd64,aarch64,armv7hf}
+#   fpm-package kotori 0.21.1 {forky,trixie,bookworm,resolute,noble} {amd64,aarch64,armv7hf}
 #
 # Example::
 #

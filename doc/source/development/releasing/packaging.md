@@ -68,13 +68,20 @@ Build individual packages for Debian and Ubuntu:
 ```
 # amd64
 make package-debian flavor=full dist=forky arch=amd64 version=0.26.6
-make package-debian flavor=full dist=26.04 arch=amd64 version=0.26.6
+make package-debian flavor=full dist=trixie arch=amd64 version=0.26.6
+make package-debian flavor=full dist=bookworm arch=amd64 version=0.26.6
+make package-debian flavor=full dist=resolute arch=amd64 version=0.26.6
+make package-debian flavor=full dist=noble arch=amd64 version=0.26.6
 
 # arm64v8
 make package-debian flavor=standard dist=forky arch=arm64v8 version=0.26.6
+make package-debian flavor=standard dist=trixie arch=arm64v8 version=0.26.6
+make package-debian flavor=standard dist=bookworm arch=arm64v8 version=0.26.6
 
 # arm32v7
 make package-debian flavor=standard dist=forky arch=arm32v7 version=0.26.6
+make package-debian flavor=standard dist=trixie arch=arm32v7 version=0.26.6
+make package-debian flavor=standard dist=bookworm arch=arm32v7 version=0.26.6
 ```
 
 ## OCI images
