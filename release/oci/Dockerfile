@@ -98,6 +98,12 @@ RUN \
         /usr/local/bin/uv /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.* \
         /tmp/kotori-*.whl /tmp/requirements-overrides.txt /tmp/uv-*.lock
 
+# Run as a non-root user.
+RUN groupadd --gid 10001 kotori \
+    && useradd --uid 10001 --gid kotori \
+       --home-dir /home/kotori --create-home --shell /usr/sbin/nologin kotori
+USER kotori
+
 # Expose the default Kotori HTTP port.
 EXPOSE 24642
 
