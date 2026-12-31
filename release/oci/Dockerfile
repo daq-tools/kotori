@@ -78,16 +78,31 @@ RUN --mount=type=cache,id=apt-cache-${TARGETARCH}${TARGETVARIANT},target=/var/ca
 ARG BUILD=/usr/src
 COPY --from=build ${BUILD}/dist/*.whl /tmp
 
+# Provide dependency overrides for known vulnerabilities.
+COPY release/oci/requirements-overrides.txt /tmp/requirements-overrides.txt
+
 # Copy `selftest.sh` to the image.
 COPY release/oci/selftest.sh /usr/local/bin
 RUN chmod +x /usr/local/bin/selftest.sh
 
-# Install package.
+# Install package, then remove build-time tooling from the runtime image.
 RUN \
     --mount=type=cache,id=uv-${TARGETARCH}${TARGETVARIANT},target=/root/.cache/uv \
     true \
     && WHEEL="$(ls /tmp/kotori-*.whl)" \
-    && uv pip install --upgrade --find-links /tmp "kotori[full] @ file://${WHEEL}"
+    && uv pip install --upgrade --find-links /tmp \
+        --overrides /tmp/requirements-overrides.txt \
+        "kotori[full] @ file://${WHEEL}" \
+    && uv pip uninstall pip \
+    && rm -rf /usr/local/lib/python3.*/ensurepip \
+        /usr/local/bin/uv /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.* \
+        /tmp/kotori-*.whl /tmp/requirements-overrides.txt /tmp/uv-*.lock
+
+# Run as a non-root user.
+RUN groupadd --gid 10001 kotori \
+    && useradd --uid 10001 --gid kotori \
+       --home-dir /home/kotori --create-home --shell /usr/sbin/nologin kotori
+USER kotori
 
 # Expose the default Kotori HTTP port.
 EXPOSE 24642

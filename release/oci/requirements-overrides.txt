@@ -1,0 +1,6 @@
+# Override transitive dependency bounds for known vulnerabilities in the OCI image.
+fastapi==0.170.9
+python-multipart==0.0.37
+sqlparse==0.6.1
+starlette==1.11.2
+uvloop==0.24.0
