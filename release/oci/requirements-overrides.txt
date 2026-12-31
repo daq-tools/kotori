@@ -1,0 +1,2 @@
+# Override transitive dependency bounds for known vulnerabilities in the OCI image.
+python-multipart==0.0.37
