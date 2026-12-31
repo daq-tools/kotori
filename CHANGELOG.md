@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- **Packaging:** Published OCI images to Docker Hub in addition to GitHub
+  Container Registry.
+
 (kotori-0-30-0)=
 
 ## 2026-12-26 0.30.0
