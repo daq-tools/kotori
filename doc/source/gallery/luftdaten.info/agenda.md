@@ -1,5 +1,10 @@
 # Luftdatenpumpe v0 Agenda
 
+```{contents}
+:depth: 1
+:local: true
+```
+
 ______________________________________________________________________
 
 ## Introduction

@@ -2,6 +2,11 @@
 
 # Add foundation packages
 
+```{contents}
+:depth: 1
+:local: true
+```
+
 ______________________________________________________________________
 
 ## Mosquitto

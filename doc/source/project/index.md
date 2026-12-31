@@ -4,7 +4,7 @@
 :maxdepth: 1
 
 info
-Release notes <changelog>
+Release notes <changes>
 contributors
 license
 contact

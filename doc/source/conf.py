@@ -8,10 +8,8 @@
 import sys
 from pathlib import Path
 
-# Local documentation modules, including the MyST include extension and
-# redirects for moved pages.
+# Local documentation modules, including the MyST include extension.
 sys.path.insert(0, str(Path(__file__).parent))
-from redirects import redirects as redirects  # noqa: E402
 
 # If your documentation needs a minimal Sphinx version, state it here.
 # needs_sphinx = '1.0'
@@ -25,7 +23,6 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_design",
     "sphinx_llm.txt",
-    "sphinx_reredirects",
     "sphinx_togglebutton",
     "sphinx.ext.intersphinx",
     "sphinx.ext.todo",
@@ -296,10 +293,6 @@ html_show_sourcelink = True
 html_theme_options = {
     "light_logo": "img/kotori-logo.png",
     "dark_logo": "img/kotori-logo-dark.png",
-    # Show "Edit this page" links pointing to the GitHub repository.
-    "source_repository": "https://github.com/daq-tools/kotori/",
-    "source_branch": "main",
-    "source_directory": "doc/source/",
     # "Night-sky Telemetry": cool indigo surfaces with an electric periwinkle
     # primary and warm amber accents, extending the existing blue brand colour.
     # See Furo's colour variables at

@@ -9,6 +9,11 @@ orphan: true
 
 # LST
 
+```{contents}
+:depth: 1
+:local: true
+```
+
 ```{highlight} bash
 ```
 
