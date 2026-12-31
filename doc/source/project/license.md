@@ -12,7 +12,7 @@ Please also have a look at the [notices about licenses of third-party components
 
 It is and will always be **free and open source software**.
 
-```
+```text
 Kotori is a data acquisition, processing and graphing toolkit.
 
 Copyright (C) 2013-2026 The Kotori Developers <developers@getkotori.org>.
