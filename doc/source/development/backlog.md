@@ -189,7 +189,7 @@ ______________________________________________________________________
 
 - Upgrade to most recent version of Twisted
 
-- Add packaging for Debian 11 (bullseye)
+- Add packaging for Debian 13 (trixie)
 
 - Add support for Python 3.10
 

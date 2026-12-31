@@ -30,13 +30,13 @@ package-all: check-version
 # Synopsis::
 #
 #    # amd64
-#    make package-debian flavor=full dist=buster arch=amd64 version=0.26.6
+#    make package-debian flavor=full dist=forky arch=amd64 version=0.26.6
 #
 #    # arm64v8
-#    make package-debian flavor=standard dist=buster arch=arm64v8 version=0.26.6
+#    make package-debian flavor=standard dist=forky arch=arm64v8 version=0.26.6
 #
 #    # arm32v7
-#    make package-debian flavor=standard dist=buster arch=arm32v7 version=0.26.6
+#    make package-debian flavor=standard dist=forky arch=arm32v7 version=0.26.6
 
 package-debian:
 	mkdir -p dist

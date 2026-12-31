@@ -25,7 +25,7 @@ Install the whole stack on a Debian-based system. It is currently made of these 
 
 ```
 wget --quiet -O - http://repo.mosquitto.org/debian/mosquitto-repo.gpg.key | apt-key add -
-echo 'deb http://repo.mosquitto.org/debian stretch main' > /etc/apt/sources.list.d/mosquitto.list
+echo 'deb http://repo.mosquitto.org/debian trixie main' > /etc/apt/sources.list.d/mosquitto.list
 apt update
 ```
 
@@ -126,16 +126,16 @@ apt install apt-transport-https
 
 #### Register with package repository
 
-Add package source for Debian stretch:
+Add package source for Debian trixie:
 
 ```
-deb https://packages.elmyra.de/elmyra/foss/debian/ stretch main
+deb https://packages.elmyra.de/elmyra/foss/debian/ trixie main
 ```
 
-Add package source for Debian buster:
+Add package source for Debian forky:
 
 ```
-deb https://packages.elmyra.de/elmyra/foss/debian/ buster main
+deb https://packages.elmyra.de/elmyra/foss/debian/ forky main
 ```
 
 Reindex package database:

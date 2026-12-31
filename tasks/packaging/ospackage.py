@@ -19,8 +19,8 @@ class PackageBuilder:
             enabled=True,
             architecture="amd64",
             distributions=[
-                "bullseye", "buster", "stretch",
-                "focal", "bionic",
+                "forky", "trixie", "bookworm",
+                "resolute", "noble",
             ],
             flavors=[
                 "full",
@@ -31,9 +31,7 @@ class PackageBuilder:
             enabled=True,
             architecture="arm64v8",
             distributions=[
-                "bullseye",
-                "buster",
-                "stretch",  # ImportError: cannot import name '_BACKCOMPAT_MAGIC_NUMBER'
+                "forky", "trixie", "bookworm",
             ],
             flavors=["standard"],
         ),
@@ -41,9 +39,7 @@ class PackageBuilder:
             enabled=True,
             architecture="arm32v7",
             distributions=[
-                "bullseye",
-                "buster",
-                "stretch",  # ImportError: cannot import name '_BACKCOMPAT_MAGIC_NUMBER'
+                "forky", "trixie", "bookworm",
             ],
             flavors=["standard"],
         ),

@@ -36,8 +36,8 @@ function invoke_build() {
     gfortran libatlas-base-dev libopenblas-dev liblapack-dev libcoarrays-dev
   apt-get install --yes libblis-dev libmkl-dev || true
 
-  # Use `wheel` package still compatible with Python 3.5.
-  pip3 install --upgrade --force-reinstall "pip<21" wheel
+  # Upgrade pip and wheel.
+  pip3 install --break-system-packages --upgrade --force-reinstall pip wheel
 
   # Don't use Rust for building `cryptography`.
   export CRYPTOGRAPHY_DONT_BUILD_RUST=1
@@ -46,7 +46,7 @@ function invoke_build() {
   export PIP_EXTRA_INDEX_URL=https://packages.elmyra.de/elmyra/foss/python/
 
   # Install Kotori, thus building all wheel packages.
-  pip3 install /src[${extras}] --prefer-binary --upgrade --verbose
+  pip3 install --break-system-packages /src[${extras}] --prefer-binary --upgrade --verbose
 
   # Copy compiled wheel packages to /pkgs path.
   find /root/.cache/pip/wheels -iname '*cp*.whl' -exec cp {} /pkgs/ \;
@@ -54,16 +54,19 @@ function invoke_build() {
 
 # Define Docker image names.
 full_images=(
-  ephemeral/stretch-amd64-baseline
-  ephemeral/buster-amd64-baseline
-  ephemeral/bionic-amd64-baseline
-  ephemeral/focal-amd64-baseline
+  ephemeral/forky-amd64-baseline
+  ephemeral/trixie-amd64-baseline
+  ephemeral/bookworm-amd64-baseline
+  ephemeral/resolute-amd64-baseline
+  ephemeral/noble-amd64-baseline
 )
 standard_images=(
-  ephemeral/stretch-arm64v8-baseline
-  ephemeral/buster-arm64v8-baseline
-  ephemeral/stretch-arm32v7-baseline
-  ephemeral/buster-arm32v7-baseline
+  ephemeral/forky-arm64v8-baseline
+  ephemeral/trixie-arm64v8-baseline
+  ephemeral/bookworm-arm64v8-baseline
+  ephemeral/forky-arm32v7-baseline
+  ephemeral/trixie-arm32v7-baseline
+  ephemeral/bookworm-arm32v7-baseline
 )
 
 function main() {
