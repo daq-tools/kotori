@@ -101,9 +101,6 @@ jobs:
             type=ref,event=pr
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            # Keep latest on manual default-branch runs only; scheduled nightly
-            # builds publish the nightly tag and must not move latest.
-            type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
       - name: Inspect metadata
         run: |
