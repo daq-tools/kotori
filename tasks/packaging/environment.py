@@ -15,9 +15,7 @@ class DockerBaselineImageBuilder:
             enabled=True,
             vendor="Debian",
             distributions=[
-                "bullseye",
-                "buster",
-                "stretch",
+                "forky",
             ],
             architectures=[
                 "amd64",
@@ -31,8 +29,7 @@ class DockerBaselineImageBuilder:
             enabled=True,
             vendor="Ubuntu",
             distributions=[
-                "focal",
-                "bionic",
+                "26.04",
             ],
             architectures=[
                 "amd64",

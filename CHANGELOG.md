@@ -4,6 +4,8 @@
 
 ### Changed
 
+- **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
+  Debian forky and Ubuntu 26.04, both using Python 3.14.
 - **Packaging:** Updated OCI container images to use Python 3.14.
 
 (kotori-0-30-0)=

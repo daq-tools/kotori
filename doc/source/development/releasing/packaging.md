@@ -12,14 +12,14 @@
 The package build system is based on [Docker], please read the documentation
 at [Install Docker] how to set it up on your system.
 
-For example, on Debian 11 (bullseye), you would install it like this:
+For example, on Debian 13 (trixie), you would install it like this:
 
 ```
 # Acquire package signing key.
 wget -qO - https://download.docker.com/linux/debian/gpg | apt-key add -
 
 # Register with package repository.
-echo "deb [arch=amd64] https://download.docker.com/linux/debian bullseye stable" > /etc/apt/sources.list.d/docker.list
+echo "deb [arch=amd64] https://download.docker.com/linux/debian trixie stable" > /etc/apt/sources.list.d/docker.list
 apt-get update
 
 # Install Docker.
@@ -67,17 +67,14 @@ Build individual packages for Debian and Ubuntu:
 
 ```
 # amd64
-make package-debian flavor=full dist=stretch arch=amd64 version=0.26.6
-make package-debian flavor=full dist=buster arch=amd64 version=0.26.6
-make package-debian flavor=full dist=bionic arch=amd64 version=0.26.6
+make package-debian flavor=full dist=forky arch=amd64 version=0.26.6
+make package-debian flavor=full dist=26.04 arch=amd64 version=0.26.6
 
 # arm64v8
-make package-debian flavor=standard dist=stretch arch=arm64v8 version=0.26.6
-make package-debian flavor=standard dist=buster arch=arm64v8 version=0.26.6
+make package-debian flavor=standard dist=forky arch=arm64v8 version=0.26.6
 
 # arm32v7
-make package-debian flavor=standard dist=stretch arch=arm32v7 version=0.26.6
-make package-debian flavor=standard dist=buster arch=arm32v7 version=0.26.6
+make package-debian flavor=standard dist=forky arch=arm32v7 version=0.26.6
 ```
 
 ## OCI images

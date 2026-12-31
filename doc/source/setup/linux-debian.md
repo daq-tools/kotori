@@ -62,16 +62,16 @@ Add GPG key for checking package signatures:
 wget -qO - https://repo.mosquitto.org/debian/mosquitto-repo.gpg.key | apt-key add -
 ```
 
-Add package source for either Debian 10.x buster or Ubuntu 18 Bionic Beaver:
+Add package source for either Debian 13 (trixie) or Ubuntu 26.04 LTS:
 
 ```
-apt-add-repository 'deb https://repo.mosquitto.org/debian buster main'
+apt-add-repository 'deb https://repo.mosquitto.org/debian trixie main'
 ```
 
-or Debian 9.x stretch:
+or Debian testing (forky):
 
 ```
-apt-add-repository 'deb https://repo.mosquitto.org/debian stretch main'
+apt-add-repository 'deb https://repo.mosquitto.org/debian forky main'
 ```
 
 ### Register the main package repository
@@ -82,22 +82,22 @@ Add GPG key for checking package signatures:
 wget -qO - https://packages.elmyra.de/elmyra/foss/debian/pubkey.txt | apt-key add -
 ```
 
-Add package source for either Debian 10.x buster:
+Add package source for either Debian 13 (trixie):
 
 ```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ buster main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ trixie main foundation'
 ```
 
-or Ubuntu 18 Bionic Beaver:
+or Ubuntu 26.04 LTS:
 
 ```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ bionic main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ resolute main foundation'
 ```
 
-or Debian 9.x stretch:
+or Debian testing (forky):
 
 ```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ stretch main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ forky main foundation'
 ```
 
 Reindex package database:
