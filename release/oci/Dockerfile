@@ -85,14 +85,16 @@ COPY release/oci/requirements-overrides.txt /tmp/requirements-overrides.txt
 COPY release/oci/selftest.sh /usr/local/bin
 RUN chmod +x /usr/local/bin/selftest.sh
 
-# Install package.
+# Install package, then remove build-time tooling from the runtime image.
 RUN \
     --mount=type=cache,id=uv-${TARGETARCH}${TARGETVARIANT},target=/root/.cache/uv \
     true \
     && WHEEL="$(ls /tmp/kotori-*.whl)" \
     && uv pip install --upgrade --find-links /tmp \
         --overrides /tmp/requirements-overrides.txt \
-        "kotori[full] @ file://${WHEEL}"
+        "kotori[full] @ file://${WHEEL}" \
+    && rm -f /usr/local/bin/uv /tmp/kotori-*.whl \
+        /tmp/requirements-overrides.txt /tmp/uv-*.lock
 
 # Expose the default Kotori HTTP port.
 EXPOSE 24642
