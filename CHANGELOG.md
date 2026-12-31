@@ -10,6 +10,11 @@
 - **Packaging:** Published OCI images to Docker Hub in addition to GitHub
   Container Registry.
 
+### Security
+
+- **Packaging:** Hardened OCI images by updating vulnerable dependencies,
+  removing build tooling, and running as a non-root user.
+
 (kotori-0-30-0)=
 
 ## 2026-12-26 0.30.0
