@@ -12,7 +12,7 @@ Please also have a look at the [notices about licenses of third-party components
 
 It is and will always be **free and open source software**.
 
-```
+```text
 Kotori is a data acquisition, processing and graphing toolkit.
 
 Copyright (C) 2013-2026 The Kotori Developers <developers@getkotori.org>.
@@ -38,11 +38,6 @@ The source code of adapter libraries and corresponding example code
 is licensed under the terms of the [GNU Lesser General Public License],
 so it can be used within proprietary software.
 
-## Documentation
-
-The documentation is licensed under the terms of the Creative Commons [CC-BY-SA 4.0 license].
-
-[cc-by-sa 4.0 license]: https://creativecommons.org/licenses/by-sa/4.0/
 [european union public licence]: https://opensource.org/licenses/EUPL-1.2
 [gnu affero general public license]: https://www.gnu.org/licenses/agpl-3.0.html
 [gnu lesser general public license]: https://www.gnu.org/licenses/lgpl-3.0.en.html
