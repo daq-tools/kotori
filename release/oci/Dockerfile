@@ -93,8 +93,10 @@ RUN \
     && uv pip install --upgrade --find-links /tmp \
         --overrides /tmp/requirements-overrides.txt \
         "kotori[full] @ file://${WHEEL}" \
-    && rm -f /usr/local/bin/uv /tmp/kotori-*.whl \
-        /tmp/requirements-overrides.txt /tmp/uv-*.lock
+    && uv pip uninstall pip \
+    && rm -rf /usr/local/lib/python3.*/ensurepip \
+        /usr/local/bin/uv /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.* \
+        /tmp/kotori-*.whl /tmp/requirements-overrides.txt /tmp/uv-*.lock
 
 # Expose the default Kotori HTTP port.
 EXPOSE 24642
