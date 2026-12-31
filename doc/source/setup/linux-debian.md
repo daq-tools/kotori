@@ -136,16 +136,6 @@ systemctl enable mosquitto influxdb grafana-server
 systemctl start mosquitto influxdb grafana-server
 ```
 
-### Notes for ARM machines
-
-For using Kotori on ARM machines like the RaspberryPi or the BeagleBone SBCs,
-there is a more lightweight package with fewer dependencies called
-`kotori-standard`. To install it, invoke:
-
-```
-apt install --install-recommends kotori-standard
-```
-
 ## Operations
 
 ### Watching the system logs
