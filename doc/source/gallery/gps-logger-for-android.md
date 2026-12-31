@@ -9,8 +9,6 @@ orphan: true
 
 # GPSLogger for Android
 
-______________________________________________________________________
-
 ## About
 
 The [GPSLogger for Android] is a battery-efficient GPS logging application.

@@ -1,7 +1,5 @@
 # Luftdatenpumpe v0 Agenda
 
-______________________________________________________________________
-
 ## Introduction
 
 - <http://luftdaten.info/>

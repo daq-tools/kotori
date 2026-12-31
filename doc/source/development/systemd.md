@@ -9,8 +9,6 @@ orphan: true
 
 # Kotori development with systemd
 
-______________________________________________________________________
-
 ## Run as service
 
 You should go to the {ref}`setup-debian` packages.

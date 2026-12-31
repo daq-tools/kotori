@@ -3,8 +3,6 @@
 
 # Debian AMD64
 
-______________________________________________________________________
-
 ## Intro
 
 Install the whole stack on a Debian-based system. It is currently made of these free and open source software components:

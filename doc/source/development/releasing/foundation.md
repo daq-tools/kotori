@@ -2,8 +2,6 @@
 
 # Add foundation packages
 
-______________________________________________________________________
-
 ## Mosquitto
 
 - <http://repo.mosquitto.org/debian/pool/main/m/mosquitto/>
