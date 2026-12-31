@@ -1,5 +1,5 @@
-# Stage OCI container images through GitHub Actions (GHA) to GitHub Container Registry (GHCR).
-name: "Release: OCI to GHCR"
+# Stage OCI container images through GitHub Actions (GHA) to GitHub Container Registry (GHCR) and Docker Hub.
+name: "Release: OCI"
 
 on:
   push:
@@ -24,9 +24,10 @@ concurrency:
   cancel-in-progress: true
   group: ${{ github.workflow }}-${{ github.ref }}
 
-# The name for the produced image at ghcr.io.
+# The names for the produced images at ghcr.io and Docker Hub.
 env:
   IMAGE_NAME: "${{ github.repository }}"
+  DOCKERHUB_IMAGE_NAME: "daqzilla/kotori"
 
 jobs:
 
@@ -87,6 +88,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # Docker Hub has no GitHub OIDC federation, so use organization-level
+      # access-token secrets, and skip it when they are not configured.
+      - name: Check Docker Hub credentials
+        id: dockerhub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -n "${DOCKERHUB_USERNAME}" && -n "${DOCKERHUB_TOKEN}" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Docker Hub publishing skipped: configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets."
+          fi
+
       - name: Define image name and tags
         id: meta
         uses: docker/metadata-action@v6
@@ -94,6 +110,7 @@ jobs:
           # List of OCI images to use as base name for tags
           images: |
             ghcr.io/${{ env.IMAGE_NAME }}
+            ${{ steps.dockerhub.outputs.enabled == 'true' && format('docker.io/{0}', env.DOCKERHUB_IMAGE_NAME) || '' }}
           # Generate OCI image tags based on the following events/attributes
           tags: |
             type=schedule,pattern=nightly
@@ -128,6 +145,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ github.token }}
+
+      - name: Login to Docker Hub
+        if: ${{ steps.dockerhub.outputs.enabled == 'true' && ! (startsWith(github.actor, 'dependabot') || github.event.pull_request.head.repo.fork) }}
+        uses: docker/login-action@v4
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push image
         uses: docker/build-push-action@v7
