@@ -9,6 +9,7 @@
 ### Added
 
 - **CrateDB:** Added support for data acquisition and data export.
+- **DAQ:** Added capability to acquire bulk readings in JSON format.
 - **DAQ:** Added capability to acquire bulk readings in compact JSON format,
   with timestamps as keys.
 - **DAQ:** Added decoder for acquiring bulk readings in NDJSON format.
@@ -17,7 +18,6 @@
   output data in the "metric" unit system by default.
 - **Documentation:** Added the `sphinx-llm` Sphinx addon to generate Markdown
   versions of documentation pages and `llms.txt` and `llms-full.txt` indexes.
-- **InfluxDB:** Added capability to acquire bulk readings in JSON format.
 
 ### Changed
 
