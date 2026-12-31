@@ -32,6 +32,8 @@
 
 - **Export:** Fixed NetCDF export with modern `pandas` and `xarray` versions.
 - **HTTP:** Repaired request routing compatibility with Pyramid 2.
+- **Packaging:** Restricted the OCI `latest` tag to tagged releases, excluding
+  nightly and branch builds.
 
 ### Security
 
