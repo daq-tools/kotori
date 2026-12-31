@@ -6,9 +6,14 @@
 
 - **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
   Debian bookworm, trixie, and forky, and Ubuntu noble and resolute.
-- **Packaging:** Updated OCI container images to use Python 3.14.
+- **Packaging:** Updated OCI container images to use Python 3.15.
 - **Packaging:** Published OCI images to Docker Hub in addition to GitHub
   Container Registry.
+
+### Fixed
+
+- **Packaging:** Added a temporary C toolchain to OCI image builds on Python
+  3.15, to compile dependencies without binary wheels.
 
 (kotori-0-30-0)=
 

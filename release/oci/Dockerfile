@@ -83,11 +83,23 @@ COPY release/oci/selftest.sh /usr/local/bin
 RUN chmod +x /usr/local/bin/selftest.sh
 
 # Install package.
+# Python 3.15 lacks binary wheels for some dependencies, so install a temporary
+# C toolchain to build them from source, and remove it afterwards.
 RUN \
+    --mount=type=cache,id=apt-cache-${TARGETARCH}${TARGETVARIANT},target=/var/cache/apt \
+    --mount=type=cache,id=apt-lists-${TARGETARCH}${TARGETVARIANT},target=/var/lib/apt \
     --mount=type=cache,id=uv-${TARGETARCH}${TARGETVARIANT},target=/root/.cache/uv \
     true \
+    && apt-get update \
+    && apt-get install --no-install-recommends --no-install-suggests --yes \
+        file \
+        gcc \
+        libc6-dev \
+        make \
     && WHEEL="$(ls /tmp/kotori-*.whl)" \
-    && uv pip install --upgrade --find-links /tmp "kotori[full] @ file://${WHEEL}"
+    && uv pip install --upgrade --find-links /tmp "kotori[full] @ file://${WHEEL}" \
+    && apt-get purge --yes --auto-remove file gcc libc6-dev make \
+    && rm -f /tmp/kotori-*.whl
 
 # Expose the default Kotori HTTP port.
 EXPOSE 24642
