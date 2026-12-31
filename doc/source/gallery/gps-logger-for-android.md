@@ -9,11 +9,6 @@ orphan: true
 
 # GPSLogger for Android
 
-```{contents}
-:depth: 1
-:local: true
-```
-
 ______________________________________________________________________
 
 ## About
