@@ -34,7 +34,6 @@ def mask_logs():
 
 def create_machinery(config, scope="package"):
 
-    @pytest_twisted.inlineCallbacks
     @pytest.fixture(scope=scope)
     def machinery():
 

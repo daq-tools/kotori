@@ -9,6 +9,10 @@
   client, and handbook pages.
 - **Documentation:** Renamed documentation sections and pages to singular URL
   paths and added redirects for moved pages.
+- **Documentation:** Served the landing page illustration as local WebP
+  assets for light and dark mode.
+- **Packaging:** Built OCI wheel packages on the same Red Hat UBI10 Python 3.14
+  minimal base image as the runtime image.
 - **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.
 - **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
   Debian bookworm, trixie, and forky, and Ubuntu noble and resolute.

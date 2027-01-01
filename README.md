@@ -3,7 +3,10 @@
 <div align="center">
 
 <a href=".">
-  <img src="https://ptrace.getkotori.org/2016-05-23_chart-recorder.png" alt="Chart recorder" width="240" />
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp" />
+    <img src="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder.webp" alt="Chart recorder" width="240" class="chart-recorder" />
+  </picture>
 </a>
 
 *Telemetry data acquisition and sensor networks for humans.*
@@ -26,9 +29,9 @@
 
 **Usage:**
 
-[![PyPI downloads per month](https://static.pepy.tech/personalized-badge/kotori?period=month&left_text=PyPI%20downloads%20%2F%20month&left_color=gray&right_color=orange)](https://pepy.tech/project/kotori)
-[![GHCR image downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fdaq-tools%2Fkotori%2Fkotori&query=downloadCount&label=ghcr.io%20downloads&color=2496ed&logo=github)](https://github.com/daq-tools/kotori/pkgs/container/kotori)
+[![PyPI downloads](https://static.pepy.tech/personalized-badge/kotori?period=total&left_text=PyPI%20downloads&left_color=gray&right_color=orange)](https://pepy.tech/project/kotori)
 [![Docker Hub image downloads](https://img.shields.io/docker/pulls/daqzilla/kotori.svg?label=docker.io%20downloads&logo=docker&color=2496ed)](https://hub.docker.com/r/daqzilla/kotori)
+[![GHCR image downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fdaq-tools%2Fkotori%2Fkotori&query=downloadCount&label=ghcr.io%20downloads&color=2496ed&logo=github)](https://github.com/daq-tools/kotori/pkgs/container/kotori)
 [![Quay.io image](https://img.shields.io/badge/quay.io-daq--tools%2Fkotori-2496ed?logo=redhat&logoColor=white)](https://quay.io/repository/daq-tools/kotori)
 
 **Compatibility:**

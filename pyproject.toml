@@ -104,7 +104,8 @@ dependencies = [
   # Core
   "Twisted[tls]<27",
   "pyOpenSSL>=16.2.0",
-  "setuptools<81",
+  # Keep below 82: Pyramid and Cornice still require `pkg_resources`.
+  "setuptools<82",
   "six>=1.15.0",
   "pyramid<2.2",
   "pyramid_jinja2>=2.8,<3",
@@ -241,7 +242,7 @@ firmware = [
 
 # Development.
 test = [
-  "pytest<8",
+  "pytest<10",
   "pytest-cov<8",
   "pytest-twisted<2",
   "datadiff<3",
