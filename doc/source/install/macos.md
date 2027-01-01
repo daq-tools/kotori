@@ -64,14 +64,19 @@ brew info mosquitto influxdb grafana | grep Caveats -A8
 Install Kotori:
 
 ```
-brew install python
-pip install --user kotori
+brew install python uv
+
+# Create and activate a virtualenv
+uv venv .venv
+source .venv/bin/activate
+
+# Install Kotori
+uv pip install kotori
 ```
 
 Testdrive:
 
 ```
-export PATH="~/Library/Python/3.9/bin:$PATH"
 kotori --version
 ```
 

@@ -12,10 +12,10 @@ Kotori can be installed in different variants.
 Setting up Kotori as Python package is suitable for installing on platforms
 where there is no native distribution package available yet.
 
-We recommend to either use the `pip install --user` option in order not to
-clutter your distribution Python or use a [virtualenv]. In this manner, your
-installation will not require root permissions and the Python libraries of
-your system distribution will stay completely untouched.
+We recommend installing Kotori with [uv] into a [virtualenv] instead of
+modifying your distribution Python. In this manner, your installation will not
+require root permissions and the Python libraries of your system distribution
+will stay completely untouched.
 
 When aiming to work on the source code of Kotori, we recommend to read the
 documentation about how to {ref}`kotori-sandbox`.
@@ -26,11 +26,11 @@ documentation about how to {ref}`kotori-sandbox`.
 
 ### Prerequisites
 
-Installing Kotori using a Python package might need development tools properly
-installed:
+Installing Kotori as a Python package might need development tools properly
+installed, and [uv] available on your system:
 
 ```
-apt install build-essential python3-dev python3-pip libffi-dev libssl-dev
+apt install build-essential python3-dev libffi-dev libssl-dev
 ```
 
 ### From PyPI
@@ -38,28 +38,28 @@ apt install build-essential python3-dev python3-pip libffi-dev libssl-dev
 Kotori releases are published to <https://pypi.org/project/kotori/>
 
 ```
-# Set option to make the pip installer prefer binary dependencies
-# This might prevent compilation steps for some of them
-export PIP_PREFER_BINARY=1
+# Create and activate a virtualenv
+uv venv .venv
+source .venv/bin/activate
 
 # Install latest Kotori release with extra features "daq" and "export"
-pip install --user kotori[daq,export]
+uv pip install kotori[daq,export]
 
 # Install more extra features
-pip install --user kotori[daq,daq-fineoffset,daq-geospatial,export,plotting,scientific,firmware]
+uv pip install kotori[daq,daq-fineoffset,daq-geospatial,export,plotting,scientific,firmware]
 
 # Install particular version
-pip install --user kotori[daq,export]==0.26.6
+uv pip install kotori[daq,export]==0.26.6
 ```
 
 ### From git repository
 
 ```
-pip install --user --prefer-binary --editable git+https://github.com/daq-tools/kotori.git#egg=kotori[daq]
+uv pip install --editable git+https://github.com/daq-tools/kotori.git#egg=kotori[daq]
 ```
 
 :::{seealso}
-<https://pip.pypa.io/en/stable/cli/pip_install/>
+<https://docs.astral.sh/uv/pip/packages/>
 :::
 
 (setup-python-virtualenv)=
@@ -68,13 +68,13 @@ pip install --user --prefer-binary --editable git+https://github.com/daq-tools/k
 
 ```
 # Create virtualenv
-python3 -m venv .venv
+uv venv .venv
 
 # Activate virtualenv
 source .venv/bin/activate
 
 # Install package
-pip install kotori
+uv pip install kotori
 ```
 
 (run-on-pypy)=
@@ -92,10 +92,10 @@ brew install pypy3 openblas lapack
 ### Using virtualenv
 
 ```
-pypy3 -m venv .venvpypy
+uv venv --python pypy3 .venvpypy
 source .venvpypy/bin/activate
 
 export OPENBLAS="$(brew --prefix openblas)"
 export LAPACK="$(brew --prefix lapack)"
-pip install --prefer-binary --no-binary=numpy kotori[daq,export]
+uv pip install --no-binary=numpy kotori[daq,export]
 ```

@@ -11,6 +11,8 @@
   paths and added redirects for moved pages.
 - **Documentation:** Served gallery images as local WebP assets with light and
   dark variants where needed.
+- **Documentation:** Switched setup instructions to use `uv pip install` and
+  `uv venv`.
 - **Documentation:** Served the landing page illustration as local WebP
   assets for light and dark mode.
 - **Packaging:** Built OCI wheel packages on the same Red Hat UBI10 Python 3.14

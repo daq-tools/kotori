@@ -122,13 +122,13 @@ This section is just a stub. Read the source, luke.
 ```
 apt-get install mplayer
 
-python -m venv .venv
+uv venv .venv
 source .venv/bin/activate
-pip install distribute==0.6.45
-pip install Adafruit_BBIO
+uv pip install distribute==0.6.45
+uv pip install Adafruit_BBIO
 
 cd src/kotori.node
-pip install --editable .
+uv pip install --editable .
 cd -
 ```
 
