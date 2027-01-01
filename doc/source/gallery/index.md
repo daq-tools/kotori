@@ -44,9 +44,9 @@ hiveeyes
 luftdaten.info/index
 weewx
 isems
+mpp-solar
 lst
 firmware
-mpp-solar
 ```
 
 ## Hydro2Motion
@@ -60,12 +60,13 @@ cell powered vehicle at the [Shell Eco-marathon europe] 2015 in Rotterdam.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-hydro2motion>`
+[Project home](https://www.hydro2motion.com/)
 :::
 ::::
 
 :::{container} pull-right
 ```{raw} html
-<a href="http://www.hydro2motion.de/">
+<a href="https://www.hydro2motion.com/">
     <span class="hb hb-md hb-google-plus">
         <i class="fa fa-car"></i>
     </span>
@@ -86,6 +87,7 @@ based on GPRS telemetry. Open source and open hardware.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-openhive>`
+[Project home](http://open-hive.org/)
 :::
 ::::
 
@@ -113,6 +115,7 @@ wireless telemetry, and modern software.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-hiveeyes>`
+[Project home](https://hiveeyes.org/)
 :::
 ::::
 
@@ -139,6 +142,7 @@ software and open hardware, with data collected through [Luftdatenpumpe].
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-luftdaten-info>`
+[Project home](https://luftdaten.info/)
 :::
 ::::
 
@@ -165,12 +169,13 @@ software used with Kotori, MQTT, InfluxDB, and Grafana.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-weewx>`
+[Project home](https://www.weewx.com/)
 :::
 ::::
 
 :::{container} pull-right
 ```{raw} html
-<a href="http://www.weewx.com/">
+<a href="https://www.weewx.com/">
     <span class="hb hb-md hb-linkedin">
         <i class="fa fa-cloud-sun"></i>
     </span>
@@ -192,6 +197,7 @@ telemetry nodes that submit operating data to Kotori over MQTT or HTTP.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-isems>`
+[Project home](https://www.isems.de/)
 :::
 ::::
 
@@ -200,6 +206,34 @@ telemetry nodes that submit operating data to Kotori over MQTT or HTTP.
 <a href="https://www.isems.de/">
     <span class="hb hb-md hb-xing">
         <i class="fa fa-solar-panel"></i>
+    </span>
+</a>
+```
+:::
+
+{{ clearfix }}
+
+## MPP-Solar
+
+::::{container} pull-left basic-hero
+
+:::{container} legroom-md
+Monitor MPP-Solar and compatible solar inverter/chargers with Kotori. The
+`mpp-solar` Python library publishes flat JSON telemetry to MQTT for ingestion
+by Kotori.
+:::
+
+:::{container} btn-outline text-x-large
+{ref}`Read more... <vendor-mpp-solar>`
+[Project home](https://www.mppsolar.com/)
+:::
+::::
+
+:::{container} pull-right
+```{raw} html
+<a href="https://www.mppsolar.com/">
+    <span class="hb hb-md hb-xing">
+        <i class="fa fa-bolt"></i>
     </span>
 </a>
 ```
@@ -218,6 +252,7 @@ uses a binary data telemetry format based on the schema of C structs.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <vendor-lst>`
+[Project home](https://www.hm.edu/en/)
 :::
 ::::
 
@@ -244,6 +279,7 @@ Hiveeyes sensor nodes.
 
 :::{container} btn-outline text-x-large
 {ref}`Read more... <firmware-builder>`
+[Project home](https://www.arduino.cc/)
 :::
 ::::
 
@@ -252,33 +288,6 @@ Hiveeyes sensor nodes.
 <a href="https://www.arduino.cc/">
     <span class="hb hb-md hb-linkedin">
         <i class="fa fa-code"></i>
-    </span>
-</a>
-```
-:::
-
-{{ clearfix }}
-
-## MPP-Solar
-
-::::{container} pull-left basic-hero
-
-:::{container} legroom-md
-Monitor MPP-Solar and compatible solar inverter/chargers with Kotori. The
-`mpp-solar` Python library publishes flat JSON telemetry to MQTT for ingestion
-by Kotori.
-:::
-
-:::{container} btn-outline text-x-large
-{ref}`Read more... <vendor-mpp-solar>`
-:::
-::::
-
-:::{container} pull-right
-```{raw} html
-<a href="https://github.com/daq-tools/kotori/issues/50">
-    <span class="hb hb-md hb-xing">
-        <i class="fa fa-bolt"></i>
     </span>
 </a>
 ```

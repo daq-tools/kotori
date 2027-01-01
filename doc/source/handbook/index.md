@@ -68,7 +68,7 @@ applications.
 
 ## Usage
 
-::::{grid} 1 2 2 4
+::::{grid} 1 2 2 3
 :gutter: 3
 
 :::{grid-item-card} Running Kotori

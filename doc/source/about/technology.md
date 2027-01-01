@@ -9,50 +9,30 @@ orphan: true
 
 # Technologies
 
-## Introduction
+Kotori builds on established infrastructure components and supports a range of
+protocols and payload formats.
 
-The system is based on a number of fine infrastructure components and
-technologies and supports a number of protocols in one way or another.
-Standing on the shoulders of giants.
-
-## Details
-
-### Infrastructure components
+## Infrastructure components
 
 - [Kotori], a data acquisition, graphing and telemetry toolkit
 - [Grafana], a graph and dashboard builder for visualizing time series metrics
-- [CrateDB], a time series database with document features and more ¹
-- [InfluxDB], a time series database ¹
+- [CrateDB], a time series database with document features
+- [InfluxDB], a time series database
 - [Mosquitto], an MQTT message broker
-- [MongoDB], a document store (optional) ²³
+- [MongoDB], a document store, required only for CSV data acquisition
 
-¹ Kotori can either use CrateDB or InfluxDB as time series database.
+Kotori uses either CrateDB or InfluxDB as its time series database.
 
-² MongoDB is only required when doing CSV data acquisition, so it is completely
+## Supported protocols
 
-optional for regular operations of Kotori.
+- [MQTT], a lightweight publish-subscribe machine-to-machine network protocol
+- [HTTP], the application layer protocol for distributed hypermedia systems
+- [WebSocket], a full-duplex communication protocol over a single TCP connection
+- [WAMP], a WebSocket subprotocol offering routed RPC and PubSub
+- Socket-based [TCP] and [UDP]
 
-³ As MongoDB - strictly speaking - stopped being free software recently (2018/2019),
-
-it will probably be phased out gradually and replaced by 
-
-[PostgreSQL]
-
- or 
-
-[CrateDB]
-
-.
-
-### Supported protocols
-
-- [MQTT], a lightweight, publish-subscribe, machine to machine network protocol.
-- [HTTP], the ubiquitous application layer protocol for distributed, collaborative, hypermedia information systems.
-- [WebSocket], a computer communications protocol, providing full-duplex communication channels over a single TCP connection.
-- [WAMP], a WebSocket subprotocol offering routed RPC and PubSub.
-- Socket-based [TCP], [UDP].
-
-### Runtime components
+## Runtime components
 
 - [Twisted], an event-driven network programming framework
-- [Autobahn], open-source implementations of the Web Application Messaging Protocol ([WAMP])
+- [Autobahn], open-source implementations of the Web Application Messaging
+  Protocol ([WAMP])

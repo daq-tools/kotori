@@ -13,9 +13,9 @@
 :caption: Start
 :maxdepth: 1
 :hidden:
+about/index
 start/index
 install/index
-about/index
 gallery/index
 ```
 

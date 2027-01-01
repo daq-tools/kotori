@@ -9,11 +9,11 @@ orphan: true
 
 # luftdaten.info
 
-:::{figure} https://ptrace.getkotori.org/2017-05-05_luftdaten-logo.png
+:::{figure} ../../_static/img/gallery/luftdaten-logo.webp
 :align: center
 :alt: luftdaten.info Logo
 :target: https://luftdaten.info/
-:width: 350px
+:width: 300px
 :::
 
 :::{attention}

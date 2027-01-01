@@ -9,12 +9,15 @@ orphan: true
 
 # Firmware builder
 
-:::{figure} https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/logo/arduino-community-logo.svg
-:align: center
-:alt: Arduino community logo
-:target: https://www.arduino.cc/
-:width: 240px
-:::
+<p align="center">
+  <a href="https://www.arduino.cc/">
+    <picture>
+      <source srcset="../_static/img/gallery/arduino-community-logo-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp">
+      <source srcset="../_static/img/gallery/arduino-community-logo.webp" media="(prefers-color-scheme: light)" type="image/webp">
+      <img src="../_static/img/gallery/arduino-community-logo.webp" alt="Arduino community logo" width="300">
+    </picture>
+  </a>
+</p>
 
 ## Intro
 

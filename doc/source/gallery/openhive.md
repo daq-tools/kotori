@@ -9,7 +9,7 @@ orphan: true
 
 # Open Hive
 
-:::{figure} https://ptrace.hiveeyes.org/2016-05-25_openhive-seeeduino-stalker-gprsbee.jpg
+:::{figure} ../_static/img/gallery/openhive-gprsbee.webp
 :align: center
 :alt: Open Hive GPRS telemetry node
 :target: http://open-hive.org/

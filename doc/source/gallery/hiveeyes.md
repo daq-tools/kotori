@@ -9,7 +9,7 @@ orphan: true
 
 # Hiveeyes
 
-:::{figure} https://ptrace.getkotori.org/2016-10-31_hiveeyes-website.jpg
+:::{figure} ../_static/img/gallery/hiveeyes-website.webp
 :align: center
 :alt: Hiveeyes Website
 :target: https://hiveeyes.org/

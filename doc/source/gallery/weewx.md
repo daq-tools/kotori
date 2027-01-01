@@ -9,12 +9,15 @@ orphan: true
 
 # WeeWX
 
-:::{figure} https://ptrace.getkotori.org/2017-05-05_weewx-logo.png
-:align: center
-:alt: WeeWX Logo
-:target: http://www.weewx.com/
-:width: 350px
-:::
+<p align="center">
+  <a href="http://www.weewx.com/">
+    <picture>
+      <source srcset="../_static/img/gallery/weewx-logo-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp">
+      <source srcset="../_static/img/gallery/weewx-logo.webp" media="(prefers-color-scheme: light)" type="image/webp">
+      <img src="../_static/img/gallery/weewx-logo.webp" alt="WeeWX Logo" width="350">
+    </picture>
+  </a>
+</p>
 
 ```{highlight} bash
 ```

@@ -9,7 +9,7 @@ orphan: true
 
 # Hydro2Motion
 
-:::{figure} https://ptrace.getkotori.org/2016-09-14_hydro2motion-logo.png
+:::{figure} ../_static/img/gallery/hydro2motion-logo.webp
 :align: center
 :alt: Hydro2Motion Logo
 :target: http://www.hydro2motion.de/
