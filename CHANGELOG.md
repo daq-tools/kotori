@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2027-01-01 v0.31.0
+
 ### Changed
 
 - **Documentation:** Restructured the documentation navigation into Start,
