@@ -570,6 +570,7 @@ def setup(app):
     # app.add_css_file("assets/css/font-entypo.css")
     app.add_css_file("assets/css/hexagons.min.css")
     app.add_js_file("assets/js/hexagons.min.js")
+    app.add_js_file("assets/js/theme-pictures.js")
 
     # Application.
     app.add_css_file("css/kotori-sphinx.css")

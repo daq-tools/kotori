@@ -159,7 +159,13 @@ The project is licensed under the terms of the GNU AGPL license, see [LICENSE].
 
 ## Supported by
 
-[![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg)](https://jb.gg/OpenSourceSupport)
+<a href="https://jb.gg/OpenSourceSupport">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JetBrains/logos/v3.0.14/web/jetbrains/jetbrains-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg">
+    <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" alt="JetBrains">
+  </picture>
+</a>
 
 Special thanks to the people at JetBrains s.r.o. for supporting us with
 excellent development tooling.
