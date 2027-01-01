@@ -210,3 +210,29 @@ body, div.body {
     }
 }
 */
+
+/* Serve theme-specific chart recorder variants in Furo.
+ *
+ * The README uses a <picture> element so GitHub picks the dark variant
+ * through prefers-color-scheme. Furo also exposes its explicit theme through
+ * data-theme on <body> and falls back to prefers-color-scheme while set to
+ * auto. Override the image here to follow manual theme toggles too, like the
+ * omniload documentation does for monochrome logos. Keep the light artwork
+ * when printing. */
+img.chart-recorder {
+    content: url("../img/chart-recorder.webp");
+    height: auto;
+    width: 240px;
+}
+
+@media screen {
+    body[data-theme="dark"] img.chart-recorder {
+        content: url("../img/chart-recorder-dark.webp");
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) img.chart-recorder {
+        content: url("../img/chart-recorder-dark.webp");
+    }
+}
