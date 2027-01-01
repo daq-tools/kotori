@@ -611,7 +611,12 @@ def test_grafana_influxdb1_preserves_structured_targets():
     assert structured_target in targets
 
 
-def test_grafana_influxdb1_preserves_raw_query_targets():
+@pytest.mark.parametrize('query', [
+    'SELECT max("temperature") FROM "sensors" WHERE "node" = \'node-1\' AND $timeFilter GROUP BY time($interval)',
+    'SELECT\nmax("temperature") FROM "sensors" WHERE "node" = \'node-1\' AND $timeFilter GROUP BY time($interval)',
+    'SELECT\tmax("temperature") FROM "sensors" WHERE "node" = \'node-1\' AND $timeFilter GROUP BY time($interval)',
+])
+def test_grafana_influxdb1_preserves_raw_query_targets(query):
     """
     Verify raw InfluxQL targets remain unchanged on an InfluxDB 1.x backend.
     """
@@ -625,9 +630,10 @@ def test_grafana_influxdb1_preserves_raw_query_targets():
     raw_target = {
         'alias': 'temperature',
         'measurement': 'sensors',
-        'query': 'SELECT max("temperature") FROM "sensors" WHERE "node" = \'node-1\' AND $timeFilter GROUP BY time($interval)',
+        'query': query,
         'rawQuery': True,
     }
+    expected_target = dict(raw_target)
 
     class FakeGrafanaApi:
         def ensure_instant_folder(self):
@@ -665,7 +671,7 @@ def test_grafana_influxdb1_preserves_raw_query_targets():
     assert builder.target_matches_backend(raw_target) is True
     builder.make(data={'temperature': 42.84})
     assert len(created) == 1
-    assert created[0]['panels'][0]['targets'] == [raw_target]
+    assert created[0]['panels'][0]['targets'] == [expected_target]
 
 
 def test_grafana_influxdb2_persists_annotation_only_updates():

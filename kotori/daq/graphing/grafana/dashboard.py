@@ -2,6 +2,7 @@
 # (c) 2015-2023 Andreas Motl, <andreas@getkotori.org>
 import os
 import json
+import re
 
 import attr
 from munch import Munch
@@ -130,8 +131,8 @@ class GrafanaDashboardBuilder(object):
         if self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
             if 'rawSql' in target:
                 return False
-            query = str(target.get('query', '')).strip().lower()
-            if query.startswith('select '):
+            query = str(target.get('query', '')).strip()
+            if re.match(r'select\b', query, re.IGNORECASE):
                 return True
             if target.get('rawQuery') is True:
                 return False
