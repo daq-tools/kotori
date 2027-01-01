@@ -119,9 +119,10 @@ docker compose --file "${compose_file}" run --rm sut
 docker compose --file "${compose_file}" down --volumes --remove-orphans
 ```
 
-The runtime image uses the Red Hat UBI10 Python 3.14 minimal base image and runs
-as unprivileged UID 1001. Build tooling, `pip`, and `uv` are removed after
-installation, and `mosquitto-clients` is not installed.
+Both the wheel build stage and the runtime image use the Red Hat UBI10 Python
+3.14 minimal base image. The runtime image runs as unprivileged UID 1001. Build
+tooling, `pip`, and `uv` are removed after installation, and
+`mosquitto-clients` is not installed.
 `release/oci/requirements-overrides.txt` keeps transitive Python dependencies on
 patched versions.
 

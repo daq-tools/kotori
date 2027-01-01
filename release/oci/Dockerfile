@@ -5,10 +5,9 @@
 # - https://github.com/FernandoMiguel/Buildkit#mounttypecache
 
 # Stage 1: Build wheel package
-FROM python:3.14-slim-trixie AS build
+FROM registry.access.redhat.com/ubi10/python-314-minimal:latest AS build
 
 # Configure operating system.
-ENV DEBIAN_FRONTEND=noninteractive
 ENV TERM=linux
 
 # Enable concurrent multi-arch builds.
@@ -18,10 +17,12 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
 
+# The UBI Python image defaults to UID 1001; switch to root for installation.
+USER root
+
 # Install Git, needed for `versioningit`.
-RUN true \
-    && apt-get update \
-    && apt-get install --no-install-recommends --no-install-suggests --yes git
+RUN microdnf install -y git \
+    && microdnf clean all
 
 # Provide sources.
 ARG BUILD=/usr/src
