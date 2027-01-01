@@ -108,9 +108,9 @@ able to receive appropriate Debian packages for Mosquitto, CrateDB, InfluxDB, an
 through the [DaqZilla package repository](https://packages.elmyra.de/elmyra/foss/debian/).
 This makes it easy to setup the complete DAQ system from a single package source.
 
-² All of the Debian packages are available for `amd64` and `armhf`
-architectures to support installations on RaspberryPi, Beaglebone,
-Odroid or similar ARM-based SBC machines.
+² All of the Debian packages are now only available for `amd64` and `arm64`
+architectures, supporting installations on Raspberry Pi, BeagleBone, Odroid,
+or similar 64-bit ARM-based SBC machines going forward.
 
 ## Troubleshooting
 
