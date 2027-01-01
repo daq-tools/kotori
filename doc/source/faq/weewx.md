@@ -177,7 +177,7 @@ configuration file. My question is about the `source`, `target` and
 ; ----------------------------------------------------------------------
 ; Data export
 ; https://getkotori.org/docs/handbook/export/
-; https://getkotori.org/docs/handbook/forwarders/http-api-export.html
+; https://getkotori.org/docs/handbook/forwarder/http-api-export.html
 ; ----------------------------------------------------------------------
 [weewx.data-export]
 enable          = true

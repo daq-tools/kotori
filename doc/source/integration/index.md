@@ -46,13 +46,15 @@ tts-ttn
 :padding: 0
 
 :::::{grid-item-card}
+:link: daq-mqtt
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-#### [](#daq-mqtt)
+#### MQTT
 
 Measurement readings can be acquired through MQTT, using JSON, or other payload formats.
 
@@ -64,7 +66,7 @@ Measurement readings can be acquired through MQTT, using JSON, or other payload 
 :columns: 4
 {bdg-primary-line}`eth` {bdg-primary-line}`wifi` {bdg-primary-line}`mqtt`
 
-{bdg-success-line}`ANY` 
+{bdg-success-line}`ANY`
 
 {bdg-secondary-line}`ANY`
 :::
@@ -79,13 +81,15 @@ Measurement readings can be acquired through MQTT, using JSON, or other payload 
 :padding: 0
 
 :::::{grid-item-card}
+:link: daq-http
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-#### [](#daq-http)
+#### HTTP
 
 Measurement readings can be acquired through HTTP, using JSON, CSV, or other payload formats.
 
@@ -97,7 +101,7 @@ Measurement readings can be acquired through HTTP, using JSON, CSV, or other pay
 :columns: 4
 {bdg-primary-line}`eth` {bdg-primary-line}`wifi` {bdg-primary-line}`http`
 
-{bdg-success-line}`ANY` 
+{bdg-success-line}`ANY`
 
 {bdg-secondary-line}`ANY`
 :::
@@ -114,13 +118,15 @@ Measurement readings can be acquired through HTTP, using JSON, CSV, or other pay
 :padding: 0
 
 :::::{grid-item-card}
+:link: sensorwan
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-### {ref}`sensorwan`
+### SensorWAN
 
 The SensorWAN channel addressing scheme can be used for assigning telemetry
 data communication channels to individual sensor nodes in wide-area sensor
@@ -154,13 +160,15 @@ a natural way, enabling both direct and trunking communications.
 :padding: 0
 
 :::::{grid-item-card}
+:link: integration-airrohr
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-#### {ref}`integration-airrohr`
+#### Airrohr
 
 Receive and record telemetry data from air particulate measurement devices of the
 Sensor.Community (formerly Luftdaten.Info) project, running the Airrohr Firmware.
@@ -174,7 +182,7 @@ global sensor network
 :columns: 4
 {bdg-primary-line}`wifi` {bdg-primary-line}`http` {bdg-primary-line}`influxdb` {bdg-primary-line}`csv` {bdg-primary-line}`json`
 
-{bdg-success-line}`SPS30` {bdg-success-line}`SDS011` {bdg-success-line}`BMP180` {bdg-success-line}`BMP/E 280` {bdg-success-line}`NEO-6M` {bdg-success-line}`DHT22` 
+{bdg-success-line}`SPS30` {bdg-success-line}`SDS011` {bdg-success-line}`BMP180` {bdg-success-line}`BMP/E 280` {bdg-success-line}`NEO-6M` {bdg-success-line}`DHT22`
 
 {bdg-secondary-line}`esp8266`
 :::
@@ -189,13 +197,15 @@ global sensor network
 :padding: 0
 
 :::::{grid-item-card}
+:link: integration-foshk
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-#### {ref}`integration-foshk`
+#### Fine Offset (FOSHK)
 
 Receive and record telemetry data over HTTP from weather stations and gateways
 manufactured by Fine Offset (FOSHK), including white-label products by
@@ -227,13 +237,15 @@ multi-sensor, vendor
 :padding: 0
 
 :::::{grid-item-card}
+:link: integration-tasmota
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-#### [](#integration-tasmota)
+#### Tasmota
 
 Receive and record telemetry data over MQTT, from devices running the Tasmota firmware.
 
@@ -260,13 +272,15 @@ Receive and record telemetry data over MQTT, from devices running the Tasmota fi
 :padding: 0
 
 :::::{grid-item-card}
+:link: integration-tts-ttn
+:link-type: ref
 ::::{grid} 2
 :margin: 0
 :padding: 0
 
 :::{grid-item}
 :columns: 8
-#### [](#integration-tts-ttn)
+#### The Things Stack & Network (TTS, TTN)
 
 Receive and decode telemetry data from devices on the LoRaWAN network controller
 implementation The Things Stack (TTS) / The Things Network (TTN), using HTTP

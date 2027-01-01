@@ -477,6 +477,7 @@ llms_txt_suppress_unknown_node_warnings = [
     "legend",
     "meta",
     "mermaid",
+    "PassthroughTextElement",
     "todo_node",
 ]
 
@@ -501,7 +502,7 @@ intersphinx_mapping = {
 # should not check the validity of links.
 linkcheck_exclude_documents = [
     "development/backlog",
-    "development/ideas",
+    "development/idea",
     "development/notepad/.*",
     "development/research/.*",
 ]
@@ -569,6 +570,7 @@ def setup(app):
     # app.add_css_file("assets/css/font-entypo.css")
     app.add_css_file("assets/css/hexagons.min.css")
     app.add_js_file("assets/js/hexagons.min.js")
+    app.add_js_file("assets/js/theme-pictures.js")
 
     # Application.
     app.add_css_file("css/kotori-sphinx.css")
@@ -581,9 +583,9 @@ def setup(app):
 "heroes": {
     "index": "A data historian based on InfluxDB, Grafana, MQTT and more.",
     "about/index": "A data historian based on InfluxDB, Grafana, MQTT and more.",
-    "about/scenarios": "Conceived for consumers, integrators and developers.",
-    "about/technologies": "Standing on the shoulders of giants.",
-    "examples/index": "Telemetry data acquisition and sensor networks for humans.",
-    "setup/index": "Easy to install and operate.",
+    "about/scenario": "Conceived for consumers, integrators and developers.",
+    "about/technology": "Standing on the shoulders of giants.",
+    "gallery/index": "Telemetry data acquisition and sensor networks for humans.",
+    "install/index": "Easy to install and operate.",
 },
 """

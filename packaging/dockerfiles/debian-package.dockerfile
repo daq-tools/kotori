@@ -2,7 +2,7 @@
 # Build Debian package using "fpm".
 #
 # https://getkotori.org/docs/development/releasing/packaging.html
-# https://getkotori.org/docs/setup/linux-debian.html
+# https://getkotori.org/docs/install/linux-debian.html
 #
 # Synopsis:
 #

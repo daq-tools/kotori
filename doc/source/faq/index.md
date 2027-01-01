@@ -11,7 +11,7 @@
 acquisition
 mqttkit-application
 grafana-vs-export
-processing-tags
+processing-tag
 payload-format
 weewx
 ```

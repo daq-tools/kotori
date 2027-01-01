@@ -191,7 +191,7 @@
   \- <https://community.nethserver.org/t/what-are-you-working-on-feb-2021/17593/35>
   \- <https://www.familybrown.org/dokuwiki/doku.php?id=advanced:kotori_caddy>
 
-- Update documentation on <https://getkotori.org/docs/setup/docker.html>
+- Update documentation on <https://getkotori.org/docs/install/docker.html>
 
 - Look into WebThings:
   \- <https://github.com/WebThingsIO>

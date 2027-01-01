@@ -10,18 +10,30 @@
 ```
 
 ```{toctree}
-:hidden: true
+:caption: Start
 :maxdepth: 1
-
+:hidden:
 about/index
+start/index
+install/index
+gallery/index
+```
+
+```{toctree}
+:caption: Handbook
+:maxdepth: 1
+:hidden:
+handbook/index
 database/index
 integration/index
-getting-started/index
-handbook/index
-setup/index
-clients/index
-gallery/index
+client/index
 faq/index
+```
+
+```{toctree}
+:caption: Project
+:maxdepth: 1
+:hidden:
 project/index
 development/index
 ```

@@ -9,6 +9,15 @@ orphan: true
 
 # Hiveeyes
 
+:::{figure} ../_static/img/gallery/hiveeyes-website.webp
+:align: center
+:alt: Hiveeyes Website
+:target: https://hiveeyes.org/
+:width: 450px
+
+Hiveeyes project website
+:::
+
 ## About
 
 The [Hiveeyes project] conceives a data collection platform for

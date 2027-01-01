@@ -9,6 +9,13 @@ orphan: true
 
 # luftdaten.info
 
+:::{figure} ../../_static/img/gallery/luftdaten-logo.webp
+:align: center
+:alt: luftdaten.info Logo
+:target: https://luftdaten.info/
+:width: 300px
+:::
+
 :::{attention}
 While this endeavor was initially conceived in March 2017, it has
 spawned a project on its own in the meanwhile.

@@ -9,6 +9,13 @@ orphan: true
 
 # Hydro2Motion
 
+:::{figure} ../_static/img/gallery/hydro2motion-logo.webp
+:align: center
+:alt: Hydro2Motion Logo
+:target: http://www.hydro2motion.de/
+:width: 350px
+:::
+
 ```{highlight} bash
 ```
 

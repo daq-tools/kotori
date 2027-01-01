@@ -9,6 +9,16 @@ orphan: true
 
 # WeeWX
 
+<p align="center">
+  <a href="http://www.weewx.com/">
+    <picture>
+      <source srcset="../_static/img/gallery/weewx-logo-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp">
+      <source srcset="../_static/img/gallery/weewx-logo.webp" media="(prefers-color-scheme: light)" type="image/webp">
+      <img src="../_static/img/gallery/weewx-logo.webp" alt="WeeWX Logo" width="350">
+    </picture>
+  </a>
+</p>
+
 ```{highlight} bash
 ```
 

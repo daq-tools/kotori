@@ -162,18 +162,24 @@ The project is licensed under the terms of the GNU AGPL license, see [LICENSE].
 
 ## Supported by
 
-[![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg)](https://jb.gg/OpenSourceSupport)
+<a href="https://jb.gg/OpenSourceSupport">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JetBrains/logos/v3.0.14/web/jetbrains/jetbrains-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg">
+    <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" alt="JetBrains">
+  </picture>
+</a>
 
 Special thanks to the people at JetBrains s.r.o. for supporting us with
 excellent development tooling.
 
-[all installation options]: https://kotori.readthedocs.io/setup/
+[all installation options]: https://kotori.readthedocs.io/install/
 [autobahn]: https://crossbar.io/autobahn/
 [contributors]: https://kotori.readthedocs.io/project/contributors.html
 [cratedb]: https://github.com/crate/crate
 [create an issue]: https://github.com/daq-tools/kotori/issues/new
 [data historian]: https://en.wikipedia.org/wiki/Operational_historian
-[development sandbox]: https://kotori.readthedocs.io/setup/sandbox.html
+[development sandbox]: https://kotori.readthedocs.io/development/sandbox.html
 [free and open-source software]: https://en.wikipedia.org/wiki/Free_and_open-source_software
 [gallery]: https://kotori.readthedocs.io/gallery/index.html
 [grafana]: https://en.wikipedia.org/wiki/Grafana
@@ -184,9 +190,9 @@ excellent development tooling.
 [mosquitto]: https://github.com/eclipse/mosquitto
 [mqtt]: https://en.wikipedia.org/wiki/MQTT
 [python]: https://www.python.org/
-[sandbox installation instructions]: https://kotori.readthedocs.io/setup/sandbox.html
+[sandbox installation instructions]: https://kotori.readthedocs.io/development/sandbox.html
 [scada]: https://en.wikipedia.org/wiki/SCADA
-[scenarios]: https://kotori.readthedocs.io/about/scenarios.html
-[technologies]: https://kotori.readthedocs.io/about/technologies.html
+[scenarios]: https://kotori.readthedocs.io/about/scenario.html
+[technologies]: https://kotori.readthedocs.io/about/technology.html
 [time series]: https://en.wikipedia.org/wiki/Time_series
 [twisted]: https://en.wikipedia.org/wiki/Twisted_(software)
