@@ -9,7 +9,7 @@ orphan: true
 
 # LST
 
-:::{figure} ../_static/img/gallery/hm-logo.webp
+:::{figure} https://ptrace.getkotori.org/2017-05-05_muas-logo.jpg
 :align: center
 :alt: Munich University of Applied Sciences Logo
 :target: https://www.hm.edu/en/
