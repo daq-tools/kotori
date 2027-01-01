@@ -44,6 +44,18 @@ follows tagged releases. Use them for testing upcoming changes rather than
 production deployments.
 
 :::{note}
+The image entrypoint is `kotori`, so arguments passed to `docker run` are
+forwarded to the `kotori` CLI directly. To run a different command inside the
+image, such as a shell for troubleshooting, override the entrypoint:
+
+```
+docker run --rm --interactive --tty \
+    --entrypoint /bin/bash \
+    ghcr.io/daq-tools/kotori:latest
+```
+:::
+
+:::{note}
 Firmware channels are not supported in the published OCI image because Git and
 the required build tools are not installed.
 :::
