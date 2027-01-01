@@ -64,12 +64,13 @@ cell powered vehicle at the [Shell Eco-marathon europe] 2015 in Rotterdam.
 ::::
 
 :::{container} pull-right
-:::{figure} https://ptrace.getkotori.org/2016-09-14_hydro2motion-logo.png
-:align: center
-:alt: Hydro2Motion Logo
-:target: http://www.hydro2motion.de/
-:width: 300px
-:::
+```{raw} html
+<a href="http://www.hydro2motion.de/">
+    <span class="hb hb-md hb-google-plus">
+        <i class="fa fa-car"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -89,12 +90,13 @@ based on GPRS telemetry. Open source and open hardware.
 ::::
 
 :::{container} pull-right
-:::{figure} https://ptrace.hiveeyes.org/2016-05-25_openhive-seeeduino-stalker-gprsbee.jpg
-:align: center
-:alt: Open Hive GPRS telemetry node
-:target: http://open-hive.org/
-:width: 300px
-:::
+```{raw} html
+<a href="http://open-hive.org/">
+    <span class="hb hb-md hb-linkedin">
+        <i class="fa fa-bug"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -115,12 +117,13 @@ wireless telemetry, and modern software.
 ::::
 
 :::{container} pull-right
-:::{figure} https://ptrace.getkotori.org/2016-10-31_hiveeyes-website.jpg
-:align: center
-:alt: Hiveeyes Website
-:target: https://hiveeyes.org/
-:width: 300px
-:::
+```{raw} html
+<a href="https://hiveeyes.org/">
+    <span class="hb hb-md hb-xing">
+        <i class="fa fa-leaf"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -140,12 +143,13 @@ software and open hardware, with data collected through [Luftdatenpumpe].
 ::::
 
 :::{container} pull-right
-:::{figure} https://ptrace.getkotori.org/2017-05-05_luftdaten-logo.png
-:align: center
-:alt: luftdaten.info Logo
-:target: https://luftdaten.info/
-:width: 300px
-:::
+```{raw} html
+<a href="https://luftdaten.info/">
+    <span class="hb hb-md hb-google-plus">
+        <i class="fa fa-wind"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -165,12 +169,13 @@ software used with Kotori, MQTT, InfluxDB, and Grafana.
 ::::
 
 :::{container} pull-right
-:::{figure} https://ptrace.getkotori.org/2017-05-05_weewx-logo.png
-:align: center
-:alt: WeeWX Logo
-:target: http://www.weewx.com/
-:width: 300px
-:::
+```{raw} html
+<a href="http://www.weewx.com/">
+    <span class="hb hb-md hb-linkedin">
+        <i class="fa fa-cloud-sun"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -191,12 +196,13 @@ telemetry nodes that submit operating data to Kotori over MQTT or HTTP.
 ::::
 
 :::{container} pull-right
-:::{figure} https://www.isems.de/images/freifunk-mast-thf-klein.jpg
-:align: center
-:alt: ISEMS mobile solar node
-:target: https://www.isems.de/
-:width: 300px
-:::
+```{raw} html
+<a href="https://www.isems.de/">
+    <span class="hb hb-md hb-xing">
+        <i class="fa fa-solar-panel"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -216,12 +222,13 @@ uses a binary data telemetry format based on the schema of C structs.
 ::::
 
 :::{container} pull-right
-:::{figure} https://ptrace.getkotori.org/2017-05-05_muas-logo.jpg
-:align: center
-:alt: Munich University of Applied Sciences Website
-:target: https://www.hm.edu/en/
-:width: 300px
-:::
+```{raw} html
+<a href="https://www.hm.edu/en/">
+    <span class="hb hb-md hb-google-plus">
+        <i class="fa fa-microchip"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -241,12 +248,13 @@ Hiveeyes sensor nodes.
 ::::
 
 :::{container} pull-right
-:::{figure} https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/logo/arduino-community-logo.svg
-:align: center
-:alt: Arduino community logo
-:target: https://www.arduino.cc/
-:width: 240px
-:::
+```{raw} html
+<a href="https://www.arduino.cc/">
+    <span class="hb hb-md hb-linkedin">
+        <i class="fa fa-code"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
@@ -267,12 +275,13 @@ by Kotori.
 ::::
 
 :::{container} pull-right
-:::{figure} https://user-images.githubusercontent.com/12121759/115256978-b2b04a80-a0fd-11eb-8ab5-8c88e45a38bd.png
-:align: center
-:alt: MPP Solar all-in-one inverter
-:target: https://github.com/daq-tools/kotori/issues/50
-:width: 300px
-:::
+```{raw} html
+<a href="https://github.com/daq-tools/kotori/issues/50">
+    <span class="hb hb-md hb-xing">
+        <i class="fa fa-bolt"></i>
+    </span>
+</a>
+```
 :::
 
 {{ clearfix }}
