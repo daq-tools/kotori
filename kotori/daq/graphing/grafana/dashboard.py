@@ -94,7 +94,11 @@ class GrafanaDashboardBuilder(object):
 
                 # Find existing targets (field names)
                 existing_targets = panel.get('targets', [])
-                existing_fields = [target.get('alias') for target in existing_targets]
+                existing_fields = [
+                    target.get('alias')
+                    for target in existing_targets
+                    if target.get('alias')
+                ]
                 backend_changed = bool(existing_targets) and not all(
                     self.target_matches_backend(target) for target in existing_targets
                 )
@@ -124,8 +128,14 @@ class GrafanaDashboardBuilder(object):
         if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
             return 'rawSql' in target
         if self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
-            return 'rawSql' not in target and \
-                str(target.get('query', '')).strip().lower().startswith('select ')
+            if 'rawSql' in target or target.get('rawQuery') is True:
+                return False
+            query = str(target.get('query', '')).strip().lower()
+            if query.startswith('select '):
+                return True
+            # Grafana's visual query editor stores structured InfluxQL
+            # targets without a raw query string.
+            return bool(target.get('select') or target.get('measurement'))
         if self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
             return 'rawSql' not in target and target.get('rawQuery') is True
         return False

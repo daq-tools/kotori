@@ -554,6 +554,63 @@ def test_grafana_influxdb2_replaces_influxdb1_targets_on_backend_change():
     }) is True
 
 
+def test_grafana_influxdb1_preserves_structured_targets():
+    """
+    Verify structured InfluxQL targets without raw query text are preserved.
+    """
+    from kotori.daq.graphing.grafana.dashboard import (
+        GrafanaDashboardBuilder,
+        GrafanaDashboardModel,
+    )
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    created = []
+    structured_target = {
+        'measurement': 'sensors',
+        'rawQuery': False,
+        'select': [[{'type': 'field', 'params': ['temperature']}]],
+        'tags': [],
+    }
+
+    class FakeGrafanaApi:
+        def ensure_instant_folder(self):
+            return {'id': 1}
+
+        def get_dashboard(self, name):
+            return {
+                'schemaVersion': 16,
+                'panels': [{
+                    'id': 1,
+                    'title': 'sensors',
+                    'targets': [structured_target],
+                }],
+                'annotations': {'list': []},
+            }
+
+        def create_dashboard(self, dashboard, name=None):
+            created.append(dashboard.dashboard_data)
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.INFLUXDB1,
+        database_name='sensors',
+        measurement_sensors='sensors',
+        measurement_events='events',
+    )
+    builder = GrafanaDashboardBuilder(
+        grafana_api=FakeGrafanaApi(),
+        channel=Munch(realm='realm'),
+        topology=Munch(),
+        model=model,
+    )
+    assert builder.target_matches_backend(structured_target) is True
+    builder.make(data={'temperature': 42.84})
+    targets = created[0]['panels'][0]['targets']
+    assert structured_target in targets
+
+
 def test_grafana_influxdb2_persists_annotation_only_updates():
     """
     Verify annotation-only changes are saved to Grafana.
@@ -818,6 +875,26 @@ def test_influxdb2_create_bucket_uses_org_org_id_and_handles_conflicts():
     adapter.buckets_api = ConflictBucketsApi()
     adapter.create_bucket('bucket')
 
+    class Conflict422BucketsApi:
+        def create_bucket(self, **kwargs):
+            error = ApiException(status=422, reason='Unprocessable Entity')
+            error.headers = {'X-Platform-Error-Code': 'conflict'}
+            raise error
+
+    adapter.buckets_api = Conflict422BucketsApi()
+    adapter.create_bucket('bucket')
+
+    class Other422BucketsApi:
+        def create_bucket(self, **kwargs):
+            error = ApiException(status=422, reason='Unprocessable Entity')
+            error.headers = {'X-Platform-Error-Code': 'unprocessable'}
+            raise error
+
+    adapter.buckets_api = Other422BucketsApi()
+    with pytest.raises(ApiException) as excinfo:
+        adapter.create_bucket('bucket')
+    assert excinfo.value.status == 422
+
     class ErrorBucketsApi:
         def create_bucket(self, **kwargs):
             raise ApiException(status=500, reason='Internal error')
@@ -883,6 +960,29 @@ def test_influxdb2_write_chunk_uses_meta_bucket_and_fallback():
     assert adapter.write_chunk(Munch(database=None), chunk) is True
     assert calls[2][0] == 'fallback-bucket'
     assert adapter.databases_written_once == {'meta-bucket', 'default-bucket', 'fallback-bucket'}
+
+
+def test_influxdb2_write_chunk_skips_chunk_without_fields():
+    """
+    Verify chunks with only null fields are not reported as stored.
+    """
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    calls = []
+
+    class FakeWriteApi:
+        def write(self, bucket, record):
+            calls.append((bucket, record))
+
+    adapter = InfluxDB2Adapter.__new__(InfluxDB2Adapter)
+    adapter._write_api = FakeWriteApi()
+    adapter.databases_written_once = set()
+    adapter.database = 'bucket'
+    meta = Munch(database='bucket', measurement='sensors')
+
+    assert adapter.write(meta, {'temperature': None}) is False
+    assert calls == []
+    assert adapter.databases_written_once == set()
 
 
 def test_influxdb2_query_delegates_to_query_api():

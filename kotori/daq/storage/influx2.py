@@ -200,6 +200,21 @@ class InfluxDB2Adapter:
         message = str(body).lower()
         return status == 404 or ("bucket" in message and "not found" in message)
 
+    @staticmethod
+    def is_bucket_conflict_error(ex):
+        """
+        Check whether an InfluxDB API error indicates an existing bucket.
+        """
+        if getattr(ex, "status", None) == 409:
+            return True
+        headers = getattr(ex, "headers", None) or {}
+        if hasattr(headers, "items"):
+            headers = headers.items()
+        for key, value in headers:
+            if str(key).lower() == "x-platform-error-code" and str(value).lower() == "conflict":
+                return True
+        return False
+
     def create_bucket(self, bucket_name):
         """
         Create a bucket using the configured organization.
@@ -213,7 +228,7 @@ class InfluxDB2Adapter:
             self.buckets_api.create_bucket(**kwargs)
         except ApiException as ex:
             # Ignore concurrent creation attempts.
-            if getattr(ex, "status", None) != 409:
+            if not self.is_bucket_conflict_error(ex):
                 raise
 
     TIMESTAMP_PRECISION_FACTORS = {
@@ -275,6 +290,10 @@ class InfluxDB2Adapter:
         Write a formatted chunk using the InfluxDB write API.
         """
         bucket = self.get_bucket(meta)
+        fields = chunk.get("fields", {})
+        if not any(value is not None for value in fields.values()):
+            log.warn("Storage skipped: chunk has no fields: {chunk}", chunk=chunk)
+            return False
         point = self.format_point(chunk)
         self.write_api.write(bucket=bucket, record=point)
         self.databases_written_once.add(bucket)
