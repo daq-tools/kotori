@@ -9,6 +9,13 @@ orphan: true
 
 # luftdaten.info
 
+:::{figure} https://ptrace.getkotori.org/2017-05-05_luftdaten-logo.png
+:align: center
+:alt: luftdaten.info Logo
+:target: https://luftdaten.info/
+:width: 350px
+:::
+
 :::{attention}
 While this endeavor was initially conceived in March 2017, it has
 spawned a project on its own in the meanwhile.

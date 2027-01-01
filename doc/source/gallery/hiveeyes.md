@@ -9,6 +9,15 @@ orphan: true
 
 # Hiveeyes
 
+:::{figure} https://ptrace.getkotori.org/2016-10-31_hiveeyes-website.jpg
+:align: center
+:alt: Hiveeyes Website
+:target: https://hiveeyes.org/
+:width: 450px
+
+Hiveeyes project website
+:::
+
 ## About
 
 The [Hiveeyes project] conceives a data collection platform for

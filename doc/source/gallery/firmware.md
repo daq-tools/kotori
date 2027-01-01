@@ -9,6 +9,13 @@ orphan: true
 
 # Firmware builder
 
+:::{figure} https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/logo/arduino-community-logo.svg
+:align: center
+:alt: Arduino community logo
+:target: https://www.arduino.cc/
+:width: 240px
+:::
+
 ## Intro
 
 For vendor {ref}`vendor-hiveeyes`, there's a requirement for automating builds

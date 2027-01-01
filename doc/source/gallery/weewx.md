@@ -9,6 +9,13 @@ orphan: true
 
 # WeeWX
 
+:::{figure} https://ptrace.getkotori.org/2017-05-05_weewx-logo.png
+:align: center
+:alt: WeeWX Logo
+:target: http://www.weewx.com/
+:width: 350px
+:::
+
 ```{highlight} bash
 ```
 
