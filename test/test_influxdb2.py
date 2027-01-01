@@ -357,6 +357,37 @@ def test_dataframe_query_preserves_columns_from_all_records(monkeypatch):
     assert df.loc[1, 'humidity'] == 3.0
 
 
+def test_dataframe_query_handles_mixed_rfc3339_precision(monkeypatch):
+    """
+    Verify mixed whole-second and nanosecond RFC3339 timestamps convert correctly.
+    """
+    import kotori.daq.storage.influx2
+    from kotori.io.export.database import DataFrameQuery
+
+    class FakeAdapter:
+        def __init__(self, **kwargs):
+            pass
+
+        def query(self, *args, **kwargs):
+            return [
+                {'time': '2020-03-10T03:29:42Z', 'temperature': 1.0},
+                {'time': '2020-03-10T03:29:43.123456789Z', 'temperature': 2.0},
+            ]
+
+    monkeypatch.setattr(kotori.daq.storage.influx2, 'InfluxDB2Adapter', FakeAdapter)
+    bucket = Munch(
+        request=Munch(),
+        tdata=Munch(database='bucket', expression='from(bucket: "bucket")'),
+    )
+    df = DataFrameQuery(
+        settings={'influxdb2': {'url': 'http://influx2'}},
+        bucket=bucket,
+        scheme='influxdb2',
+    ).query()
+    assert int(df['time'].iloc[0].value) == 1583810982000000000
+    assert int(df['time'].iloc[1].value) == 1583810983123456789
+
+
 def test_grafana_influxdb2_datasource_uses_flux_and_token():
     """
     Verify Grafana InfluxDB 2.x datasources use Flux and keep tokens secure.
@@ -455,9 +486,10 @@ def test_grafana_influxdb2_target_uses_flux_query():
         'query': 'SELECT * FROM "events" WHERE $timeFilter',
         'datasource': 'ds',
     }]}}
-    dashboard.update_annotations('events')
+    assert dashboard.update_annotations('events') is True
     annotation = dashboard.dashboard_data['annotations']['list'][0]
     assert 'from(bucket: "my bucket")' in annotation['query']
+    assert dashboard.update_annotations('events') is False
 
 
 def test_grafana_influxdb2_replaces_influxdb1_targets_on_backend_change():
@@ -516,6 +548,70 @@ def test_grafana_influxdb2_replaces_influxdb1_targets_on_backend_change():
     assert len(targets) == 1
     assert targets[0]['rawQuery'] is True
     assert targets[0]['query'].startswith('from(bucket: "bucket")')
+    assert builder.target_matches_backend({
+        'rawQuery': True,
+        'query': 'import "influxdata/influxdb/schema"\nfrom(bucket: "bucket")',
+    }) is True
+
+
+def test_grafana_influxdb2_persists_annotation_only_updates():
+    """
+    Verify annotation-only changes are saved to Grafana.
+    """
+    from kotori.daq.graphing.grafana.dashboard import (
+        GrafanaDashboardBuilder,
+        GrafanaDashboardModel,
+    )
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    created = []
+
+    class FakeGrafanaApi:
+        def ensure_instant_folder(self):
+            return {'id': 1}
+
+        def get_dashboard(self, name):
+            return {
+                'schemaVersion': 16,
+                'panels': [{
+                    'id': 1,
+                    'title': 'sensors',
+                    'targets': [{
+                        'alias': 'temperature',
+                        'measurement': 'sensors',
+                        'rawQuery': True,
+                        'query': 'import "influxdata/influxdb/schema"\nfrom(bucket: "bucket")',
+                    }],
+                }],
+                'annotations': {'list': [{
+                    'datasource': 'ds',
+                    'name': 'Events events',
+                    'query': 'SELECT * FROM "events" WHERE $timeFilter',
+                }]},
+            }
+
+        def create_dashboard(self, dashboard, name=None):
+            created.append(dashboard.dashboard_data)
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.INFLUXDB2,
+        database_name='bucket',
+        measurement_sensors='sensors',
+        measurement_events='events',
+    )
+    builder = GrafanaDashboardBuilder(
+        grafana_api=FakeGrafanaApi(),
+        channel=Munch(realm='realm'),
+        topology=Munch(),
+        model=model,
+    )
+    builder.make(data={'temperature': 42.84})
+    assert len(created) == 1
+    annotation = created[0]['annotations']['list'][0]
+    assert 'from(bucket: "bucket")' in annotation['query']
 
 
 def test_influxdb2_lazy_api_facades_and_close():
@@ -903,6 +999,23 @@ def test_grafana_api_updates_existing_datasource():
     assert payload['jsonData']['version'] == 'Flux'
     assert payload['secureJsonData']['token'] == 'secret-token'
     assert payload['database'] == ''
+
+
+def test_influxdb2_query_csv_raises_flux_query_error():
+    """
+    Verify Flux error rows raise FluxQueryException instead of becoming records.
+    """
+    from influxdb_client.client.flux_csv_parser import FluxQueryException
+    from kotori.daq.storage.influx2 import InfluxDB2Adapter
+
+    rows = [
+        ['', 'error', 'reference'],
+        ['', 'runtime error', '123'],
+    ]
+    with pytest.raises(FluxQueryException) as excinfo:
+        InfluxDB2Adapter.parse_query_csv(rows)
+    assert excinfo.value.message == 'runtime error'
+    assert excinfo.value.reference == '123'
 
 
 def test_grafana_api_updates_existing_datasource_legacy_endpoint():

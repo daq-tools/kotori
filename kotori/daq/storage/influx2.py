@@ -11,6 +11,7 @@ from funcy import project
 from munch import Munch
 from twisted.logger import Logger
 from influxdb_client import Dialect, InfluxDBClient, Point
+from influxdb_client.client.flux_csv_parser import FluxQueryException
 from influxdb_client.client.write_api import SYNCHRONOUS
 from influxdb_client.rest import ApiException
 
@@ -325,9 +326,17 @@ class InfluxDB2Adapter:
                 return int(value)
             return value
 
+        parsing_error = False
         for row in rows:
             if not row:
                 continue
+            if len(row) >= 3 and row[1] == "error" and row[2] == "reference":
+                parsing_error = True
+                continue
+            if parsing_error:
+                message = row[1] if len(row) > 1 else ""
+                reference = row[2] if len(row) > 2 else ""
+                raise FluxQueryException(message, reference)
             token = row[0]
             if token == "#datatype":
                 data_types = row[1:]

@@ -78,7 +78,7 @@ class GrafanaDashboardBuilder(object):
 
             # Update existing dashboard with new annotations
             #annotations = dashboard_data.get('annotations', {}).get('list', [])
-            dashboard.update_annotations(measurement=self.model.measurement_events)
+            annotations_changed = dashboard.update_annotations(measurement=self.model.measurement_events)
 
             # Update existing dashboard with new panels
             if self.provision_new_panels(dashboard, panels_new):
@@ -105,14 +105,16 @@ class GrafanaDashboardBuilder(object):
                 else:
                     new_fields = sorted(set(panel_new.get('fieldnames', [])) - set(existing_fields))
 
-                if new_fields:
+                panel_changed = bool(new_fields)
+                if panel_changed:
 
                     for new_field in new_fields:
                         new_target = dashboard.get_target(panel=panel_new, measurement=self.model.measurement_sensors, fieldname=new_field)
                         new_target_json = json.loads(dashboard.build_target(new_target))
                         panel['targets'].append(new_target_json)
 
-                    # Update dashboard with new panel targets
+                if panel_changed or annotations_changed:
+                    # Update dashboard with new panel targets or annotations
                     self.grafana_api.create_dashboard(dashboard, name=dashboard_name)
 
     def target_matches_backend(self, target):
@@ -125,8 +127,7 @@ class GrafanaDashboardBuilder(object):
             return 'rawSql' not in target and \
                 str(target.get('query', '')).strip().lower().startswith('select ')
         if self.model.database_type is TimeseriesDatabaseType.INFLUXDB2:
-            return target.get('rawQuery') is True and \
-                str(target.get('query', '')).lstrip().startswith('from(bucket:')
+            return 'rawSql' not in target and target.get('rawQuery') is True
         return False
 
     def find_panel_by_title(self, dashboard, title):
@@ -488,8 +489,10 @@ class GrafanaDashboard(object):
                 if annotation.get('query') != desired.get('query') or \
                         annotation.get('datasource') != desired.get('datasource'):
                     annotations[index] = desired
-                return
+                    return True
+                return False
         annotations.append(desired)
+        return True
 
     def build_panel(self, panel, measurement):
 

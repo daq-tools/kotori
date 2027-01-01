@@ -1,9 +1,30 @@
 # -*- coding: utf-8 -*-
 # (c) 2016-2023 Andreas Motl <andreas@getkotori.org>
 import collections.abc
+import re
+
 from twisted.logger import Logger
 
 log = Logger()
+
+RFC3339_TIMESTAMP = re.compile(
+    r'^(?P<base>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})'
+    r'(?:\.(?P<fraction>\d+))?'
+    r'(?P<zone>Z|[+-]\d{2}:?\d{2})$'
+)
+
+
+def normalize_timestamp_precision(value):
+    """
+    Normalize RFC3339 timestamp strings to a uniform nanosecond precision.
+    """
+    if not isinstance(value, str):
+        return value
+    match = RFC3339_TIMESTAMP.match(value)
+    if not match:
+        return value
+    fraction = (match.group('fraction') or '').ljust(9, '0')[:9]
+    return f"{match.group('base')}.{fraction}{match.group('zone')}"
 
 
 class DataFrameQuery:
@@ -81,7 +102,10 @@ class DataFrameQuery:
         df = pandas.DataFrame(records, columns=columns)
 
         # Convert `time` column to a pandas datetime object.
-        df['time'] = pandas.to_datetime(df['time'])
+        time_values = df['time']
+        if any(isinstance(value, str) for value in time_values):
+            time_values = time_values.map(normalize_timestamp_precision)
+        df['time'] = pandas.to_datetime(time_values)
 
         return df
 
