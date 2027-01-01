@@ -3,7 +3,10 @@
 <div align="center">
 
 <a href=".">
-  <img src="https://ptrace.getkotori.org/2016-05-23_chart-recorder.png" alt="Chart recorder" width="240" />
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp" />
+    <img src="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder.webp" alt="Chart recorder" width="240" class="chart-recorder" />
+  </picture>
 </a>
 
 *Telemetry data acquisition and sensor networks for humans.*

@@ -4,6 +4,8 @@
 
 ### Changed
 
+- **Documentation:** Served the landing page illustration as local WebP
+  assets for light and dark mode.
 - **Packaging:** Built OCI wheel packages on the same Red Hat UBI10 Python 3.14
   minimal base image as the runtime image.
 - **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.
