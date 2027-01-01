@@ -9,11 +9,6 @@ orphan: true
 
 # iLaundry
 
-```{contents} Table of Contents
-:depth: 1
-:local: true
-```
-
 ## About
 
 This integrates the GPIO ports of a [BeagleBone Black] (BBB) SoC machine
@@ -133,7 +128,7 @@ pip install distribute==0.6.45
 pip install Adafruit_BBIO
 
 cd src/kotori.node
-python setup.py develop
+pip install --editable .
 cd -
 ```
 

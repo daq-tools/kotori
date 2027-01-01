@@ -27,7 +27,7 @@ protocol/udp
 ```{toctree}
 :maxdepth: 1
 
-events
+event
 ```
 
 ## Metadata signalling

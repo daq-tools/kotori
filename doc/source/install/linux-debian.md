@@ -62,16 +62,13 @@ Add GPG key for checking package signatures:
 wget -qO - https://repo.mosquitto.org/debian/mosquitto-repo.gpg.key | apt-key add -
 ```
 
-Add package source for either Debian 10.x buster or Ubuntu 18 Bionic Beaver:
+Add package source for either Debian 12 (bookworm), Debian 13 (trixie),
+Debian testing (forky), or Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute):
 
 ```
-apt-add-repository 'deb https://repo.mosquitto.org/debian buster main'
-```
-
-or Debian 9.x stretch:
-
-```
-apt-add-repository 'deb https://repo.mosquitto.org/debian stretch main'
+apt-add-repository 'deb https://repo.mosquitto.org/debian bookworm main'
+apt-add-repository 'deb https://repo.mosquitto.org/debian trixie main'
+apt-add-repository 'deb https://repo.mosquitto.org/debian forky main'
 ```
 
 ### Register the main package repository
@@ -82,22 +79,15 @@ Add GPG key for checking package signatures:
 wget -qO - https://packages.elmyra.de/elmyra/foss/debian/pubkey.txt | apt-key add -
 ```
 
-Add package source for either Debian 10.x buster:
+Add package source for either Debian 12 (bookworm), Debian 13 (trixie),
+Debian testing (forky), or Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute):
 
 ```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ buster main foundation'
-```
-
-or Ubuntu 18 Bionic Beaver:
-
-```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ bionic main foundation'
-```
-
-or Debian 9.x stretch:
-
-```
-apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ stretch main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ bookworm main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ trixie main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ forky main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ noble main foundation'
+apt-add-repository 'deb https://packages.elmyra.de/elmyra/foss/debian/ resolute main foundation'
 ```
 
 Reindex package database:
@@ -144,16 +134,6 @@ or:
 # InfluxDB
 systemctl enable mosquitto influxdb grafana-server
 systemctl start mosquitto influxdb grafana-server
-```
-
-### Notes for ARM machines
-
-For using Kotori on ARM machines like the RaspberryPi or the BeagleBone SBCs,
-there is a more lightweight package with fewer dependencies called
-`kotori-standard`. To install it, invoke:
-
-```
-apt install --install-recommends kotori-standard
 ```
 
 ## Operations

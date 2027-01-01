@@ -2,13 +2,6 @@
 
 # Add foundation packages
 
-```{contents}
-:depth: 1
-:local: true
-```
-
-______________________________________________________________________
-
 ## Mosquitto
 
 - <http://repo.mosquitto.org/debian/pool/main/m/mosquitto/>
@@ -101,7 +94,7 @@ ssh workbench@packages.example.org
 
 export APTLY_CONFIG=/srv/packages/organizations/elmyra/foss/aptly/aptly.conf
 export APTLY_REPOSITORY=foundation
-export APTLY_DISTRIBUTION=stretch
+export APTLY_DISTRIBUTION=trixie
 export PACKAGES_INCOMING=/srv/packages/organizations/elmyra/foss/aptly/public/incoming
 
 # Add packages to repository

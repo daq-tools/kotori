@@ -16,7 +16,7 @@ class DockerBaselineImageRecipe:
     # The operating system vendor, e.g. Debian, Ubuntu.
     vendor: str
 
-    # List of operating system distributions, e.g. stretch, buster.
+    # List of operating system distributions, e.g. forky, resolute.
     distributions: List[str]
 
     # List of architectures, e.g. amd64, arm64v8, arm32v7.
@@ -39,7 +39,7 @@ class PackageSpecification:
     # Package version.
     version: str
 
-    # Distribution name, e.g. stretch, buster.
+    # Distribution name, e.g. forky, resolute.
     distribution: str
 
     # Architecture, e.g. amd64, arm64v8, arm32v7.
@@ -117,7 +117,7 @@ class PackageRecipe:
     # Architecture, e.g. amd64, arm64v8, arm32v7.
     architecture: str
 
-    # List of operating system distributions, e.g. stretch, buster.
+    # List of operating system distributions, e.g. forky, resolute.
     distributions: List[str]
 
     # List of package flavors, e.g. minimal, standard, full.

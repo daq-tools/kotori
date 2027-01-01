@@ -9,10 +9,12 @@ orphan: true
 
 # LST
 
-```{contents}
-:depth: 1
-:local: true
-```
+:::{figure} https://ptrace.getkotori.org/2017-05-05_muas-logo.jpg
+:align: center
+:alt: Munich University of Applied Sciences Logo
+:target: https://www.hm.edu/en/
+:width: 350px
+:::
 
 ```{highlight} bash
 ```

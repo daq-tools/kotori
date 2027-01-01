@@ -38,7 +38,7 @@ The real-world installation shown here follows @danb35's workshop setup:
 Eight 250 W solar panels on the workshop roof
 :::
 
-:::{figure} https://user-images.githubusercontent.com/12121759/115256978-b2b04a80-a0fd-11eb-8ab5-8c88e45a38bd.png
+:::{figure} ../_static/img/gallery/mpp-solar-inverter.webp
 :align: center
 :alt: MPP Solar all-in-one 2.4 kW inverter
 :width: 500px

@@ -9,6 +9,16 @@ orphan: true
 
 # Firmware builder
 
+<p align="center">
+  <a href="https://www.arduino.cc/">
+    <picture>
+      <source srcset="../_static/img/gallery/arduino-community-logo-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp">
+      <source srcset="../_static/img/gallery/arduino-community-logo.webp" media="(prefers-color-scheme: light)" type="image/webp">
+      <img src="../_static/img/gallery/arduino-community-logo.webp" alt="Arduino community logo" width="300">
+    </picture>
+  </a>
+</p>
+
 ## Intro
 
 For vendor {ref}`vendor-hiveeyes`, there's a requirement for automating builds

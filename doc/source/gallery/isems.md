@@ -22,9 +22,10 @@ the controller and submits JSON telemetry over [MQTT] or HTTP. Kotori receives
 the telemetry, stores it in a timeseries database, and provisions [Grafana]
 dashboards for visualization.
 
-:::{figure} https://www.isems.de/images/freifunk-mast-thf-klein.jpg
+:::{figure} ../_static/img/gallery/isems-mobile-node.webp
 :align: center
 :alt: ISEMS mobile solar node on Tempelhofer Feld
+:target: https://www.isems.de/
 :width: 450px
 
 ISEMS mobile solar node on Tempelhofer Feld

@@ -9,6 +9,15 @@ orphan: true
 
 # Open Hive
 
+:::{figure} ../_static/img/gallery/openhive-gprsbee.webp
+:align: center
+:alt: Open Hive GPRS telemetry node
+:target: http://open-hive.org/
+:width: 425px
+
+Open Hive GPRS telemetry node
+:::
+
 There's some support for proprietary/legacy data formats on top of {ref}`daq-http`.
 Here, the service understands a custom header format starting with "Datum/Zeit" or "Date/Time", like:
 

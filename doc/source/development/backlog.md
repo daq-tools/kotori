@@ -7,13 +7,6 @@
 
 # Backlog
 
-```{contents}
-:depth: 1
-:local: true
-```
-
-______________________________________________________________________
-
 ## 2023
 
 ### General
@@ -187,7 +180,7 @@ ______________________________________________________________________
 
 - Upgrade to most recent version of Twisted
 
-- Add packaging for Debian 11 (bullseye)
+- Add packaging for Debian 13 (trixie)
 
 - Add support for Python 3.10
 
@@ -196,7 +189,7 @@ ______________________________________________________________________
   \- <https://community.nethserver.org/t/what-are-you-working-on-feb-2021/17593/35>
   \- <https://www.familybrown.org/dokuwiki/doku.php?id=advanced:kotori_caddy>
 
-- Update documentation on <https://getkotori.org/docs/setup/docker.html>
+- Update documentation on <https://getkotori.org/docs/install/docker.html>
 
 - Look into WebThings:
   \- <https://github.com/WebThingsIO>

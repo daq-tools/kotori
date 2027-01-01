@@ -16,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get upgrade --yes
 
-# On `arm32v7/debian:buster-slim`, Ruby croaks with certificate errors.
+# On `arm32v7` images, Ruby croaks with certificate errors.
 # https://guides.rubygems.org/ssl-certificate-update/
 # https://stackoverflow.com/questions/40549268/certificate-verify-failed-while-using-http-rubygems-org-instead-of-https
 RUN test -e /etc/debian_version && test $(uname --machine) = "armv7l" && \

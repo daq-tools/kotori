@@ -3,7 +3,10 @@
 <div align="center">
 
 <a href=".">
-  <img src="https://ptrace.getkotori.org/2016-05-23_chart-recorder.png" alt="Chart recorder" width="240" />
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp" />
+    <img src="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder.webp" alt="Chart recorder" width="240" class="chart-recorder" />
+  </picture>
 </a>
 
 *Telemetry data acquisition and sensor networks for humans.*
@@ -26,8 +29,10 @@
 
 **Usage:**
 
-[![PyPI downloads per month](https://static.pepy.tech/personalized-badge/kotori?period=month&left_text=PyPI%20downloads%20%2F%20month&left_color=gray&right_color=orange)](https://pepy.tech/project/kotori)
-[![Kotori OCI image](https://img.shields.io/badge/ghcr.io-daq--tools%2Fkotori-blue.svg)](https://github.com/daq-tools/kotori/pkgs/container/kotori)
+[![PyPI downloads](https://static.pepy.tech/personalized-badge/kotori?period=total&left_text=PyPI%20downloads&left_color=gray&right_color=orange)](https://pepy.tech/project/kotori)
+[![Docker Hub image downloads](https://img.shields.io/docker/pulls/daqzilla/kotori.svg?label=docker.io%20downloads&logo=docker&color=2496ed)](https://hub.docker.com/r/daqzilla/kotori)
+[![GHCR image downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fdaq-tools%2Fkotori%2Fkotori&query=downloadCount&label=ghcr.io%20downloads&color=2496ed&logo=github)](https://github.com/daq-tools/kotori/pkgs/container/kotori)
+[![Quay.io image](https://img.shields.io/badge/quay.io-daq--tools%2Fkotori-2496ed?logo=redhat&logoColor=white)](https://quay.io/repository/daq-tools/kotori)
 
 **Compatibility:**
 
@@ -157,18 +162,24 @@ The project is licensed under the terms of the GNU AGPL license, see [LICENSE].
 
 ## Supported by
 
-[![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg)](https://jb.gg/OpenSourceSupport)
+<a href="https://jb.gg/OpenSourceSupport">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JetBrains/logos/v3.0.14/web/jetbrains/jetbrains-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg">
+    <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" alt="JetBrains">
+  </picture>
+</a>
 
 Special thanks to the people at JetBrains s.r.o. for supporting us with
 excellent development tooling.
 
-[all installation options]: https://kotori.readthedocs.io/setup/
+[all installation options]: https://kotori.readthedocs.io/install/
 [autobahn]: https://crossbar.io/autobahn/
 [contributors]: https://kotori.readthedocs.io/project/contributors.html
 [cratedb]: https://github.com/crate/crate
 [create an issue]: https://github.com/daq-tools/kotori/issues/new
 [data historian]: https://en.wikipedia.org/wiki/Operational_historian
-[development sandbox]: https://kotori.readthedocs.io/setup/sandbox.html
+[development sandbox]: https://kotori.readthedocs.io/development/sandbox.html
 [free and open-source software]: https://en.wikipedia.org/wiki/Free_and_open-source_software
 [gallery]: https://kotori.readthedocs.io/gallery/index.html
 [grafana]: https://en.wikipedia.org/wiki/Grafana
@@ -179,9 +190,9 @@ excellent development tooling.
 [mosquitto]: https://github.com/eclipse/mosquitto
 [mqtt]: https://en.wikipedia.org/wiki/MQTT
 [python]: https://www.python.org/
-[sandbox installation instructions]: https://kotori.readthedocs.io/setup/sandbox.html
+[sandbox installation instructions]: https://kotori.readthedocs.io/development/sandbox.html
 [scada]: https://en.wikipedia.org/wiki/SCADA
-[scenarios]: https://kotori.readthedocs.io/about/scenarios.html
-[technologies]: https://kotori.readthedocs.io/about/technologies.html
+[scenarios]: https://kotori.readthedocs.io/about/scenario.html
+[technologies]: https://kotori.readthedocs.io/about/technology.html
 [time series]: https://en.wikipedia.org/wiki/Time_series
 [twisted]: https://en.wikipedia.org/wiki/Twisted_(software)

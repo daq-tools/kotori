@@ -9,11 +9,11 @@
 #
 # Synopsis::
 #
-#   fpm-package kotori 0.21.1 {stretch,buster} {amd64,aarch64,armv7hf}
+#   fpm-package kotori 0.21.1 {forky,trixie,bookworm,resolute,noble} {amd64,aarch64,armv7hf}
 #
 # Example::
 #
-#   fpm-package kotori 0.21.1 stretch amd64
+#   fpm-package kotori 0.21.1 forky amd64
 #
 
 NAME=$1
@@ -71,7 +71,7 @@ fpm \
 
 # Might use again when building from feature branches or other references
 #--deb-field 'Branch: $(branch) Commit: $(commit)' \
-#version  := $(shell python setup.py --version)
+#version  := $(shell versioningit)
 
 
 

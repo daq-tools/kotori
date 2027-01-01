@@ -6,8 +6,8 @@
 ```{toctree}
 :maxdepth: 1
 
-../setup/sandbox
-tests
+sandbox
+test
 releasing/index
 ```
 
@@ -16,7 +16,7 @@ releasing/index
 ```{toctree}
 :maxdepth: 1
 
-ideas
+idea
 backlog
 storage
 research/index

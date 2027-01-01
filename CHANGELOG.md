@@ -6,6 +6,33 @@
 
 - **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
 
+### Changed
+
+- **Documentation:** Restructured the documentation navigation into Start,
+  Handbook, and Project sections, with card-based overviews for installation,
+  client, and handbook pages.
+- **Documentation:** Renamed documentation sections and pages to singular URL
+  paths and added redirects for moved pages.
+- **Documentation:** Served gallery images as local WebP assets with light and
+  dark variants where needed.
+- **Documentation:** Served the landing page illustration as local WebP
+  assets for light and dark mode.
+- **Packaging:** Built OCI wheel packages on the same Red Hat UBI10 Python 3.14
+  minimal base image as the runtime image.
+- **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.
+- **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
+  Debian bookworm, trixie, and forky, and Ubuntu noble and resolute.
+- **Packaging:** Updated OCI container images to use Python 3.14.
+- **Packaging:** Published OCI images to Docker Hub, Quay, and GitHub Container
+  Registry.
+
+### Security
+
+- **Packaging:** Hardened OCI images by updating vulnerable dependencies,
+  removing build tooling, and running as a non-root user.
+- **Packaging:** Switched OCI runtime images to Red Hat UBI10 Python 3.14
+  minimal and removed `mosquitto-clients` to reduce base image vulnerabilities.
+
 (kotori-0-30-0)=
 
 ## 2026-12-26 0.30.0
@@ -13,6 +40,7 @@
 ### Added
 
 - **CrateDB:** Added support for data acquisition and data export.
+- **DAQ:** Added capability to acquire bulk readings in JSON format.
 - **DAQ:** Added capability to acquire bulk readings in compact JSON format,
   with timestamps as keys.
 - **DAQ:** Added decoder for acquiring bulk readings in NDJSON format.
@@ -21,7 +49,6 @@
   output data in the "metric" unit system by default.
 - **Documentation:** Added the `sphinx-llm` Sphinx addon to generate Markdown
   versions of documentation pages and `llms.txt` and `llms-full.txt` indexes.
-- **InfluxDB:** Added capability to acquire bulk readings in JSON format.
 
 ### Changed
 
@@ -36,6 +63,8 @@
 
 - **Export:** Fixed NetCDF export with modern `pandas` and `xarray` versions.
 - **HTTP:** Repaired request routing compatibility with Pyramid 2.
+- **Packaging:** Restricted the OCI `latest` tag to tagged releases, excluding
+  nightly and branch builds.
 
 ### Security
 
