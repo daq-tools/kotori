@@ -8,7 +8,9 @@ import pytest
 import pytest_twisted
 from twisted.internet import threads
 
-from test.settings.mqttkit import settings, cratedb_sensors, influx_sensors, PROCESS_DELAY_MQTT, device_influx_sensors
+from test.settings.mqttkit import (
+    settings, cratedb_sensors, influx_sensors, influxdb2_sensors, PROCESS_DELAY_MQTT, device_influx_sensors,
+)
 from test.util import mqtt_json_sensor, mqtt_ndjson_sensor, sleep, mqtt_sensor
 
 logger = logging.getLogger(__name__)
@@ -63,6 +65,34 @@ def test_mqtt_to_cratedb_json_single(monkeypatch, machinery_cratedb, reset_crate
 
     # Wait for the asynchronous processing to store the reading.
     record = yield cratedb_sensors.wait_for_record()
+    del record['time']
+    assert record == {u'humidity': 83.1, u'temperature': 42.84}
+    yield record
+
+
+@pytest_twisted.inlineCallbacks
+@pytest.mark.mqtt
+@pytest.mark.influxdb2
+def test_mqtt_to_influxdb2_json_single(machinery_influxdb2, create_influxdb2, reset_influxdb2):
+    """
+    Publish single reading in JSON format to MQTT broker
+    and proof it is stored in the InfluxDB 2.x bucket.
+
+    Addressing: Classic WAN path
+    Example:    mqttkit-3/network/gateway/node
+    Database:   InfluxDB 2.x
+    """
+
+    # Submit a single measurement, without timestamp.
+    data = {
+        'temperature': 42.84,
+        'humidity': 83.1,
+    }
+    yield threads.deferToThread(mqtt_json_sensor, settings.mqtt3_topic_json, data)
+
+    # Wait for the asynchronous processing to store the reading.
+    # Proof that data arrived in InfluxDB.
+    record = yield influxdb2_sensors.wait_for_record()
     del record['time']
     assert record == {u'humidity': 83.1, u'temperature': 42.84}
     yield record

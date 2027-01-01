@@ -62,7 +62,7 @@ class ForwarderTargetService(MultiServiceMixin, MultiService):
                 log.failure("Connecting to MQTT broker failed: {ex}", ex=last_error_and_traceback())
 
         # CrateDB and InfluxDB are not subsystem services, they are just adapters.
-        elif self.scheme in ['cratedb', 'influxdb']:
+        elif self.scheme in ['cratedb', 'influxdb', 'influxdb2']:
             pass
 
         else:
@@ -87,7 +87,7 @@ class ForwarderTargetService(MultiServiceMixin, MultiService):
             # TODO: Use threads.deferToThread here?
             return self.downstream.publish(topic, payload)
 
-        elif self.scheme in ['cratedb', 'influxdb']:
+        elif self.scheme in ['cratedb', 'influxdb', 'influxdb2']:
 
             # Query wrapper using expression derived from transformation data
             dfq = DataFrameQuery(settings=self.settings, bucket=bucket, scheme=self.scheme)

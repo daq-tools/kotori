@@ -138,6 +138,18 @@ def test_format_chunk_assumes_utc_for_naive_timestamp():
     assert chunk["time"].isoformat() == "2019-06-02T22:13:07+02:00"
 
 
+def test_format_chunk_preserves_integer_timestamps():
+    """
+    Verify integer epoch timestamps retain nanosecond precision.
+    """
+    chunk = format_chunk(
+        {"measurement": "test"},
+        {"time": 1583810982123456789, "value": 1},
+    )
+    assert chunk["time"] == 1583810982123456789
+    assert chunk["time_precision"] == "n"
+
+
 def test_get_data_fields():
     """
     Verify field names are collected from single readings and bulk lists.

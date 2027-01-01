@@ -18,9 +18,10 @@ from kotori.daq.decoder import DecoderManager
 from kotori.daq.decoder.schema import MessageType, TopicMatchers
 from kotori.daq.services import MultiServiceMixin
 from kotori.daq.intercom.mqtt import MqttAdapter
-from kotori.daq.model import TimeseriesDatabaseType, get_database_type
+from kotori.daq.model import TimeseriesDatabaseType, get_database_type, get_influxdb_settings
 from kotori.daq.storage.cratedb import CrateDBAdapter
 from kotori.daq.storage.influx import InfluxDBAdapter
+from kotori.daq.storage.influx2 import InfluxDB2Adapter
 from kotori.util.configuration import read_list
 from kotori.util.thimble import Thimble
 
@@ -87,6 +88,8 @@ class MqttInfluxGrafanaService(MultiService, MultiServiceMixin):
         dbtype = get_database_type(self.settings)
         if dbtype is TimeseriesDatabaseType.INFLUXDB1:
             self.database = InfluxDBAdapter(settings=self.settings.influxdb)
+        elif dbtype is TimeseriesDatabaseType.INFLUXDB2:
+            self.database = InfluxDB2Adapter(settings=get_influxdb_settings(self.settings, dbtype))
         elif dbtype is TimeseriesDatabaseType.CRATEDB:
             self.database = CrateDBAdapter(settings=self.settings.cratedb)
         else:

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **InfluxDB:** Added support for data acquisition and data export with InfluxDB 2.x.
+
 ## 2027-01-01 v0.31.0
 
 ### Changed

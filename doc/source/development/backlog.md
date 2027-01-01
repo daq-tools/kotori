@@ -126,8 +126,6 @@
 
 - Test against macOS and Windows on CI/GHA
 
-- Add support for InfluxDB 2.x
-
 - Add support for Mosquitto 2.x (MQTT5)
 
 - Test against different versions of Grafana, InfluxDB and Mosquitto
