@@ -5,7 +5,8 @@
 ### Changed
 
 - **Documentation:** Restructured the documentation navigation into Start,
-  Handbook, and Project sections with card-based overview pages.
+  Handbook, and Project sections, with card-based overviews for installation,
+  client, and handbook pages.
 - **Documentation:** Renamed documentation sections and pages to singular URL
   paths and added redirects for moved pages.
 - **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.

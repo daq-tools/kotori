@@ -2,43 +2,86 @@
 ```
 
 (kotori-about)=
+
 (kotori-introduction)=
 
 # Introduction
 
-Kotori is a multi-channel, multi-protocol telemetry data acquisition and
-graphing toolkit for time series data processing. It supports scientific
-environmental monitoring projects, distributed sensor networks, and industrial
-data acquisition applications.
+## Examples
 
-::::{grid} 1 2 2 3
-:gutter: 3
+::::{container} pull-left basic-hero
 
-:::{grid-item-card} Examples
-:link: /gallery/index
-:link-type: doc
-The example gallery demonstrates data acquisition systems assembled with Kotori
-and auxiliary software components.
+:::{container} legroom-md
+The example gallery demonstrates a few data acquisition systems which
+have been assembled using Kotori and auxiliary software components.
 :::
 
-:::{grid-item-card} Scenarios
-:link: /about/scenario
-:link-type: doc
-The design and development follows common needs and requirements from the data
-acquisition community.
-:::
-
-:::{grid-item-card} Technologies
-:link: /about/technology
-:link-type: doc
-The framework builds on best-of-breed infrastructure components, protocols,
-and payload formats.
+:::{container} btn-outline text-x-large
+{ref}`Read more... <kotori-examples>`
 :::
 ::::
 
-```{toctree}
-:maxdepth: 1
-:hidden:
-scenario
-technology
+:::{container} pull-right
+```{raw} html
+<a href="#">
+    <span class="hb hb-md hb-google-plus">
+        <i class="fa fa-camera-retro"></i>
+    </span>
+</a>
 ```
+:::
+
+{{ clearfix }}
+
+## Scenarios
+
+::::{container} pull-left basic-hero
+
+:::{container} legroom-md
+The design and development follows common needs and requirements from
+the data acquisition community, reflecting different needs and requirements.
+:::
+
+:::{container} btn-outline text-x-large
+{ref}`Read more... <kotori-scenarios>`
+:::
+::::
+
+:::{container} pull-right
+```{raw} html
+<a href="#">
+    <span class="hb hb-md hb-linkedin">
+        <i class="fa fa-plug"></i>
+    </span>
+</a>
+```
+:::
+
+{{ clearfix }}
+
+## Technologies
+
+::::{container} pull-left basic-hero
+
+:::{container} legroom-md
+The framework is based on a number of best-of-breed infrastructure components
+and technologies, and supports a number of networking protocols and data
+payload formats in one way or another.
+:::
+
+:::{container} btn-outline text-x-large
+{ref}`Read more... <kotori-technologies>`
+:::
+::::
+
+:::{container} pull-right
+```{raw} html
+<a href="#">
+    <span class="hb hb-md hb-xing">
+        <i class="fa fa-gears"></i>
+    </span>
+</a>
+```
+:::
+
+{{ clearfix }}

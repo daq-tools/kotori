@@ -6,45 +6,25 @@
 
 # Get started
 
-New to Kotori? {ref}`Install Kotori <kotori-setup>`, run a basic data
-acquisition example, and then continue with the {ref}`handbook <handbook>` for
-the protocols, databases, and integrations you need.
+New to Kotori? Use these guides to install Kotori, run a basic data acquisition
+session, and get help when data does not appear as expected.
 
-::::{grid} 1 2 2 3
-:gutter: 3
+- {ref}`Installation <kotori-setup>` explains how to install Kotori from a
+  distribution package, container image, or PyPI and how to set up the
+  foundation services.
 
-:::{grid-item-card} Installation
-:link: /install/index
-:link-type: doc
-Install Kotori from a distribution package, container image, or PyPI and set up
-the foundation services.
-:::
+- {ref}`Basic example with MQTT <basic-mqtt-example>` walks through configuring
+  an MQTT application, publishing a telemetry packet, and inspecting the
+  automatically created Grafana dashboard.
 
-:::{grid-item-card} Basic example with MQTT
-:link: /start/basic-mqtt
-:link-type: doc
-Configure an MQTT application, publish a telemetry packet, and inspect the
-automatically created Grafana dashboard.
-:::
+- {ref}`Basic example with HTTP <basic-http-example>` shows how to configure an
+  HTTP application and submit the same telemetry packet over HTTP.
 
-:::{grid-item-card} Basic example with HTTP
-:link: /start/basic-http
-:link-type: doc
-Configure an HTTP application and submit the same telemetry packet over HTTP.
-:::
+- {ref}`Single sawtooth signal <sawtooth-signal>` describes how to publish a
+  dynamic test signal from the command line without sensor hardware.
 
-:::{grid-item-card} Single sawtooth signal
-:link: /start/sawtooth
-:link-type: doc
-Publish a dynamic test signal from the command line without sensor hardware.
-:::
-
-:::{grid-item-card} Troubleshooting
-:link: /start/troubleshooting
-:link-type: doc
-Resolve common issues when data does not appear in Grafana.
-:::
-::::
+- {ref}`Troubleshooting <kotori-troubleshooting>` lists common issues and
+  solutions when data does not appear in Grafana.
 
 ```{toctree}
 :maxdepth: 1

@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 ```{include} ../../_resources.md
 ```
 

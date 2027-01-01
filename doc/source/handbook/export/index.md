@@ -65,29 +65,6 @@ Timeseries plots
 
 {{ clearfix }}
 
-::::{grid} 1 2 2 2
-:gutter: 3
-
-:::{grid-item-card} Gallery of data exports
-:link: /handbook/export/gallery
-:link-type: doc
-Examples of plotted exports using matplotlib and ggplot.
-:::
-
-:::{grid-item-card} Hierarchical data export
-:link: /handbook/export/hierarchical
-:link-type: doc
-Export and inspect HDF5 and NetCDF files.
-:::
-::::
-
-```{toctree}
-:maxdepth: 1
-:hidden:
-gallery
-hierarchical
-```
-
 ## Details
 
 ### Setup

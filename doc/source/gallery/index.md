@@ -33,82 +33,72 @@ myst:
 Example scenarios where Kotori is used for telemetry data acquisition,
 processing, and visualization.
 
-::::{grid} 1 2 2 3
-:gutter: 3
+## Hydro2Motion
 
-:::{grid-item-card} Hydro2Motion
-:link: /gallery/hydro2motion
-:link-type: doc
-Telemetry platform for the fuel-cell powered vehicle at Shell Eco-marathon
-Europe 2015 in Rotterdam.
-:::
+The [Hydro2Motion] team used Kotori as the telemetry platform for their fuel
+cell powered vehicle at the [Shell Eco-marathon europe] 2015 in Rotterdam.
+{ref}`Read more... <vendor-hydro2motion>`
 
-:::{grid-item-card} Open Hive
-:link: /gallery/openhive
-:link-type: doc
-Low-power beehive monitoring appliance based on GPRS telemetry, open source and
-open hardware.
-:::
+## Open Hive
 
-:::{grid-item-card} Hiveeyes
-:link: /gallery/hiveeyes
-:link-type: doc
-Flexible beehive monitoring infrastructure based on affordable hardware,
-wireless telemetry, and modern software.
-:::
+The Open Hive project is developing a low-power beehive monitoring appliance
+based on GPRS telemetry, open source and open hardware.
+{ref}`Read more... <vendor-openhive>`
 
-:::{grid-item-card} luftdaten.info
-:link: /gallery/luftdaten.info/index
-:link-type: doc
-DIY citizen science air quality monitoring platform based on open source
+## Hiveeyes
+
+The Hiveeyes project is developing a flexible beehive monitoring infrastructure
+platform and toolkit based on affordable hardware, wireless telemetry, and
+modern software.
+{ref}`Read more... <vendor-hiveeyes>`
+
+## luftdaten.info
+
+A DIY citizen science air quality monitoring platform based on open source
 software and open hardware.
-:::
+{ref}`Read more... <vendor-luftdaten-info>`
 
-:::{grid-item-card} WeeWX
-:link: /gallery/weewx
-:link-type: doc
-Weather station data collection with WeeWX, MQTT, InfluxDB, and Grafana.
-:::
+## WeeWX
 
-:::{grid-item-card} ISEMS
-:link: /gallery/isems
-:link-type: doc
-Telemetry for energy-autonomous solar routers in Freifunk community mesh
-networks.
-:::
+[WeeWX] is a popular, free, open source weather station data collection
+software used with Kotori, MQTT, InfluxDB, and Grafana.
+{ref}`Read more... <vendor-weewx>`
 
-:::{grid-item-card} LST Mbed Binary
-:link: /gallery/lst
-:link-type: doc
-Binary C struct telemetry from the Labor für Systemtechnik at the Munich
-University of Applied Sciences.
-:::
+## ISEMS
 
-:::{grid-item-card} Arduino firmware builder
-:link: /gallery/firmware
-:link-type: doc
-Automated builds of custom Arduino firmware images for Hiveeyes sensor nodes.
-:::
+ISEMS is the Independent Solar Energy Mesh System for operating
+energy-autonomous solar routers in community mesh networks.
+{ref}`Read more... <vendor-isems>`
 
-:::{grid-item-card} MPP-Solar
-:link: /gallery/mpp-solar
-:link-type: doc
-Monitor MPP-Solar and compatible solar inverter/chargers through MQTT.
-:::
+## LST Mbed Binary
 
-:::{grid-item-card} GPSLogger for Android
-:link: /gallery/gps-logger-for-android
-:link-type: doc
-Log GPS positions from Android phones to Kotori with the custom URL feature.
-:::
+The Labor für Systemtechnik at the Munich University of Applied Sciences uses a
+binary data telemetry format based on the schema of C structs.
+{ref}`Read more... <vendor-lst>`
 
-:::{grid-item-card} iLaundry
-:link: /gallery/ilaundry
-:link-type: doc
-Integrate BeagleBone Black GPIO ports with a distributed WAMP node
-environment.
-:::
-::::
+## Arduino firmware builder
+
+Automate builds of Arduino projects to serve custom firmware images.
+{ref}`Read more... <firmware-builder>`
+
+## MPP-Solar
+
+Monitor MPP-Solar and compatible solar inverter/chargers with Kotori. The
+`mpp-solar` Python library communicates with the inverter over USB, serial, or
+Bluetooth and publishes flat JSON telemetry to MQTT for ingestion by Kotori.
+{ref}`Read more... <vendor-mpp-solar>`
+
+## GPSLogger for Android
+
+Log GPS positions from Android phones to Kotori with the custom URL feature of
+GPSLogger for Android.
+{ref}`Read more... <decoder-gps-logger-for-android>`
+
+## iLaundry
+
+Integrate BeagleBone Black GPIO ports with a distributed node environment based
+on WAMP.
+{ref}`Read more... <vendor-ilaundry>`
 
 ```{toctree}
 :maxdepth: 1
