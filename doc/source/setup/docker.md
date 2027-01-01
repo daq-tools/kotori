@@ -37,6 +37,12 @@ published to GitHub Container Registry, Docker Hub, and Quay for `amd64` and
 - <https://hub.docker.com/r/daqzilla/kotori>
 - <https://quay.io/repository/daq-tools/kotori>
 
+Nightly OCI images are built automatically from the `main` branch and published
+with the `nightly` tag, for example `ghcr.io/daq-tools/kotori:nightly`. They
+track the latest development state and do not update the `latest` tag, which
+follows tagged releases. Use them for testing upcoming changes rather than
+production deployments.
+
 :::{note}
 Firmware channels are not supported in the published OCI image because Git and
 the required build tools are not installed.
