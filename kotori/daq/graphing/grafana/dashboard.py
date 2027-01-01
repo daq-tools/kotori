@@ -128,11 +128,13 @@ class GrafanaDashboardBuilder(object):
         if self.model.database_type is TimeseriesDatabaseType.CRATEDB:
             return 'rawSql' in target
         if self.model.database_type is TimeseriesDatabaseType.INFLUXDB1:
-            if 'rawSql' in target or target.get('rawQuery') is True:
+            if 'rawSql' in target:
                 return False
             query = str(target.get('query', '')).strip().lower()
             if query.startswith('select '):
                 return True
+            if target.get('rawQuery') is True:
+                return False
             # Grafana's visual query editor stores structured InfluxQL
             # targets without a raw query string.
             return bool(target.get('select') or target.get('measurement'))

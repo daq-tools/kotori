@@ -611,6 +611,63 @@ def test_grafana_influxdb1_preserves_structured_targets():
     assert structured_target in targets
 
 
+def test_grafana_influxdb1_preserves_raw_query_targets():
+    """
+    Verify raw InfluxQL targets remain unchanged on an InfluxDB 1.x backend.
+    """
+    from kotori.daq.graphing.grafana.dashboard import (
+        GrafanaDashboardBuilder,
+        GrafanaDashboardModel,
+    )
+    from kotori.daq.model import TimeseriesDatabaseType
+
+    created = []
+    raw_target = {
+        'alias': 'temperature',
+        'measurement': 'sensors',
+        'query': 'SELECT max("temperature") FROM "sensors" WHERE "node" = \'node-1\' AND $timeFilter GROUP BY time($interval)',
+        'rawQuery': True,
+    }
+
+    class FakeGrafanaApi:
+        def ensure_instant_folder(self):
+            return {'id': 1}
+
+        def get_dashboard(self, name):
+            return {
+                'schemaVersion': 16,
+                'panels': [{
+                    'id': 1,
+                    'title': 'sensors',
+                    'targets': [raw_target],
+                }],
+                'annotations': {'list': []},
+            }
+
+        def create_dashboard(self, dashboard, name=None):
+            created.append(dashboard.dashboard_data)
+
+    model = GrafanaDashboardModel(
+        name='test',
+        title='test',
+        datasource='ds',
+        database_type=TimeseriesDatabaseType.INFLUXDB1,
+        database_name='sensors',
+        measurement_sensors='sensors',
+        measurement_events='events',
+    )
+    builder = GrafanaDashboardBuilder(
+        grafana_api=FakeGrafanaApi(),
+        channel=Munch(realm='realm'),
+        topology=Munch(),
+        model=model,
+    )
+    assert builder.target_matches_backend(raw_target) is True
+    builder.make(data={'temperature': 42.84})
+    assert len(created) == 1
+    assert created[0]['panels'][0]['targets'] == [raw_target]
+
+
 def test_grafana_influxdb2_persists_annotation_only_updates():
     """
     Verify annotation-only changes are saved to Grafana.
