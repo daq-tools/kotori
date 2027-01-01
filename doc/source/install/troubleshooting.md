@@ -5,7 +5,7 @@ Sometimes, things go south.
 When installing the development sandbox by typing:
 
 ```
-make virtualenv-dev
+uv pip install --editable='.[full,test]'
 ```
 
 Building wheels for collected packages: pycrypto:
@@ -22,5 +22,5 @@ Solution:
 ```
 export CPPFLAGS=-I/usr/local/opt/gmp/include
 export LDFLAGS=-L/usr/local/opt/gmp/lib
-make virtualenv-dev
+uv pip install --editable='.[full,test]'
 ```

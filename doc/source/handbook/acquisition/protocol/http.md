@@ -76,7 +76,7 @@ brew install httpie
 port install httpie
 
 # Vanilla Python
-pip install httpie
+uv pip install httpie
 
 # Windows
 # Install the Chocolatey package manager: https://chocolatey.org/install

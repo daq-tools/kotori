@@ -283,7 +283,7 @@ zip-safe = false
 
 [tool.setuptools.packages.find]
 include = ["kotori*"]
-exclude = ["tasks", "test"]
+exclude = ["doc", "tasks", "test"]
 
 [tool.setuptools.package-data]
 kotori = [
@@ -294,8 +294,8 @@ kotori = [
 
 [tool.versioningit.vcs]
 method = "git-archive"
-default-tag = "0.0.0"
-describe-subst = "$Format:%(describe:tags)$"
+default-tag = "v0.0.0"
+describe-subst = "$Format:%(describe:tags,match=v*)$"
 
 [tool.coverage.run]
 branch = false

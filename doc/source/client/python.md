@@ -19,7 +19,7 @@ Choose one of these methods:
 
 ```
 # Vanilla Python
-pip install paho-mqtt
+uv pip install paho-mqtt
 
 # Macports
 port install py-paho-mqtt
@@ -91,7 +91,7 @@ Choose one of these for installing [Requests]:
 
 ```
 # Vanilla Python
-pip install requests
+uv pip install requests
 
 # Debian
 aptitude install python-requests

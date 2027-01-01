@@ -17,10 +17,10 @@ code. We appreciate that, you mean it. Let's go.
 
 ### Environment
 
-Install some needed packages:
+Install some needed packages, and make sure [uv] is available:
 
 ```
-apt-get install python3-venv python3-dev docker-compose mosquitto-clients
+apt-get install python3-dev docker-compose mosquitto-clients
 ```
 
 ### Foundation services
@@ -52,29 +52,25 @@ cd kotori
 
 ```
 # Create and activate virtualenv
-make setup-virtualenv
+uv venv .venv
 source .venv/bin/activate
 
-# Set option to make the pip installer prefer binary dependencies
-# This might prevent compilation steps for some of them
-export PIP_PREFER_BINARY=1
-
 # Install package with all extra features.
-pip install --editable='.[full,test]'
+uv pip install --editable='.[full,test]'
 
 # Install specific extra features.
 
 # Data acquisition base
-pip install --editable='.[daq]'
+uv pip install --editable='.[daq]'
 
 # Data acquisition base, with export features
-pip install --editable='.[daq,export]'
+uv pip install --editable='.[daq,export]'
 
 # Data acquisition with data sink for binary payloads
-pip install --editable='.[daq-binary]'
+uv pip install --editable='.[daq-binary]'
 
 # Data storage for RDBMS databases and MongoDB
-pip install --editable='.[storage_plus]'
+uv pip install --editable='.[storage_plus]'
 ```
 
 :::{note}

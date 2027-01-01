@@ -146,6 +146,8 @@ jobs:
           uv pip install --upgrade --editable='.[full,test]' --overrides .github/workflows/requirements-overrides.txt
 
       - name: Run tests, with coverage
+        env:
+          UV_NO_SYNC: "1"
         run: |
           uv run poe test-coverage
 

@@ -155,7 +155,7 @@ the receive time unless the firmware adds a supported timestamp field such as
 Install Kotori with the DAQ and export extras:
 
 ```
-pip install --user 'kotori[daq,export]'
+uv pip install 'kotori[daq,export]'
 ```
 
 Activate the [etc/examples/vendors/isems.ini] example configuration:

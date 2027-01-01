@@ -1,4 +1,8 @@
 include *.md *.rst
 recursive-include kotori *.json *.html
 recursive-include doc *.*
+recursive-include test *.py *.json
 prune doc/build
+global-exclude */__pycache__/*
+global-exclude *.pyc
+global-exclude .DS_Store

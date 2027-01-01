@@ -34,7 +34,7 @@ Example: Ambient Weather WS-2000 weather station
 Install Kotori with the `daq-fineoffset` extra:
 
 ```
-pip install --user 'kotori[daq,daq-fineoffset]'
+uv pip install 'kotori[daq,daq-fineoffset]'
 ```
 
 ## Gateway setup
