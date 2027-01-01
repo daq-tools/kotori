@@ -71,7 +71,7 @@ fpm \
 
 # Might use again when building from feature branches or other references
 #--deb-field 'Branch: $(branch) Commit: $(commit)' \
-#version  := $(shell python setup.py --version)
+#version  := $(shell versioningit)
 
 
 
