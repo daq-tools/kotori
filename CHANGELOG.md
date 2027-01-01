@@ -4,16 +4,20 @@
 
 ### Changed
 
+- **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.
 - **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
   Debian bookworm, trixie, and forky, and Ubuntu noble and resolute.
-- **Packaging:** Updated OCI container images to use Python 3.15.
-- **Packaging:** Published OCI images to Docker Hub in addition to GitHub
-  Container Registry.
+- **Packaging:** Updated OCI container images to use Python 3.14.
+- **Packaging:** Updated OCI image build stage to use Python 3.15.
+- **Packaging:** Published OCI images to Docker Hub, Quay, and GitHub Container
+  Registry.
 
-### Fixed
+### Security
 
-- **Packaging:** Added a temporary C toolchain to OCI image builds on Python
-  3.15, to compile dependencies without binary wheels.
+- **Packaging:** Hardened OCI images by updating vulnerable dependencies,
+  removing build tooling, and running as a non-root user.
+- **Packaging:** Switched OCI runtime images to Red Hat UBI10 Python 3.14
+  minimal and removed `mosquitto-clients` to reduce base image vulnerabilities.
 
 (kotori-0-30-0)=
 

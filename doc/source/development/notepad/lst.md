@@ -2,11 +2,6 @@
 
 # LST - Development
 
-```{contents} Table of Contents
-:depth: 2
-:local: true
-```
-
 ## Troubleshooting
 
 ### \_cffi_backend.so woes
@@ -26,7 +21,7 @@ Reason:
 Solution:
 
 ```
-TMPDIR=/var/tmp python setup.py develop
+TMPDIR=/var/tmp pip install --editable .
 ```
 
 ### h2m-message Exception
