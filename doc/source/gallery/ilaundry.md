@@ -128,7 +128,7 @@ pip install distribute==0.6.45
 pip install Adafruit_BBIO
 
 cd src/kotori.node
-python setup.py develop
+pip install --editable .
 cd -
 ```
 

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.
 - **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
   Debian bookworm, trixie, and forky, and Ubuntu noble and resolute.
 - **Packaging:** Updated OCI container images to use Python 3.14.

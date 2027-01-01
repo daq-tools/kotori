@@ -21,7 +21,7 @@ Reason:
 Solution:
 
 ```
-TMPDIR=/var/tmp python setup.py develop
+TMPDIR=/var/tmp pip install --editable .
 ```
 
 ### h2m-message Exception
