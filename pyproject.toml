@@ -282,7 +282,7 @@ zip-safe = false
 
 [tool.setuptools.packages.find]
 include = ["kotori*"]
-exclude = ["tasks", "test"]
+exclude = ["doc", "tasks", "test"]
 
 [tool.setuptools.package-data]
 kotori = [
