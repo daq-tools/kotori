@@ -187,6 +187,7 @@
 [unix time]: https://en.wikipedia.org/wiki/Unix_time
 [using the adafruit_bbio library]: https://learn.adafruit.com/setting-up-io-python-library-on-beaglebone-black/using-the-bbio-library
 [uuid]: https://en.wikipedia.org/wiki/UUID
+[uv]: https://docs.astral.sh/uv/
 [vega]: https://vega.github.io/vega/
 [vincent]: https://github.com/wrobstory/vincent
 [virtualenv]: https://virtualenv.pypa.io/

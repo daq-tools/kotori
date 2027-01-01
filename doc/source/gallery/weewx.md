@@ -172,7 +172,7 @@ For setting up WeeWX, see also <http://www.weewx.com/docs.html>.
 Install the MQTT python bindings:
 
 ```
-sudo pip install paho-mqtt
+sudo uv pip install --system paho-mqtt
 ```
 
 Download and install the plugin:

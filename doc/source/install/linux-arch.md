@@ -20,8 +20,7 @@ its configuration at {ref}`getting-started`.
 ## Introduction
 
 Kotori is not available as an Arch User Repository (AUR) package yet. So, the
-installation will use Python's `pip` installer to install the Python package
-from PyPI.
+installation will use [uv] to install the Python package from PyPI.
 
 However, all foundation packages are natively available as Arch Linux packages.
 
@@ -59,11 +58,15 @@ Add walkthrough how to install CrateDB on Arch Linux.
 ### Kotori
 
 ```
-# Install Python and pip
-pacman -Sy python python-pip
+# Install Python and uv
+pacman -Sy python uv
+
+# Create and activate a virtualenv
+uv venv .venv
+source .venv/bin/activate
 
 # Install Kotori
-pip install --user kotori
+uv pip install kotori
 ```
 
 Testdrive:

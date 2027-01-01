@@ -157,7 +157,7 @@ Kotori creates numeric Grafana panels.
 Install the [`mpp-solar` package] (published on PyPI as `mppsolar`):
 
 ```
-pip install mppsolar
+uv pip install mppsolar
 ```
 
 Verify communication with the inverter using the `test` port:
@@ -171,7 +171,7 @@ mpp-solar -p test -P PI18 -c GS -o screen
 Install Kotori with the DAQ and export extras:
 
 ```
-pip install --user 'kotori[daq,export]'
+uv pip install 'kotori[daq,export]'
 ```
 
 Activate the [etc/examples/vendors/mpp-solar.ini] example configuration:
