@@ -477,6 +477,7 @@ llms_txt_suppress_unknown_node_warnings = [
     "legend",
     "meta",
     "mermaid",
+    "PassthroughTextElement",
     "todo_node",
 ]
 
@@ -501,7 +502,7 @@ intersphinx_mapping = {
 # should not check the validity of links.
 linkcheck_exclude_documents = [
     "development/backlog",
-    "development/ideas",
+    "development/idea",
     "development/notepad/.*",
     "development/research/.*",
 ]
@@ -581,9 +582,9 @@ def setup(app):
 "heroes": {
     "index": "A data historian based on InfluxDB, Grafana, MQTT and more.",
     "about/index": "A data historian based on InfluxDB, Grafana, MQTT and more.",
-    "about/scenarios": "Conceived for consumers, integrators and developers.",
-    "about/technologies": "Standing on the shoulders of giants.",
-    "examples/index": "Telemetry data acquisition and sensor networks for humans.",
-    "setup/index": "Easy to install and operate.",
+    "about/scenario": "Conceived for consumers, integrators and developers.",
+    "about/technology": "Standing on the shoulders of giants.",
+    "gallery/index": "Telemetry data acquisition and sensor networks for humans.",
+    "install/index": "Easy to install and operate.",
 },
 """

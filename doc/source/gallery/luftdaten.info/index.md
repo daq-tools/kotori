@@ -1,7 +1,3 @@
----
-orphan: true
----
-
 ```{include} ../../_resources.md
 ```
 
@@ -251,9 +247,25 @@ acquisition routines to provide things like reverse geocoding also when importin
 There are more things on the {ref}`todo list <luftdaten-info-todo>`.
 :::
 
+::::{grid} 1 2 2 2
+:gutter: 3
+
+:::{grid-item-card} Luftdatenpumpe v0 Agenda
+:link: /gallery/luftdaten.info/agenda
+:link-type: doc
+Planned work for historical data imports and related features.
+:::
+
+:::{grid-item-card} Luftdatenpumpe v0 Backlog
+:link: /gallery/luftdaten.info/backlog
+:link-type: doc
+Open tasks and follow-up items.
+:::
+::::
+
 ```{toctree}
 :maxdepth: 1
-
+:hidden:
 agenda
 backlog
 ```

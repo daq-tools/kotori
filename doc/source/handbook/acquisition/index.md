@@ -2,53 +2,95 @@
 ```
 
 (data-acquisition)=
-
 (kotori-client-handbook)=
 
 # Data acquisition
 
-## Introduction
+{ref}`Kotori` offers communication paths for data acquisition from different
+kinds of sensor nodes.
 
-{ref}`Kotori` offers communication paths for data
-acquisition from different kinds of sensor nodes.
+## Protocols
 
-## DAQ protocols
+::::{grid} 1 2 2 3
+:gutter: 3
 
-```{toctree}
-:maxdepth: 1
+:::{grid-item-card} MQTT
+:link: /handbook/acquisition/protocol/mqtt
+:link-type: doc
+Acquire measurement readings over MQTT using JSON, CSV, NDJSON, and other
+payload formats.
+:::
 
-protocol/mqtt
-protocol/http
-protocol/udp
-```
+:::{grid-item-card} HTTP
+:link: /handbook/acquisition/protocol/http
+:link-type: doc
+Acquire measurement readings over HTTP using JSON, CSV, NDJSON, and other
+payload formats.
+:::
 
-## Events and Annotations
+:::{grid-item-card} UDP
+:link: /handbook/acquisition/protocol/udp
+:link-type: doc
+Receive telemetry messages over UDP.
+:::
+::::
 
-```{toctree}
-:maxdepth: 1
+## Events and metadata
 
-events
-```
+::::{grid} 1 2 2 3
+:gutter: 3
 
-## Metadata signalling
+:::{grid-item-card} Events API
+:link: /handbook/acquisition/event
+:link-type: doc
+Submit events and annotations over MQTT and HTTP.
+:::
 
-```{toctree}
-:maxdepth: 1
+:::{grid-item-card} Timestamp formats
+:link: /handbook/acquisition/timestamp
+:link-type: doc
+Accepted timestamp formats and how Kotori interprets them.
+:::
 
-timestamp
-error-signalling
-```
+:::{grid-item-card} MQTT error signalling
+:link: /handbook/acquisition/error-signalling
+:link-type: doc
+Report errors and rejected messages through dedicated channels.
+:::
+::::
 
 ## Serialization formats
 
-```{toctree}
-:maxdepth: 1
+::::{grid} 1 2 2 2
+:gutter: 3
 
-format/struct
-format/bencode
-```
+:::{grid-item-card} Plain C structs
+:link: /handbook/acquisition/format/struct
+:link-type: doc
+Decode binary payloads defined by C struct declarations.
+:::
+
+:::{grid-item-card} Bencode
+:link: /handbook/acquisition/format/bencode
+:link-type: doc
+Decode Bencoded payloads.
+:::
+::::
 
 ## Examples
 
-A {ref}`sawtooth-signal` is convenient to publish
-measurement values without having any hardware in place.
+A {ref}`sawtooth-signal` is convenient to publish measurement values without
+having any hardware in place.
+
+```{toctree}
+:maxdepth: 1
+:hidden:
+protocol/mqtt
+protocol/http
+protocol/udp
+event
+timestamp
+error-signalling
+format/struct
+format/bencode
+```

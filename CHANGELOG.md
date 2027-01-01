@@ -4,6 +4,10 @@
 
 ### Changed
 
+- **Documentation:** Restructured the documentation navigation into Start,
+  Handbook, and Project sections with card-based overview pages.
+- **Documentation:** Renamed documentation sections and pages to singular URL
+  paths and added redirects for moved pages.
 - **Packaging:** Migrated package metadata from `setup.py` to `pyproject.toml`.
 - **Packaging:** Replaced legacy Debian and Ubuntu packaging targets with
   Debian bookworm, trixie, and forky, and Ubuntu noble and resolute.
