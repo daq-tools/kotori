@@ -204,6 +204,13 @@ See {ref}`influxdb-handbook` and the [InfluxDB OSS documentation].
 
 Kotori supports data acquisition and export with InfluxDB 1.x and InfluxDB 2.x.
 
+### Migrations
+
+Kotori does not provide migration support between InfluxDB 1.x and InfluxDB 2.x,
+or from other database backends. Existing time series data, Grafana datasources,
+dashboards, and annotations are not migrated or converted automatically. Plan a
+fresh setup, or migrate data and visualization artefacts separately.
+
 ### Configuration
 
 Configure an InfluxDB 2.x backend using the `[influxdb2]` configuration section.

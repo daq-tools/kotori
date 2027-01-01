@@ -24,6 +24,11 @@ org   = your-organization
 Kotori creates missing buckets on write when the token permits it. Data export
 uses Flux queries, see {ref}`database-influxdb`.
 
+:::{note}
+Migrating existing InfluxDB 1.x data or Grafana artefacts to InfluxDB 2.x is not
+supported. See {ref}`database-influxdb` for details.
+:::
+
 ## Query language
 
 InfluxDB 1.x supports both the [Influx Query Language (InfluxQL)] and the [Flux data
