@@ -21,7 +21,7 @@ make release
 ```
 
 :::{note}
-We use [Calendar Versioning] (CalVer) with the `YY.M.W` format, and
+The project uses [Calendar Versioning] (CalVer) with the `YY.M.W` format, and
 version tags are prefixed with `v`.
 :::
 
