@@ -165,7 +165,7 @@ daq-geospatial = [
   "tqdm<5",
 ]
 daq-binary = [
-  "pycparser<3.13",
+  "pycparser<3.14",
   "pyparsing<3.4",
   "pyclibrary<0.5",
   "tabulate<0.11",
