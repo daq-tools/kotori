@@ -23,8 +23,6 @@
 - **Packaging:** Updated OCI container images to use Python 3.14.
 - **Packaging:** Published OCI images to Docker Hub, Quay, and GitHub Container
   Registry.
-- **Packaging:** Adopted Calendar Versioning (CalVer) using the `YY.M.W` format
-  and `v`-prefixed version tags, for example `v27.1.1`.
 
 ### Security
 

@@ -293,8 +293,8 @@ kotori = [
 
 [tool.versioningit.vcs]
 method = "git-archive"
-default-tag = "v0.0.0"
-describe-subst = "$Format:%(describe:tags,match=v*)$"
+default-tag = "0.0.0"
+describe-subst = "$Format:%(describe:tags)$"
 
 [tool.coverage.run]
 branch = false

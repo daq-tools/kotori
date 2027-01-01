@@ -61,7 +61,6 @@
 [bencode]: https://en.wikipedia.org/wiki/Bencode
 [beradio]: https://hiveeyes.org/docs/beradio/
 [bokeh]: https://docs.bokeh.org/
-[calendar versioning]: https://calver.org/
 [case study of simulation-driven designed components for a hydrogen-powered prototype vehicle]: https://ptrace.getkotori.org/2015-11-10_H2M_Presentation_EATC15.pdf
 [cest]: https://www.timeanddate.com/time/zones/cest
 [configure mqtt for the tasmota firmware]: https://tasmota.github.io/docs/MQTT/#configure-mqtt
@@ -166,6 +165,7 @@
 [scratch extensions]: https://en.scratch-wiki.info/wiki/Extension
 [scratchx]: https://scratchx.org/
 [scratchx wiki]: https://en.scratch-wiki.info/
+[semantic versioning]: https://semver.org/
 [sensor.community]: https://sensor.community/
 [shell eco-marathon europe]: https://www.makethefuture.shell/en-gb/shell-eco-marathon
 [snap!]: https://snap.berkeley.edu/

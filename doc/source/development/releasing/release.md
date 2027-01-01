@@ -12,17 +12,15 @@ root directory of the repository. Then, commit the changes to this file.
 
 ## Cut release
 
-Add a tag reflecting the version number, for example `v27.1.1`, and
-finally push the repository and its tags to its origin:
+Bump version number in various files, commit them, add tag reflecting
+the version number and finally push the repository to its origin:
 
 ```
-git tag v27.1.1
-make release
+make release bump=minor
 ```
 
 :::{note}
-The project uses [Calendar Versioning] (CalVer) with the `YY.M.W` format, and
-version tags are prefixed with `v`.
+We try to adhere to [Semantic Versioning].
 :::
 
 ## Build and publish packages
