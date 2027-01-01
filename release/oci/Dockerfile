@@ -32,7 +32,7 @@ RUN pip install build
 RUN python -m build --wheel --outdir ${BUILD}/dist ${BUILD}
 
 
-FROM python:3.14-slim-trixie AS package
+FROM registry.access.redhat.com/ubi10/python-314-minimal:latest AS package
 
 # Guidelines that have been followed.
 # - https://hynek.me/articles/docker-uv/
@@ -43,7 +43,6 @@ LABEL org.opencontainers.image.source="https://github.com/daq-tools/kotori" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later OR EUPL-1.2"
 
 # Configure operating system.
-ENV DEBIAN_FRONTEND=noninteractive
 ENV TERM=linux
 
 # Enable concurrent multi-arch builds.
@@ -53,6 +52,9 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
 
+# The UBI Python image defaults to UID 1001; switch to root for installation.
+USER root
+
 # Install the `uv` package manager.
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
@@ -60,19 +62,11 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 # - Tell uv to byte-compile packages for faster application startups.
 # - Silence uv complaining about not being able to use hard links.
 # - Prevent uv from accidentally downloading isolated Python builds.
-# - Install packages into the system Python environment.
+# - Install packages into the Python environment provided by the UBI image.
 ENV UV_COMPILE_BYTECODE=true
 ENV UV_LINK_MODE=copy
 ENV UV_PYTHON_DOWNLOADS=never
-ENV UV_SYSTEM_PYTHON=true
-
-# Install prerequisites.
-RUN --mount=type=cache,id=apt-cache-${TARGETARCH}${TARGETVARIANT},target=/var/cache/apt \
-    --mount=type=cache,id=apt-lists-${TARGETARCH}${TARGETVARIANT},target=/var/lib/apt \
-    true \
-    && apt-get update \
-    && apt-get install --no-install-recommends --no-install-suggests --yes \
-        mosquitto-clients
+ENV UV_PYTHON=/opt/app-root/bin/python
 
 # Provide wheel package.
 ARG BUILD=/usr/src
@@ -87,22 +81,21 @@ RUN chmod +x /usr/local/bin/selftest.sh
 
 # Install package, then remove build-time tooling from the runtime image.
 RUN \
-    --mount=type=cache,id=uv-${TARGETARCH}${TARGETVARIANT},target=/root/.cache/uv \
+    --mount=type=cache,id=uv-ubi-${TARGETARCH}${TARGETVARIANT},target=/opt/app-root/src/.cache/uv \
     true \
     && WHEEL="$(ls /tmp/kotori-*.whl)" \
-    && uv pip install --upgrade --find-links /tmp \
+    && uv pip install --python /opt/app-root/bin/python --upgrade --find-links /tmp \
         --overrides /tmp/requirements-overrides.txt \
         "kotori[full] @ file://${WHEEL}" \
-    && uv pip uninstall pip \
-    && rm -rf /usr/local/lib/python3.*/ensurepip \
-        /usr/local/bin/uv /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.* \
+    && uv pip uninstall --python /opt/app-root/bin/python pip \
+    && rm -rf /opt/app-root/lib64/python3.*/site-packages/pip* \
+        /opt/app-root/bin/pip* \
+        /usr/lib64/python3.*/ensurepip \
+        /usr/local/bin/uv \
         /tmp/kotori-*.whl /tmp/requirements-overrides.txt /tmp/uv-*.lock
 
-# Run as a non-root user.
-RUN groupadd --gid 10001 kotori \
-    && useradd --uid 10001 --gid kotori \
-       --home-dir /home/kotori --create-home --shell /usr/sbin/nologin kotori
-USER kotori
+# Run as the unprivileged user provided by the UBI Python image.
+USER 1001
 
 # Expose the default Kotori HTTP port.
 EXPOSE 24642

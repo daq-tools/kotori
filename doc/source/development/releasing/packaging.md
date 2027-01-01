@@ -87,18 +87,21 @@ make package-debian flavor=standard dist=bookworm arch=arm32v7 version=0.26.6
 ## OCI images
 
 OCI container images are built and published to GitHub Container Registry
-(GHCR) and Docker Hub by the `release-oci.yml` GitHub Actions workflow. The
-image is available at `ghcr.io/daq-tools/kotori:latest` and
-`docker.io/daqzilla/kotori:latest`, and includes the `kotori[full]` package
-group.
+(GHCR), Docker Hub, and Quay by the `release-oci.yml` GitHub Actions workflow.
+The image is available at `ghcr.io/daq-tools/kotori:latest`,
+`docker.io/daqzilla/kotori:latest`, and `quay.io/daq-tools/kotori:latest`, and
+includes the `kotori[full]` package group.
 
 Publishing to GHCR uses the workflow `GITHUB_TOKEN`. Publishing to Docker Hub
 uses the organization-level GitHub Actions secrets `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN`, configured in the `daq-tools` organization and shared with
 this repository. Set `DOCKERHUB_TOKEN` to a Docker Hub access token with read
 and write permissions. Docker Hub does not support GitHub OIDC federation, so
-credentials stored in GitHub secrets are required. When the secrets are not
-configured, the workflow skips Docker Hub and publishes to GHCR only.
+credentials stored in GitHub secrets are required. Publishing to Quay uses the
+organization-level secrets `QUAY_USERNAME` and `QUAY_TOKEN`. Set them to a Quay
+robot account and its token with write permission to the `daq-tools/kotori`
+repository. When the secrets are not configured, the workflow skips the
+respective registry and publishes to GHCR only.
 
 The workflow publishes images for version tags, pull requests, branch builds
 from manual workflow runs, and nightly builds. Release tags publish the version,
@@ -116,9 +119,11 @@ docker compose --file "${compose_file}" run --rm sut
 docker compose --file "${compose_file}" down --volumes --remove-orphans
 ```
 
-The runtime image runs as the unprivileged `kotori` user. Build tooling, `pip`,
-and `uv` are removed after installation. `release/oci/requirements-overrides.txt`
-keeps transitive Python dependencies on patched versions.
+The runtime image uses the Red Hat UBI10 Python 3.14 minimal base image and runs
+as unprivileged UID 1001. Build tooling, `pip`, and `uv` are removed after
+installation, and `mosquitto-clients` is not installed.
+`release/oci/requirements-overrides.txt` keeps transitive Python dependencies on
+patched versions.
 
 Local OCI image builds require a regular Git clone. In a Git worktree, `.git`
 is a pointer to a path outside the Docker build context, so `versioningit`

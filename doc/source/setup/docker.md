@@ -27,13 +27,21 @@ are needed to run the whole foundation infrastructure. On top of that, Kotori
 will be run within another container bind-mounting the local `etc/`
 directory in order to bring in the configuration files.
 
-Kotori is available as an OCI container image `ghcr.io/daq-tools/kotori:latest`
-and `docker.io/daqzilla/kotori:latest`, including all dependencies of the
-`kotori[full]` package group. The image is published to GitHub Container
-Registry and Docker Hub for `amd64` and `arm64` platforms.
+Kotori is available as an OCI container image `ghcr.io/daq-tools/kotori:latest`,
+`docker.io/daqzilla/kotori:latest`, and `quay.io/daq-tools/kotori:latest`,
+including all dependencies of the `kotori[full]` package group. The image is
+published to GitHub Container Registry, Docker Hub, and Quay for `amd64` and
+`arm64` platforms.
 
 - <https://github.com/daq-tools/kotori/pkgs/container/kotori>
 - <https://hub.docker.com/r/daqzilla/kotori>
+- <https://quay.io/repository/daq-tools/kotori>
+
+Nightly OCI images are built automatically from the `main` branch and published
+with the `nightly` tag, for example `ghcr.io/daq-tools/kotori:nightly`. They
+track the latest development state and do not update the `latest` tag, which
+follows tagged releases. Use them for testing upcoming changes rather than
+production deployments.
 
 :::{note}
 Firmware channels are not supported in the published OCI image because Git and
