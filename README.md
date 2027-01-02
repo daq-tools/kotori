@@ -3,9 +3,12 @@
 <div align="center">
 
 <a href=".">
+  <!-- Both variants carry a matching background plate, so the artwork stays
+       legible if a renderer selects the variant opposite to its page theme. -->
   <picture>
     <source srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp" />
-    <img src="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder.webp" alt="Chart recorder" width="240" class="chart-recorder" />
+    <source srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder.webp" media="(prefers-color-scheme: light)" type="image/webp" />
+    <img src="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/chart-recorder.webp" alt="Chart recorder" width="256" class="chart-recorder" />
   </picture>
 </a>
 
@@ -164,9 +167,9 @@ The project is licensed under the terms of the GNU AGPL license, see [LICENSE].
 
 <a href="https://jb.gg/OpenSourceSupport">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JetBrains/logos/v3.0.14/web/jetbrains/jetbrains-white.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg">
-    <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" alt="JetBrains">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/jetbrains-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/jetbrains.svg">
+    <img src="https://raw.githubusercontent.com/daq-tools/kotori/main/doc/source/_static/img/jetbrains.svg" alt="JetBrains" class="jetbrains-logo">
   </picture>
 </a>
 

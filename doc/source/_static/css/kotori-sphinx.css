@@ -214,15 +214,16 @@ body, div.body {
 /* Serve theme-specific chart recorder variants in Furo.
  *
  * The README uses a <picture> element so GitHub picks the dark variant
- * through prefers-color-scheme. Furo also exposes its explicit theme through
- * data-theme on <body> and falls back to prefers-color-scheme while set to
- * auto. Override the image here to follow manual theme toggles too, like the
- * omniload documentation does for monochrome logos. Keep the light artwork
- * when printing. */
+ * through prefers-color-scheme. Both artwork variants include a matching
+ * background plate so they remain legible if a renderer picks the opposite
+ * variant. Furo also exposes its explicit theme through data-theme on <body>
+ * and falls back to prefers-color-scheme while set to auto. Override the image
+ * here to follow manual theme toggles too, like the omniload documentation
+ * does for monochrome logos. Keep the light artwork when printing. */
 img.chart-recorder {
     content: url("../img/chart-recorder.webp");
     height: auto;
-    width: 240px;
+    width: 256px;
 }
 
 @media screen {
@@ -234,5 +235,22 @@ img.chart-recorder {
 @media screen and (prefers-color-scheme: dark) {
     body:not([data-theme="light"]) img.chart-recorder {
         content: url("../img/chart-recorder-dark.webp");
+    }
+}
+
+/* Serve local JetBrains logo variants in Furo, following the same theme rules. */
+img.jetbrains-logo {
+    content: url("../img/jetbrains.svg");
+}
+
+@media screen {
+    body[data-theme="dark"] img.jetbrains-logo {
+        content: url("../img/jetbrains-dark.svg");
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) img.jetbrains-logo {
+        content: url("../img/jetbrains-dark.svg");
     }
 }
