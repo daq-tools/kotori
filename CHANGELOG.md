@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Documentation:** Kept the README chart recorder illustration and JetBrains
+  logo legible in light and dark themes by giving their variants background
+  plates and serving local logo assets.
+
 ## 2027-01-01 v0.31.0
 
 ### Changed
